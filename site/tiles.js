@@ -4,6 +4,7 @@
 //       c 顏色（#2563eb #e11d48 #16a34a #f59e0b #7c3aed #52525b）、st 狀態（ok 可使用、build 建置中）
 window.PORTAL_TILES=[
  {id:'diary',name:'專案行程',desc:'公司行程表：今天起 35 天的專案',url:'https://diary-bot.n91207.workers.dev/',grp:'公司工作',icon:'cal',c:'#2563eb',st:'ok'},
+ {id:'rdp',name:'遠端桌面',desc:'從瀏覽器連回家裡電腦（Cloudflare Access 保護）',url:'https://purple-sky-0a0f.cloudflareaccess.com/',grp:'常用服務',icon:'link',c:'#52525b',st:'ok'},
  {id:'s1',name:'排程任務',desc:'查看與管理定時執行的腳本',url:'',grp:'自動化',icon:'clock',c:'#2563eb',st:'ok'},
  {id:'s2',name:'工作流程',desc:'串接多個步驟的自動化流程',url:'',grp:'自動化',icon:'flow',c:'#2563eb',st:'ok'},
  {id:'s3',name:'AI 助理',desc:'用對話執行常用指令',url:'https://claude.ai',grp:'自動化',icon:'bot',c:'#7c3aed',st:'ok'},
