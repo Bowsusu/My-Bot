@@ -1,0 +1,17 @@
+# 帳密與環境設定：絕不提交
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials*.json
+
+# 系統與暫存
+.DS_Store
+Thumbs.db
+*.zip
+node_modules/
+__pycache__/
+*.pyc
+.wrangler/

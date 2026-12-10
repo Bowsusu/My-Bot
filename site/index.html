@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的自動化工作站</title>
+<meta name="claude:search" content="A portal homepage for an automation workstation: a board of tiles that each open an app or feature, grouped by category, with search and a clock. Tiles can be added, edited, reordered by group and removed in an edit mode, and the layout can be copied out or pasted back as JSON. Clean white or near-black neutral ground where colour lives only in the icons, which light up strongly on hover, like a start page or launcher dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+TC:wght@300;500;700&display=swap">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>我的自動化工作站</h1>
+    <p class="sub">所有應用程式與功能的入口</p>
+   </div>
+   <div class="clock"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div>
+  </div>
+  <div class="bar">
+   <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="搜尋應用程式或功能" autocomplete="off" aria-label="搜尋">
+    <kbd>/</kbd>
+   </div>
+   <button id="editBtn" type="button">編輯版面</button>
+   <button id="addBtn" type="button" hidden>新增磚塊</button>
+   <button id="ioBtn" type="button" hidden>匯出／匯入</button>
+   <button id="resetBtn" type="button" hidden>還原範例</button>
+  </div>
+  <div class="meta" id="meta"></div>
+ </div>
+</header>
+<main class="band"><div class="wrap" id="board"></div>
+ <div class="wrap"><p class="note">目前的磚塊都是範例，名稱與連結請換成你自己的應用程式。修改內容只會存在這台裝置的瀏覽器裡；要搬到別的裝置，用「匯出／匯入」複製設定。</p></div>
+</main>
+
+<dialog id="dlg">
+ <form id="frm" method="dialog">
+  <h3 id="dlgT">新增磚塊</h3>
+  <label>名稱<input id="fName" required maxlength="40"></label>
+  <label>說明<input id="fDesc" maxlength="80"></label>
+  <label>連結網址<input id="fUrl" type="url" placeholder="https://"></label>
+  <div class="row2">
+   <label>分類<input id="fGrp" list="grpList" required maxlength="20"></label>
+   <label>狀態<select id="fSt"><option value="ok">可使用</option><option value="build">建置中</option></select></label>
+  </div>
+  <datalist id="grpList"></datalist>
+  <div><label>圖示</label><div class="icons" id="fIcons"></div></div>
+  <div><label>顏色</label><div class="sw" id="fSw"></div></div>
+  <div class="acts">
+   <button type="button" class="del" id="fDel">刪除</button>
+   <button type="button" id="fCancel">取消</button>
+   <button type="submit" class="pri">儲存</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="io">
+ <form id="ioFrm" method="dialog">
+  <h3>匯出／匯入設定</h3>
+  <p class="sub" style="margin:0">複製下方內容保存；或貼上之前複製的內容再按「套用」。</p>
+  <textarea id="ioTxt" spellcheck="false"></textarea>
+  <p id="ioMsg" class="sub" style="margin:0" aria-live="polite"></p>
+  <div class="acts">
+   <button type="button" id="ioCopy">複製</button>
+   <button type="button" id="ioClose">關閉</button>
+   <button type="button" class="pri" id="ioApply">套用</button>
+  </div>
+ </form>
+</dialog>
+
+<script src="tiles.js"></script>
+<script src="portal.js"></script>
+</body>
+</html>
