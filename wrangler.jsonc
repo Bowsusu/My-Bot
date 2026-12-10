@@ -11,7 +11,7 @@
   },
   // 打卡狀態存放處。建立方式：npx.cmd wrangler kv namespace create PUNCH_KV，把畫面上的 id 貼到下面
   "kv_namespaces": [
-    { "binding": "PUNCH_KV", "id": "PUNCH_KV_ID_HERE" }
+    { "binding": "PUNCH_KV", "id": "e830288e55cb42fea5dcb078e78efeee" }
   ],
   // 以下用 `npx.cmd wrangler secret put 名稱` 設定，不要寫在這個檔案：
   //   ACCESS_TEAM_DOMAIN  Cloudflare Access 團隊網域
