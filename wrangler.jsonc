@@ -1,0 +1,11 @@
+// Cloudflare Workers 靜態網站設定：把 site/ 資料夾當成網站內容發布。
+// 有這個檔案，正式分支（wrangler deploy）和預覽分支（wrangler preview）都能建置。
+{
+  "name": "my-bot",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site"
+  },
+  // 預覽分支的部署命令是 `npx wrangler preview`，需要這個區塊（可留空）
+  "previews": {}
+}
