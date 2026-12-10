@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今天｜我的自動化工作站</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+TC:wght@300;500;700&display=swap">
+<link rel="stylesheet" href="today.css">
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <a class="back" href="/">← 回工作站</a>
+  <div class="top">
+   <div>
+    <h1 id="title">今天</h1>
+    <p class="sub" id="sub">讀取中…</p>
+   </div>
+   <div class="clock"><div class="time" id="time">--:--</div><div class="upd" id="upd"></div></div>
+  </div>
+  <ul class="alerts" id="alerts" hidden></ul>
+ </div>
+</header>
+<main class="band">
+ <div class="wrap grid">
+  <section class="card wide" id="todayCard">
+   <div class="ch"><h2>今天行程</h2><a class="more" id="diaryLink" href="https://diary-bot.n91207.workers.dev/" target="_blank" rel="noopener">行程頁 →</a></div>
+   <div id="today"><p class="empty">讀取中…</p></div>
+  </section>
+  <section class="card">
+   <div class="ch"><h2>今日打卡</h2></div>
+   <div id="punch"><p class="empty">讀取中…</p></div>
+  </section>
+  <section class="card">
+   <div class="ch"><h2>服務狀態</h2><a class="more" href="/apps/health/">詳細 →</a></div>
+   <div id="health"><p class="empty">讀取中…</p></div>
+  </section>
+  <section class="card">
+   <div class="ch"><h2>加班申請</h2><a class="more" href="https://diary-bot.n91207.workers.dev/" target="_blank" rel="noopener">去申請 →</a></div>
+   <div id="ot"><p class="empty">讀取中…</p></div>
+  </section>
+  <section class="card">
+   <div class="ch"><h2>接下來 7 天</h2></div>
+   <div id="next"><p class="empty">讀取中…</p></div>
+  </section>
+ </div>
+ <div class="wrap"><p class="note">每分鐘自動更新。打卡與服務狀態來自私人電腦的回報；行程與加班來自行程頁。</p></div>
+</main>
+<script src="today.js"></script>
+</body>
+</html>
