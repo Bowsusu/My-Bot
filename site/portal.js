@@ -24,7 +24,15 @@ const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 const clone=a=>JSON.parse(JSON.stringify(a));
 let tiles=load(),editing=false,cur=null,pickIcon='link',pickC=COLORS[0];
 const $=id=>document.getElementById(id);
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))return v.map(t=>Object.assign(t,{c:fixC(t.c)}))}catch(e){}return clone(SAMPLE)}
+const SEEN='portal.tiles.seen';
+// 讀取已存的磚塊；tiles.js 之後新增的預設磚塊（id 沒出現過）會自動補到清單後面，使用者刪掉的不會再跑回來。
+function load(){let v=null,seen=null;try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}try{seen=JSON.parse(localStorage.getItem(SEEN))}catch(e){}
+ const ids=SAMPLE.map(t=>t.id);try{localStorage.setItem(SEEN,JSON.stringify(ids.concat(Array.isArray(seen)?seen.filter(i=>!ids.includes(i)):[])))}catch(e){}
+ if(!Array.isArray(v))return clone(SAMPLE);
+ if(!Array.isArray(seen))seen=v.map(t=>t.id);
+ const add=SAMPLE.filter(t=>!seen.includes(t.id)&&!v.some(x=>x.id===t.id));
+ if(add.length){v=v.concat(clone(add));try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+ return v.map(t=>Object.assign(t,{c:fixC(t.c)}))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(tiles))}catch(e){}}
 function svg(k){return '<svg viewBox="0 0 24 24">'+(ICONS[k]||ICONS.link)+'</svg>'}
 function groups(list){const g=[];list.forEach(t=>{if(!g.includes(t.grp))g.push(t.grp)});return g}
