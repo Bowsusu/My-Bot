@@ -1,8 +1,9 @@
 // 首頁 Worker：靜態網站照舊由 site/ 提供；只有 /api/* 由這裡處理。
-// 每個功能獨立：features/punch-status.js 打卡狀態、lib/ 驗證。
+// 每個功能獨立：features/punch-status.js 打卡狀態、features/health.js 服務狀態、lib/ 驗證。
 import { verifyAccess } from "./lib/access.js";
 import { checkUploadToken } from "./lib/upload-auth.js";
 import { loadPunchStatus, savePunchStatus } from "./features/punch-status.js";
+import { loadHealth, saveHealth } from "./features/health.js";
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -27,6 +28,13 @@ export default {
       if (url.pathname === "/api/punch-status" && request.method === "PUT") {
         checkUploadToken(request, env);
         return json({ ok: true, status: await savePunchStatus(env, await request.json()) });
+      }
+      if (url.pathname === "/api/health" && request.method === "GET") {
+        return json({ ok: true, health: await loadHealth(env), now: new Date().toISOString() });
+      }
+      if (url.pathname === "/api/health" && request.method === "PUT") {
+        checkUploadToken(request, env);
+        return json({ ok: true, ...(await saveHealth(env, await request.json())) });
       }
       return json({ ok: false, error: "找不到這個路徑" }, 404);
     } catch (e) {

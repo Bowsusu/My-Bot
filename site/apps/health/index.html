@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服務狀態｜我的自動化工作站</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+TC:wght@300;500;700&display=swap">
+<link rel="stylesheet" href="health.css">
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <a class="back" href="/">← 回工作站</a>
+  <h1>服務狀態</h1>
+  <p class="sub" id="sum">讀取中…</p>
+ </div>
+</header>
+<main class="band">
+ <div class="wrap">
+  <p class="alert" id="stale" hidden></p>
+  <ul class="list" id="list"></ul>
+  <h2>最近變化</h2>
+  <ul class="hist" id="hist"></ul>
+  <p class="note">私人電腦每 10 分鐘檢查一次並回報。異常時 Telegram 會通知（夜間 23:00–07:00 不通知，早上摘要會列出）。</p>
+ </div>
+</main>
+<script src="health.js"></script>
+</body>
+</html>
