@@ -1,0 +1,10 @@
+/* 打卡狀態列：放在標題列下方，和首頁其他元素同樣的中性色 */
+.punch{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);font-size:15px}
+.punch[hidden]{display:none}
+.punch b{font-weight:700}
+.punch .lbl{color:var(--mute)}
+.punch .t{font-variant-numeric:tabular-nums;font-size:18px}
+.punch .ok{color:light-dark(#16a34a,#4ade80)}
+.punch .wait{color:light-dark(#f59e0b,#fbbf24)}
+.punch .off{color:var(--mute)}
+.punch .upd{color:var(--mute);font-size:13px;margin-left:auto}

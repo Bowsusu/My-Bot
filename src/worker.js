@@ -1,0 +1,37 @@
+// 首頁 Worker：靜態網站照舊由 site/ 提供；只有 /api/* 由這裡處理。
+// 每個功能獨立：features/punch-status.js 打卡狀態、lib/ 驗證。
+import { verifyAccess } from "./lib/access.js";
+import { checkUploadToken } from "./lib/upload-auth.js";
+import { loadPunchStatus, savePunchStatus } from "./features/punch-status.js";
+
+const json = (obj, status = 200) =>
+  new Response(JSON.stringify(obj), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+
+    try {
+      await verifyAccess(request, env);
+    } catch (e) {
+      return json({ ok: false, error: "未授權：" + e.message }, 403);
+    }
+    try {
+      if (url.pathname === "/api/punch-status" && request.method === "GET") {
+        return json({ ok: true, status: await loadPunchStatus(env) });
+      }
+      if (url.pathname === "/api/punch-status" && request.method === "PUT") {
+        checkUploadToken(request, env);
+        return json({ ok: true, status: await savePunchStatus(env, await request.json()) });
+      }
+      return json({ ok: false, error: "找不到這個路徑" }, 404);
+    } catch (e) {
+      const code = /權杖/.test(e.message) ? 401 : 400;
+      return json({ ok: false, error: e.message }, code);
+    }
+  },
+};
