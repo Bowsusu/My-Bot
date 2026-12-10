@@ -10,8 +10,12 @@ site/                 ← Cloudflare Pages 輸出目錄（部署的就是這個�
   portal.css          首頁樣式
   portal.js           首頁邏輯
   tiles.js            首頁磚塊清單（要改預設連結只改這個檔）
+  punch-status.*      首頁今日打卡列
+  health-badge.*      首頁服務狀態列（連到 apps/health/）
   apps/               各功能各自一個資料夾，彼此獨立
     <功能名稱>/index.html
+    health/           服務狀態頁（私人電腦每 10 分鐘上傳到 /api/health）
+src/                  /api/* 的 Worker：features/ 各功能一個檔（punch-status.js、health.js）
 ```
 
 ## 新增功能

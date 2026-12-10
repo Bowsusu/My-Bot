@@ -1,0 +1,10 @@
+/* 首頁服務狀態列：和打卡狀態列同樣的中性外觀，只有燈號有顏色 */
+.health{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);font-size:15px;color:var(--ink);text-decoration:none}
+.health[hidden]{display:none}
+.health:hover{border-color:var(--sky)}
+.health .dot{width:10px;height:10px;border-radius:50%;background:light-dark(#16a34a,#4ade80)}
+.health.warn .dot{background:light-dark(#d97706,#fbbf24)}
+.health.bad .dot{background:light-dark(#dc2626,#f87171)}
+.health.bad .txt{color:light-dark(#dc2626,#f87171)}
+.health .txt{color:var(--mute)}
+.health .go{margin-left:auto;color:var(--mute);font-size:13px}
