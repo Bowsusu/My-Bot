@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+TC:wght@300;500;700&display=swap">
 <link rel="stylesheet" href="portal.css">
+<link rel="stylesheet" href="punch-status.css">
 </head>
 <body>
 <header class="band">
@@ -30,6 +31,7 @@
    <button id="ioBtn" type="button" hidden>匯出／匯入</button>
    <button id="resetBtn" type="button" hidden>還原範例</button>
   </div>
+  <div class="punch" id="punch" hidden aria-live="polite"></div>
   <div class="meta" id="meta"></div>
  </div>
 </header>
@@ -74,5 +76,6 @@
 
 <script src="tiles.js"></script>
 <script src="portal.js"></script>
+<script src="punch-status.js"></script>
 </body>
 </html>

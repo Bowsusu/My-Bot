@@ -1,11 +1,22 @@
-// Cloudflare Workers 靜態網站設定：把 site/ 資料夾當成網站內容發布。
+// Cloudflare Workers 設定：site/ 是靜態網站內容；/api/* 交給 src/worker.js（打卡狀態等）。
 // 有這個檔案，正式分支（wrangler deploy）和預覽分支（wrangler preview）都能建置。
 {
   "name": "my-bot",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./site"
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
   },
+  // 打卡狀態存放處。建立方式：npx.cmd wrangler kv namespace create PUNCH_KV，把畫面上的 id 貼到下面
+  "kv_namespaces": [
+    { "binding": "PUNCH_KV", "id": "e830288e55cb42fea5dcb078e78efeee" }
+  ],
+  // 以下用 `npx.cmd wrangler secret put 名稱` 設定，不要寫在這個檔案：
+  //   ACCESS_TEAM_DOMAIN  Cloudflare Access 團隊網域
+  //   ACCESS_AUD          my-bot 的 Access Application Audience (AUD) Tag
+  //   PUNCH_UPLOAD_TOKEN  私人電腦上傳用的長隨機字串（和私人電腦 .env 相同）
   // 預覽分支的部署命令是 `npx wrangler preview`，需要這個區塊（可留空）
   "previews": {}
 }
