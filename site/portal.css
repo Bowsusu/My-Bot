@@ -38,9 +38,9 @@ section.grp{padding-top:28px}
 .gh span{color:var(--mute);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .tile{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;align-content:start;padding:16px;min-height:112px;background:var(--bg2);border:1.5px solid transparent;border-radius:12px;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s,background .15s,box-shadow .15s}
-.ic{grid-row:span 2;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);transition:background .15s,color .15s,transform .15s}
-a.tile:hover,a.tile:focus-visible{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg2));transform:translateY(-2px);box-shadow:0 6px 18px color-mix(in srgb,var(--c) 30%,transparent)}
-a.tile:hover .ic,a.tile:focus-visible .ic{background:var(--c);color:#fff;transform:scale(1.08)}
+.ic{grid-row:span 2;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ct,var(--c));transition:background .15s,color .15s,transform .15s}
+a.tile:hover,a.tile:focus-visible{border-color:var(--ct,var(--c));background:color-mix(in srgb,var(--c) 10%,var(--bg2));transform:translateY(-2px);box-shadow:0 6px 18px color-mix(in srgb,var(--c) 30%,transparent)}
+a.tile:hover .ic,a.tile:focus-visible .ic{background:var(--c);color:var(--ci,#fff);transform:scale(1.08)}
 a.tile:active{transform:translateY(0)}
 a.tile:active .ic{background:color-mix(in srgb,var(--c) 80%,#000);transform:scale(.96)}
 .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -65,9 +65,27 @@ textarea{min-height:200px;font-family:ui-monospace,monospace;font-size:13px}
 .icons{display:flex;flex-wrap:wrap;gap:6px}
 .icons button{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center}
 .icons svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sw{display:flex;gap:8px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
 .sw button{width:44px;min-height:44px;padding:0;background:var(--c)}
 .sw button.on{outline:3px solid var(--ink);outline-offset:2px}
+.ic.emo{font-size:26px;line-height:1;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--sky,#2563eb)}
+.chk small{display:block;color:var(--mute);font-size:12px}
+.ich{display:flex;align-items:center;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{min-height:34px;padding:0 12px;border:0;border-radius:0;font-size:13px}
+.seg button.on{background:var(--sky,#2563eb);color:#fff}
+.pv{margin-left:auto}.pv .ic{width:44px;height:44px;background:var(--c);color:var(--ci,#fff)}
+.emobox{display:grid;gap:8px}
+.icons[hidden],.emobox[hidden]{display:none}
+#fEmo{font-size:22px}
+.emos{display:flex;flex-wrap:wrap;gap:6px}
+.emos button{width:44px;height:44px;min-height:44px;padding:0;font-size:22px;line-height:1}
+.cus{display:flex;gap:8px;margin-top:10px}
+.cus input[type=color]{width:52px;height:44px;padding:3px;flex:none;cursor:pointer}
+.hint{margin:6px 0 0;color:var(--mute);font-size:12px;line-height:1.5}
+input[aria-invalid=true]{border-color:#dc2626;box-shadow:0 0 0 2px rgba(220,38,38,.25)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 @media(max-width:600px){.top{grid-template-columns:1fr}.clock{text-align:left;display:flex;gap:12px;align-items:baseline}.row2{grid-template-columns:1fr}
 /* 手機：磚塊兩欄、圖示在上、不顯示說明，一個畫面看得到更多入口 */
