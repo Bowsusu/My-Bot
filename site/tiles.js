@@ -1,7 +1,9 @@
 // 磚塊清單：只放首頁上的連結資料，改這裡不會影響其他功能。
 // 欄位：id 唯一代號、name 名稱、desc 說明、url 網址（http/https，空白表示尚未設定）、
 //       grp 分類、icon 圖示（clock flow bot chart doc db folder note gear mail cal link）、
-//       c 顏色（#2563eb #e11d48 #16a34a #f59e0b #7c3aed #52525b）、st 狀態（ok 可使用、build 建置中）
+//       emo 選填，emoji 圖示（有填就取代 icon），
+//       c 顏色（預設 #2563eb #e11d48 #16a34a #f59e0b #7c3aed #52525b，也可填任何 #rrggbb）、
+//       nt 選填，false＝在目前分頁開啟（不填＝另開新分頁）、st 狀態（ok 可使用、build 建置中）
 window.PORTAL_TILES=[
  {id:'today',name:'今天',desc:'今天的行程、打卡、加班與服務狀態一頁看完',url:'https://bowsuuse.com/apps/today/',grp:'公司工作',icon:'chart',c:'#7c3aed',st:'ok'},
  {id:'diary',name:'專案行程',desc:'公司行程表：今天起 35 天的專案',url:'https://diary-bot.n91207.workers.dev/',grp:'公司工作',icon:'cal',c:'#2563eb',st:'ok'},

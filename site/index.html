@@ -51,13 +51,22 @@
   <label>名稱<input id="fName" required maxlength="40"></label>
   <label>說明<input id="fDesc" maxlength="80"></label>
   <label>連結網址<input id="fUrl" type="url" placeholder="https://"></label>
+  <label class="chk"><input id="fNt" type="checkbox" checked><span>點磚塊時另開新分頁<small>取消勾選＝在目前分頁開啟</small></span></label>
   <div class="row2">
    <label>分類<input id="fGrp" list="grpList" required maxlength="20"></label>
    <label>狀態<select id="fSt"><option value="ok">可使用</option><option value="build">建置中</option></select></label>
   </div>
   <datalist id="grpList"></datalist>
-  <div><label>圖示</label><div class="icons" id="fIcons"></div></div>
-  <div><label>顏色</label><div class="sw" id="fSw"></div></div>
+  <div class="ich"><label>圖示</label><span class="seg" id="fMode" role="group" aria-label="圖示種類"><button type="button" data-mode="line">線條圖示</button><button type="button" data-mode="emo">Emoji</button></span><span class="pv" id="fPv" aria-label="預覽"></span></div>
+  <div class="icons" id="fIcons"></div>
+  <div class="emobox" id="fEmoBox" hidden>
+   <label>輸入或貼上一個 emoji<input id="fEmo" autocomplete="off" spellcheck="false" maxlength="16" placeholder="例如 🚀"></label>
+   <p class="hint">Windows 按 Win + .（句點）、Mac 按 Control + Command + 空白鍵、手機用表情鍵盤。也可以點下面常用的：</p>
+   <div class="emos" id="fEmos"></div>
+  </div>
+  <div><label>顏色</label><div class="sw" id="fSw"></div>
+   <div class="cus"><input id="fPick" type="color" aria-label="調色盤"><input id="fHex" autocomplete="off" spellcheck="false" maxlength="24" placeholder="#2563eb 或 37, 99, 235" aria-label="RGB 或色碼"></div>
+   <p class="hint">點調色盤挑色，或輸入色碼（#2563eb、#abc）或 RGB（37, 99, 235）。圖示顏色會自動調整深淺維持清楚。</p></div>
   <div class="acts">
    <button type="button" class="del" id="fDel">刪除</button>
    <button type="button" id="fCancel">取消</button>
