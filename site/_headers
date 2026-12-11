@@ -1,0 +1,10 @@
+# 安全標頭（Cloudflare 靜態網站設定檔，弱點掃描建議 12-11）
+# 不准別的網站用 iframe 嵌入、不准瀏覽器猜檔案類型、跨站連結不帶完整網址、只走 HTTPS。
+# 沒有限制行內 script，所以不影響現有頁面。
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'
+  Referrer-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
