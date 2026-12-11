@@ -1,4 +1,4 @@
-# 我的自動化工作站
+# 數位工作艙（Digital Cockpit）
 
 靜態入口首頁，以 Cloudflare Pages 連 Git 部署，無需建置。
 
