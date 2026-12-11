@@ -13,6 +13,11 @@
   "kv_namespaces": [
     { "binding": "PUNCH_KV", "id": "e830288e55cb42fea5dcb078e78efeee" }
   ],
+  // 「今天」儀表板向行程頁 Worker（diary-bot）拿行程與加班摘要。走 Cloudflare 內部連線，
+  // 不經過網址，所以不需要權杖；diary-bot 要先部署有 TodayApi 的版本。
+  "services": [
+    { "binding": "DIARY", "service": "diary-bot", "entrypoint": "TodayApi" }
+  ],
   // 以下用 `npx.cmd wrangler secret put 名稱` 設定，不要寫在這個檔案：
   //   ACCESS_TEAM_DOMAIN  Cloudflare Access 團隊網域
   //   ACCESS_AUD          my-bot 的 Access Application Audience (AUD) Tag

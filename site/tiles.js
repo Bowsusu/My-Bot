@@ -3,6 +3,7 @@
 //       grp 分類、icon 圖示（clock flow bot chart doc db folder note gear mail cal link）、
 //       c 顏色（#2563eb #e11d48 #16a34a #f59e0b #7c3aed #52525b）、st 狀態（ok 可使用、build 建置中）
 window.PORTAL_TILES=[
+ {id:'today',name:'今天',desc:'今天的行程、打卡、加班與服務狀態一頁看完',url:'https://bowsuuse.com/apps/today/',grp:'公司工作',icon:'chart',c:'#7c3aed',st:'ok'},
  {id:'diary',name:'專案行程',desc:'公司行程表：今天起 35 天的專案',url:'https://diary-bot.n91207.workers.dev/',grp:'公司工作',icon:'cal',c:'#2563eb',st:'ok'},
  {id:'rdp',name:'遠端桌面',desc:'從瀏覽器連回家裡電腦（Cloudflare Access 保護）',url:'https://purple-sky-0a0f.cloudflareaccess.com/',grp:'常用服務',icon:'link',c:'#52525b',st:'ok'},
  {id:'health',name:'服務狀態',desc:'行程抓取、打卡/加班小幫手、Tunnel 是否正常',url:'https://bowsuuse.com/apps/health/',grp:'常用服務',icon:'gear',c:'#16a34a',st:'ok'},
