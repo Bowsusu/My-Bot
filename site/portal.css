@@ -69,5 +69,7 @@ textarea{min-height:200px;font-family:ui-monospace,monospace;font-size:13px}
 .sw button{width:44px;min-height:44px;padding:0;background:var(--c)}
 .sw button.on{outline:3px solid var(--ink);outline-offset:2px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-@media(max-width:600px){.top{grid-template-columns:1fr}.clock{text-align:left;display:flex;gap:12px;align-items:baseline}.grid{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
+@media(max-width:600px){.top{grid-template-columns:1fr}.clock{text-align:left;display:flex;gap:12px;align-items:baseline}.row2{grid-template-columns:1fr}
+/* 手機：磚塊兩欄、圖示在上、不顯示說明，一個畫面看得到更多入口 */
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{grid-template-columns:minmax(0,1fr);min-height:0;gap:8px;padding:14px}.ic{grid-row:auto}.tile p{display:none}.tile b{font-size:15px}.tag,.tools{grid-column:1}.add{min-height:96px}}
 @media(prefers-reduced-motion:reduce){.tile,.ic{transition:none}a.tile:hover,a.tile:hover .ic{transform:none}}

@@ -1,0 +1,34 @@
+/* 首頁「今天」儀表板（home-dash.js）。只管 #dash 區塊；載入成功時 body 加 .has-dash，把首頁舊的打卡列與服務徽章收起來。 */
+.dash{padding-top:20px}
+.dash[hidden]{display:none}
+.dash .dh{font-size:clamp(22px,3vw,30px);font-weight:300;line-height:1.2;margin:0 0 4px;text-wrap:balance}
+.dash .ds{color:var(--mute);font-size:14px;margin:0 0 14px}
+.dash .dg{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.dash .col{display:grid;gap:12px;align-content:start}
+.dash .bx{background:var(--bg2);border-radius:12px;padding:14px 16px}
+.dash .bx h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;font-weight:700;color:var(--mute);margin:0 0 8px}
+.dash .bx h2 a{font-weight:500;color:var(--mute);text-decoration:none;font-size:13.5px}.dash .bx h2 a:hover{color:var(--sky)}
+.dash .pj+.pj{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.dash .pt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.dash .code{color:var(--sky);font-weight:700;font-variant-numeric:tabular-nums;text-decoration:none}
+.dash .cl{font-weight:700;font-size:18px}
+.dash .role{font-size:12.5px;border-radius:99px;padding:0 9px;border:1px solid var(--line);color:var(--mute)}
+.dash .role.tl{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,transparent)}
+.dash .mt{color:var(--mute);font-size:14px;margin-top:2px}
+.dash .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:flex-start}
+.dash .btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
+.dash .btn:hover{border-color:var(--sky)}
+.dash .btn.pri{background:var(--sky);border-color:var(--sky);color:#fff;font-weight:700}
+.dash .em{color:var(--mute);margin:0;font-size:14.5px}
+.dash .slots{display:flex;gap:14px 18px;flex-wrap:wrap}.dash .slots b{white-space:nowrap}
+.dash .slots small{display:block;color:var(--mute);font-size:13px}
+.dash .slots b{font-size:26px;font-weight:300;font-variant-numeric:tabular-nums}
+.dash .slots b.ok{color:var(--ok)}.dash .slots b.wait{color:var(--warn);font-size:16px;font-weight:700}.dash .slots b.off{color:var(--mute);font-size:16px;font-weight:500}
+.dash .rows{list-style:none;margin:0;padding:0;font-size:14px}
+.dash .rows li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px;padding:5px 0;align-items:baseline}
+.dash .rows .d{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dash .rows .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--unk);margin-right:7px}
+.dash .dot.ok{background:var(--ok)}.dash .dot.warn{background:var(--warn)}.dash .dot.bad{background:var(--bad)}
+.has-dash #punch,.has-dash #health{display:none!important}
+@media(max-width:760px){.dash .dg{grid-template-columns:minmax(0,1fr)}.dash .side{grid-template-columns:repeat(2,minmax(0,1fr))}.dash .side .ot{grid-column:1/-1}}

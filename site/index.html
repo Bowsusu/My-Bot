@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>數位工作艙 Digital Cockpit</title>
-<meta name="claude:search" content="A portal homepage for a digital cockpit (automation workstation): a board of tiles that each open an app or feature, grouped by category, with search and a clock. Tiles can be added, edited, reordered by group and removed in an edit mode, and the layout can be copied out or pasted back as JSON. Clean white or near-black neutral ground where colour lives only in the icons, which light up strongly on hover, like a start page or launcher dashboard.">
+<meta name="claude:search" content="A portal homepage for a digital cockpit (automation workstation): a today dashboard at the top (today's project, punch-in status, pending overtime, service health, the next seven days) and below it a board of tiles that each open an app or feature, grouped by category, with search and a clock. Tiles can be added, edited, reordered by group and removed in an edit mode, and the layout can be copied out or pasted back as JSON. Clean white or near-black neutral ground where colour lives only in the icons, which light up strongly on hover, like a start page or launcher dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+TC:wght@300;500;700&display=swap">
 <link rel="stylesheet" href="portal.css">
 <link rel="stylesheet" href="punch-status.css">
 <link rel="stylesheet" href="health-badge.css">
+<link rel="stylesheet" href="home-dash.css">
 <link rel="stylesheet" href="/cockpit.css">
 <script src="/cockpit-nav.js"></script>
 </head>
@@ -37,6 +38,7 @@
   <div class="punch" id="punch" hidden aria-live="polite"></div>
   <a class="health" id="health" href="/apps/health/" hidden></a>
   <div class="meta" id="meta"></div>
+  <section class="dash" id="dash" hidden aria-label="今天"></section>
  </div>
 </header>
 <main class="band"><div class="wrap" id="board"></div>
@@ -82,5 +84,6 @@
 <script src="portal.js"></script>
 <script src="punch-status.js"></script>
 <script src="health-badge.js"></script>
+<script src="home-dash.js"></script>
 </body>
 </html>
