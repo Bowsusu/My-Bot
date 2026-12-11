@@ -16,7 +16,7 @@
     const bad = h.checks.filter((c) => c.level === 'bad').length;
     const warn = h.checks.filter((c) => c.level === 'warn').length;
     $('sum').textContent = (bad ? bad + ' 項異常' : warn ? warn + ' 項需要注意' : '全部正常') + '・最後檢查 ' + short(h.updated_at);
-    document.title = (bad ? '🔴 ' : '') + '服務狀態｜我的自動化工作站';
+    document.title = (bad ? '🔴 ' : '') + '服務狀態｜數位工作艙';
     $('list').innerHTML = h.checks.map((c) =>
       '<li><span class="dot ' + esc(c.level) + '" title="' + LABEL[c.level] + '"></span>' +
       '<span class="name">' + esc(c.name) + '</span>' +
