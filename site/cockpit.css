@@ -1,0 +1,43 @@
+/* 數位工作艙共用風格 v1（公開 repo site/cockpit.css；diary-bot 的 src/ui/cockpit.js 是同一份，改一邊要同步）
+   三種風格，由 cockpit-nav.js 在 <html> 設 data-style：
+   a 白灰（預設，跟隨手機明暗） b 深色導覽列（內容同 a，頂端深石板色） c 深色駕駛艙（整站固定深色）
+   頁面自己的 :root 變數是備援（這支沒載入時照舊）；這裡用 html[data-style] 蓋過。 */
+html[data-style]{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111113);--bg2:light-dark(#f4f4f5,#1b1b1e);--card:var(--bg2);--line:light-dark(#e4e4e7,#2d2d32);
+--ink:light-dark(#18181b,#f4f4f5);--mute:light-dark(#62626b,#a1a1aa);
+--sky:light-dark(#2563eb,#60a5fa);--skybg:light-dark(#eaf1ff,#16213a);--pink:light-dark(#e11d48,#fb7185);
+--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#b45309,#fbbf24);--bad:light-dark(#dc2626,#f87171);--unk:light-dark(#a1a1aa,#71717a);
+--grn:var(--ok);--grnbg:light-dark(#e8f6ec,#11261a);--amb:var(--warn);--ambbg:light-dark(#fdf3e3,#2a2214);--red:var(--bad);
+--vio:light-dark(#6d28d9,#b9a2ff);--viobg:light-dark(#f3effe,#1e1a2e);
+--nav-bg:var(--bg);--nav-ink:var(--ink);--nav-line:var(--line);--nav-on:var(--bg2)}
+html[data-style=b]{--nav-bg:#1e293b;--nav-ink:#f8fafc;--nav-line:#1e293b;--nav-on:rgba(255,255,255,.14)}
+html[data-style=c]{color-scheme:dark;--bg:#0c0e12;--bg2:#161a21;--line:#262b35;--ink:#eef0f3;--mute:#9aa3b2;
+--sky:#3d8bf2;--skybg:#14243a;--pink:#fb7185;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--unk:#6b7280;
+--grnbg:#10261a;--ambbg:#2a2214;--vio:#b9a2ff;--viobg:#1f1a33;--nav-bg:#07080b;--nav-line:#262b35;--nav-on:rgba(255,255,255,.1)}
+/* 共用導覽列 */
+.ck-nav{position:relative;z-index:20;display:flex;align-items:center;gap:4px;min-height:52px;padding:0 max(5vw,16px);background:var(--nav-bg);color:var(--nav-ink);border-bottom:1px solid var(--nav-line);font:15px/1.4 "Hanken Grotesk","Noto Sans TC",system-ui,sans-serif}
+.ck-links{display:flex;gap:2px;align-items:center;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.ck-links::-webkit-scrollbar{display:none}
+.ck-nav a{flex:none;color:inherit;text-decoration:none;padding:8px 12px;border-radius:8px;opacity:.78;white-space:nowrap}
+.ck-nav a:hover{opacity:1;background:var(--nav-on)}
+.ck-nav a[aria-current=page]{opacity:1;font-weight:700;background:var(--nav-on)}
+.ck-nav .ck-logo{display:flex;align-items:center;gap:8px;font-weight:700;opacity:1;margin-right:6px;padding-left:4px}
+.ck-logo i{width:24px;height:24px;border-radius:7px;background:var(--sky);display:grid;place-items:center;flex:none}
+.ck-logo i::after{content:"";width:9px;height:9px;border:2px solid #fff;border-radius:2px}
+.ck-sw{position:relative;flex:none;margin-left:6px}
+.ck-sw>button{font:inherit;font-size:14px;color:inherit;background:var(--nav-on);border:0;border-radius:8px;min-height:38px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.ck-sw>button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ck-menu{position:absolute;right:0;top:calc(100% + 8px);background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:6px;width:250px;box-shadow:0 12px 32px rgba(0,0,0,.2);display:grid;gap:2px}
+.ck-menu[hidden]{display:none}
+.ck-menu p{margin:4px 10px 6px;font-size:13px;color:var(--mute)}
+.ck-menu button{font:inherit;font-size:15px;text-align:left;color:inherit;background:none;border:0;border-radius:8px;padding:8px 10px;min-height:48px;cursor:pointer;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center}
+.ck-menu button:hover{background:var(--line)}
+.ck-menu button[aria-checked=true]{background:var(--skybg);font-weight:700}
+.ck-menu small{display:block;color:var(--mute);font-size:12.5px;font-weight:400}
+.ck-chip{width:30px;height:30px;border-radius:7px;overflow:hidden;display:grid;grid-template-rows:9px 1fr;box-shadow:0 0 0 1px rgba(127,127,127,.35)}
+.ck-chip.a{background:linear-gradient(#fff 0 9px,#f4f4f5 9px)}
+.ck-chip.b{background:linear-gradient(#1e293b 0 9px,#f4f4f5 9px)}
+.ck-chip.c{background:linear-gradient(#07080b 0 9px,#161a21 9px)}
+.ck-nav :focus-visible,.ck-menu :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media(max-width:600px){.ck-nav{padding:0 8px 0 10px}.ck-logo span,.ck-sw>button span{display:none}.ck-nav a{padding:8px 10px}}
+@media print{.ck-nav{display:none}}
