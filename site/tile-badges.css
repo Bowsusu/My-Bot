@@ -1,0 +1,6 @@
+/* 磚塊右上角狀態小圓點（tile-badges.js）：顏色只在圓點，不改磚塊本身的自訂顏色 */
+.tile>.tb{position:absolute;top:10px;right:10px;width:10px;height:10px;border-radius:50%;background:light-dark(#a1a1aa,#71717a);pointer-events:auto}
+.tile>.tb.ok{background:light-dark(#16a34a,#4ade80)}
+.tile>.tb.warn{background:light-dark(#d97706,#fbbf24)}
+.tile>.tb.bad{background:light-dark(#dc2626,#f87171);box-shadow:0 0 0 3px color-mix(in srgb,light-dark(#dc2626,#f87171) 25%,transparent)}
+.tile>.tb.stale{background:transparent;border:2px solid light-dark(#a1a1aa,#71717a)}

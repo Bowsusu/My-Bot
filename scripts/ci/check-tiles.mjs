@@ -1,4 +1,4 @@
-// CI：首頁磚塊資料（site/tiles.js）檢查：id 不重複、網址格式、顏色格式、狀態值、圖示名稱。
+// CI：首頁磚塊資料（site/tiles.js）檢查：id 不重複、網址格式、顏色格式、狀態值、圖示名稱、隱藏與狀態圓點欄位。
 // 用法：node scripts/ci/check-tiles.mjs
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
@@ -40,6 +40,11 @@ export function validateTiles(tiles, icons) {
     if (!STATES.includes(t.st)) errs.push(`${who}的狀態「${t.st}」不合法：只能是 ${STATES.join(" 或 ")}`);
     if (icons.length && !icons.includes(t.icon)) errs.push(`${who}的圖示「${t.icon}」不存在，可用：${icons.join(" ")}`);
     if ("nt" in t && typeof t.nt !== "boolean") errs.push(`${who}的 nt 只能是 true 或 false`);
+    if ("hide" in t && typeof t.hide !== "boolean") errs.push(`${who}的 hide 只能是 true 或 false`);
+    // 首頁只顯示真的能用的入口：沒有網址的預設磚塊必須標 hide:true
+    if (t.url === "" && t.hide !== true) errs.push(`${who}沒有網址卻會顯示在首頁：接上網址，或加 hide:true 先隱藏`);
+    if ("hk" in t && !(t.hk === "*" || t.hk === "tasks" || (Array.isArray(t.hk) && t.hk.length && t.hk.every((k) => typeof k === "string" && /^[a-z0-9_]{1,30}$/.test(k)))))
+      errs.push(`${who}的 hk 只能是 '*'、'tasks' 或服務狀態代號陣列（例如 ['diary']）`);
     if ("emo" in t && (typeof t.emo !== "string" || [...t.emo].length > 8)) errs.push(`${who}的 emo 要是一個 emoji`);
   });
   return errs;

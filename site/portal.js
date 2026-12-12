@@ -39,6 +39,7 @@ function normEmo(v){v=String(v??'').trim();if(!v)return '';
 const EMOS=['📅','⏰','📊','📁','📝','📧','🤖','⚙️','🔗','🏠','💼','🏢','🧾','💰','🚗','✈️','🗺️','🔔','✅','⭐','🔒','🖥️','📱','☕'];
 const SAMPLE=Array.isArray(window.PORTAL_TILES)?window.PORTAL_TILES:[];
 const KEY='portal.tiles.v1';
+const DEF={};SAMPLE.forEach(t=>{if(t&&t.id)DEF[t.id]=t});
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 const clone=a=>JSON.parse(JSON.stringify(a));
@@ -54,14 +55,18 @@ function load(){let v=null,seen=null;try{v=JSON.parse(localStorage.getItem(KEY))
  if(add.length){v=v.concat(clone(add));try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
  return v.map(fixT)}
 // 舊資料相容：沒有 emo 就用線條圖示；沒有 nt（是否另開新分頁）就維持原本的另開新分頁。
-function fixT(t){return Object.assign(t,{c:fixC(t.c),emo:normEmo(t.emo),nt:t.nt!==false})}
+// 預設磚塊之後才接上網址（例如「排程任務」）：已存的那份網址還是空的才補上，使用者自己填過的不動。
+function fixT(t){const d=DEF[t.id];if(d&&!safeUrl(t.url)&&safeUrl(d.url)){t.url=d.url;if(d.nt===false)t.nt=false}
+ return Object.assign(t,{c:fixC(t.c),emo:normEmo(t.emo),nt:t.nt!==false})}
+// 隱藏：使用者在編輯視窗勾過就照使用者的；沒勾過就照 tiles.js 的 hide。只影響顯示，顏色、排序、資料都保留。
+const hidden=t=>typeof t.hide==='boolean'?t.hide:!!(DEF[t.id]&&DEF[t.id].hide===true);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(tiles))}catch(e){}}
 function svg(k){return '<svg viewBox="0 0 24 24">'+(ICONS[k]||ICONS.link)+'</svg>'}
 function icon(t){const e=normEmo(t.emo);return e?'<span class="ic emo">'+esc(e)+'</span>':'<span class="ic">'+svg(t.icon)+'</span>'}
 function groups(list){const g=[];list.forEach(t=>{if(!g.includes(t.grp))g.push(t.grp)});return g}
 function render(){
  const q=$('q').value.trim().toLowerCase();
- const list=tiles.filter(t=>!q||(t.name+' '+t.desc+' '+t.grp).toLowerCase().includes(q));
+ const list=tiles.filter(t=>(editing||!hidden(t))&&(!q||(t.name+' '+t.desc+' '+t.grp).toLowerCase().includes(q)));
  const gs=groups(list);
  let h=gs.map(g=>{
   const its=list.filter(t=>t.grp===g);
@@ -69,15 +74,16 @@ function render(){
  }).join('');
  if(!list.length)h='<p class="empty">'+(q?'找不到「'+esc(q)+'」相關的項目':'還沒有任何磚塊，按「編輯版面」再「新增磚塊」開始')+'</p>';
  $('board').innerHTML=h;
- const b=tiles.filter(t=>t.st==='build').length,n=tiles.filter(t=>!safeUrl(t.url)).length;
- $('meta').textContent=tiles.length+' 個項目 · '+groups(tiles).length+' 個分類'+(b?' · '+b+' 個建置中':'')+(n?' · '+n+' 個尚未設定連結':'');
+ const vis=tiles.filter(t=>!hidden(t)),hid=tiles.length-vis.length;
+ const b=vis.filter(t=>t.st==='build').length,n=vis.filter(t=>!safeUrl(t.url)).length;
+ $('meta').textContent=vis.length+' 個項目 · '+groups(vis).length+' 個分類'+(b?' · '+b+' 個建置中':'')+(n?' · '+n+' 個尚未設定連結':'')+(hid?' · '+hid+' 個已隱藏'+(editing?'':'（編輯版面看得到）'):'');
 }
 function tile(t){
  const u=safeUrl(t.url);
- const cs=' style="'+esc(cvars(t.c))+'"';
+ const cs=' data-id="'+esc(t.id)+'" style="'+esc(cvars(t.c))+'"';
  const inner=icon(t)+'<b>'+esc(t.name)+'</b><p>'+esc(t.desc)+'</p>'+
-  (t.st==='build'?'<span class="tag b">建置中</span>':(!u?'<span class="tag n">尚未設定連結</span>':''));
- if(editing)return '<div class="tile"'+cs+'>'+inner+'<div class="tools"><button type="button" data-edit="'+esc(t.id)+'">編輯</button><button type="button" data-up="'+esc(t.id)+'" aria-label="往前移">←</button><button type="button" data-down="'+esc(t.id)+'" aria-label="往後移">→</button></div></div>';
+  (hidden(t)?'<span class="tag h">已隱藏</span>':t.st==='build'?'<span class="tag b">建置中</span>':(!u?'<span class="tag n">尚未設定連結</span>':''));
+ if(editing)return '<div class="tile'+(hidden(t)?' hid':'')+'"'+cs+'>'+inner+'<div class="tools"><button type="button" data-edit="'+esc(t.id)+'">編輯</button><button type="button" data-up="'+esc(t.id)+'" aria-label="往前移">←</button><button type="button" data-down="'+esc(t.id)+'" aria-label="往後移">→</button></div></div>';
  if(u)return '<a class="tile"'+cs+' href="'+esc(u)+'"'+(t.nt===false?'':' target="_blank" rel="noopener"')+'>'+inner+'</a>';
  return '<a class="tile"'+cs+' href="#" data-edit="'+esc(t.id)+'" title="尚未設定連結，點一下設定">'+inner+'</a>';
 }
@@ -86,7 +92,7 @@ function openForm(t,grp){
  $('dlgT').textContent=t?'編輯磚塊':'新增磚塊';
  $('fName').value=t?t.name:'';$('fDesc').value=t?t.desc:'';$('fUrl').value=t?t.url:'';
  $('fGrp').value=t?t.grp:(grp||groups(tiles)[0]||'');$('fSt').value=t?t.st:'ok';
- $('fNt').checked=t?t.nt!==false:true;
+ $('fNt').checked=t?t.nt!==false:true;$('fHide').checked=t?hidden(t):false;
  pickIcon=t&&ICONS[t.icon]?t.icon:'link';pickEmo=t?normEmo(t.emo):'';pickC=t?fixC(t.c):COLORS[0];icMode=pickEmo?'emo':'line';
  $('fEmo').value=pickEmo;$('fEmo').removeAttribute('aria-invalid');$('fHex').value=pickC;$('fHex').removeAttribute('aria-invalid');
  $('fDel').hidden=!t;
@@ -133,7 +139,7 @@ $('fCancel').onclick=()=>$('dlg').close();
 $('fDel').onclick=()=>{if(cur){tiles=tiles.filter(t=>t!==cur);save();render()}$('dlg').close()};
 $('frm').addEventListener('submit',e=>{
  e.preventDefault();
- const v={name:$('fName').value.trim(),desc:$('fDesc').value.trim(),url:$('fUrl').value.trim(),grp:$('fGrp').value.trim()||'未分類',icon:pickIcon,emo:pickEmo,c:fixC(pickC),nt:$('fNt').checked,st:$('fSt').value};
+ const v={name:$('fName').value.trim(),desc:$('fDesc').value.trim(),url:$('fUrl').value.trim(),grp:$('fGrp').value.trim()||'未分類',icon:pickIcon,emo:pickEmo,c:fixC(pickC),nt:$('fNt').checked,hide:$('fHide').checked,st:$('fSt').value};
  if(!v.name)return;
  if(cur)Object.assign(cur,v);else tiles.push(Object.assign({id:'t'+Date.now().toString(36)},v));
  save();render();$('dlg').close();
@@ -141,6 +147,6 @@ $('frm').addEventListener('submit',e=>{
 $('ioBtn').onclick=()=>{$('ioTxt').value=JSON.stringify(tiles,null,1);$('ioMsg').textContent='';$('io').showModal()};
 $('ioClose').onclick=()=>$('io').close();
 $('ioCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('ioTxt').value);$('ioMsg').textContent='已複製'}catch(e){$('ioTxt').select();$('ioMsg').textContent='無法自動複製，內容已選取，請手動複製'}};
-$('ioApply').onclick=()=>{try{const v=JSON.parse($('ioTxt').value);if(!Array.isArray(v))throw 0;tiles=v.filter(t=>t&&t.name).map((t,i)=>({id:String(t.id||'i'+i),name:String(t.name),desc:String(t.desc||''),url:String(t.url||''),grp:String(t.grp||'未分類'),icon:ICONS[t.icon]?t.icon:'link',emo:normEmo(t.emo),c:fixC(t.c),nt:t.nt!==false,st:t.st==='build'?'build':'ok'}));save();render();$('ioMsg').textContent='已套用 '+tiles.length+' 個項目'}catch(e){$('ioMsg').textContent='格式不正確，請貼上從這裡複製出來的內容'}};
+$('ioApply').onclick=()=>{try{const v=JSON.parse($('ioTxt').value);if(!Array.isArray(v))throw 0;tiles=v.filter(t=>t&&t.name).map((t,i)=>({id:String(t.id||'i'+i),name:String(t.name),desc:String(t.desc||''),url:String(t.url||''),grp:String(t.grp||'未分類'),icon:ICONS[t.icon]?t.icon:'link',emo:normEmo(t.emo),c:fixC(t.c),nt:t.nt!==false,...(typeof t.hide==='boolean'?{hide:t.hide}:{}),st:t.st==='build'?'build':'ok'}));save();render();$('ioMsg').textContent='已套用 '+tiles.length+' 個項目'}catch(e){$('ioMsg').textContent='格式不正確，請貼上從這裡複製出來的內容'}};
 tick();setInterval(tick,15000);render();
 }

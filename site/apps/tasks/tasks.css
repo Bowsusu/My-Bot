@@ -1,0 +1,28 @@
+/* 排程任務頁：和服務狀態頁同一套中性色，顏色只用在燈號 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--bg2:light-dark(#f4f4f5,#1b1b1e);--line:light-dark(#e4e4e7,#2d2d32);--ink:light-dark(#18181b,#f4f4f5);--mute:light-dark(#6b6b74,#9d9da6);--ok:light-dark(#16a34a,#4ade80);--warn:light-dark(#d97706,#fbbf24);--bad:light-dark(#dc2626,#f87171);--unk:light-dark(#a1a1aa,#71717a)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk","Noto Sans TC",system-ui,sans-serif}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+header{padding-top:clamp(20px,4vw,40px);padding-bottom:18px;border-bottom:1px solid var(--line)}
+h1{font-weight:300;font-size:clamp(30px,5vw,44px);line-height:1.1;margin:10px 0 0}
+.sub{color:var(--mute);margin:8px 0 0}
+.alert{margin:20px 0 0;padding:12px 14px;border:1px solid var(--warn);border-radius:10px;color:var(--warn)}
+.alert[hidden]{display:none}
+.list{list-style:none;margin:16px 0 0;padding:0}
+.list>li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)}
+.list>li.off .name{color:var(--mute)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--unk);align-self:center}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 25%,transparent)}
+.name{font-weight:700;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:15px}
+.tag{font:500 12px/1 "Noto Sans TC",sans-serif;margin-left:8px;padding:3px 6px;border-radius:6px;background:var(--bg2);color:var(--mute)}
+.meta{color:var(--mute);font-size:13px;text-align:right}
+.desc{grid-column:2/4;color:var(--mute);font-size:15px}
+dl{grid-column:2/4;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:6px 0 0;font-size:14px}
+dt{color:var(--mute)}
+dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.code{margin-left:8px;color:var(--mute);font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.lv.warn{color:var(--warn)}.lv.bad{color:var(--bad)}.lv.unknown{color:var(--mute)}
+.note{color:var(--mute);font-size:14px;margin:28px 0 40px}
+@media (max-width:520px){.list>li{grid-template-columns:14px minmax(0,1fr)}.meta{grid-column:2;text-align:left}.desc,dl{grid-column:2}}

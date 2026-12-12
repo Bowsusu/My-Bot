@@ -1,10 +1,11 @@
 // 首頁 Worker：靜態網站照舊由 site/ 提供；只有 /api/* 由這裡處理。
-// 每個功能獨立：features/punch-status.js 打卡狀態、features/health.js 服務狀態、features/today.js 今天儀表板、lib/ 驗證。
+// 每個功能獨立：features/punch-status.js 打卡狀態、features/health.js 服務狀態、features/today.js 今天儀表板、features/tasks.js 排程任務清單、lib/ 驗證。
 import { verifyAccess } from "./lib/access.js";
 import { checkUploadToken } from "./lib/upload-auth.js";
 import { loadPunchStatus, savePunchStatus } from "./features/punch-status.js";
 import { loadHealth, saveHealth } from "./features/health.js";
 import { loadToday } from "./features/today.js";
+import { loadTasks, saveTasks } from "./features/tasks.js";
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -36,6 +37,13 @@ export default {
       if (url.pathname === "/api/health" && request.method === "PUT") {
         checkUploadToken(request, env);
         return json({ ok: true, ...(await saveHealth(env, await request.json())) });
+      }
+      if (url.pathname === "/api/tasks" && request.method === "GET") {
+        return json({ ok: true, tasks: await loadTasks(env), now: new Date().toISOString() });
+      }
+      if (url.pathname === "/api/tasks" && request.method === "PUT") {
+        checkUploadToken(request, env);
+        return json({ ok: true, ...(await saveTasks(env, await request.json())) });
       }
       if (url.pathname === "/api/today" && request.method === "GET") {
         return json({ ok: true, ...(await loadToday(env, url.searchParams.get("date"))) });
