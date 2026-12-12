@@ -1,0 +1,37 @@
+# 公開工作艙的自動檢查：每次開 PR、或推送到 main 時跑。全部離線、假資料，不需要任何機密。
+# 外部 action 一律用 commit SHA 鎖版（後面註解版本號），避免 action 被竄改。
+# 哪一步失敗就代表哪一類問題：語法錯誤／磚塊資料／Worker 功能／敏感內容。說明見 README「自動檢查（CI）」。
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: 1. 敏感內容掃描（Token、密碼、私人路徑、公司資料）
+        if: ${{ !cancelled() }}
+        run: node scripts/ci/scan-sensitive.mjs
+      - name: 2. JS 語法檢查（site/ 與 src/）
+        if: ${{ !cancelled() }}
+        run: node scripts/ci/check-syntax.mjs
+      - name: 3. 首頁磚塊資料檢查（site/tiles.js）
+        if: ${{ !cancelled() }}
+        run: node scripts/ci/check-tiles.mjs
+      - name: 4. Worker 與檢查腳本測試（離線、假資料）
+        if: ${{ !cancelled() }}
+        run: node --test "test/*.test.mjs"
