@@ -1,31 +1,61 @@
 # 數位工作艙（Digital Cockpit）
 
-靜態入口首頁，以 Cloudflare Pages 連 Git 部署，無需建置。
+入口首頁 https://bowsuuse.com 。Cloudflare Workers（靜態網站＋`/api/*`）連 GitHub 部署：merge 到 main 後自動部署，無需建置。
+整個網站在 Cloudflare Access 後面；API 另外驗證 Access JWT。
+
+> 私人電腦上的小幫手程式在私有 repo `Bowsusu/My-Bot-private`，**不可**放進這個公開 repo。
 
 ## 資料夾結構
 
 ```
-site/                 ← Cloudflare Pages 輸出目錄（部署的就是這個資料夾）
+wrangler.jsonc        Workers 設定：site/ 是靜態網站、/api/* 交給 src/worker.js、KV、diary-bot service binding
+site/                 靜態網站（部署的就是這個資料夾）
   index.html          入口首頁（只負責連結各功能）
-  portal.css          首頁樣式
-  portal.js           首頁邏輯
+  portal.css/.js      首頁磚塊（排序、編輯、自訂顏色與 emoji）
   tiles.js            首頁磚塊清單（要改預設連結只改這個檔）
-  punch-status.*      首頁今日打卡列
-  health-badge.*      首頁服務狀態列（連到 apps/health/）
+  home-dash.css/.js   首頁上半部「今天」摘要（讀 /api/today）
+  punch-status.*      首頁「今日打卡」列（讀 /api/punch-status）
+  health-badge.*      首頁「服務狀態」列（讀 /api/health，連到 apps/health/）
+  cockpit.css         全站共用風格（三種風格；和 diary-bot 的同一份，改一邊要同步）
+  cockpit-nav.js      全站共用導覽列＋風格切換（同上）
+  _headers            安全標頭（禁止 iframe 嵌入、只走 HTTPS 等）
   apps/               各功能各自一個資料夾，彼此獨立
-    <功能名稱>/index.html
-    health/           服務狀態頁（私人電腦每 10 分鐘上傳到 /api/health）
-src/                  /api/* 的 Worker：features/ 各功能一個檔（punch-status.js、health.js）
+    today/            「今天」儀表板（讀 /api/today）
+    health/           服務狀態頁（讀 /api/health）
+src/                  /api/* 的 Worker
+  worker.js           路由：先驗證 Access，再分給各功能
+  lib/access.js       Cloudflare Access JWT 驗證（fail closed）
+  lib/upload-auth.js  私人電腦上傳用權杖（Access 之外的第二道保護）
+  features/punch-status.js  今日打卡狀態（KV）
+  features/health.js        服務狀態（KV）
+  features/today.js         「今天」儀表板資料彙整
 scripts/ci/           自動檢查腳本（不會部署）
 test/                 Worker 與檢查腳本的離線測試（不會部署）
 .github/workflows/    GitHub Actions：ci.yml 自動檢查
 ```
 
+## API（全部需要 Cloudflare Access）
+
+| 路徑 | 用途 | 誰寫入 |
+|---|---|---|
+| `GET /api/punch-status`、`PUT` | 今日上／下班打卡時間 | 私人電腦打卡小幫手（PUT 需上傳權杖） |
+| `GET /api/health`、`PUT` | 各服務燈號、最近變化、開機檢查細項 | 私人電腦健康監控，每 10 分鐘（PUT 需上傳權杖） |
+| `GET /api/today?date=YYYY-MM-DD` | 「今天」儀表板：打卡＋服務狀態＋行程與加班 | 只讀 |
+
+## 「今天」儀表板
+
+- 頁面：`site/apps/today/`（https://bowsuuse.com/apps/today/），首頁上半部的摘要 `site/home-dash.js` 讀同一份資料。
+- 資料：`src/features/today.js` 合併三個來源後由 `/api/today` 回傳：
+  1. 今日打卡（本 Worker 的 KV `punch:status`，日期不是今天就不顯示）
+  2. 服務狀態（KV `health:status`）
+  3. 行程與加班：透過 **Service Binding** 呼叫行程頁 Worker `diary-bot` 的 `TodayApi.today(日期)`（`wrangler.jsonc` 的 `services` → binding `DIARY`）。走 Cloudflare 內部連線、不經過網址，所以不需要權杖；diary-bot 那邊的程式在私有 repo。
+- diary-bot 沒接或出錯時，打卡與服務狀態照常顯示，只在 `diary_error` 說明原因。
+
 ## 新增功能
 
-1. 在 `site/apps/` 下建立新資料夾，例如 `site/apps/report/index.html`。
-2. 在 `tiles.js` 加一筆，網址填 `/apps/report/`。
-3. 推上 GitHub，Cloudflare Pages 會自動重新部署。
+1. 在 `site/apps/` 下建立新資料夾，例如 `site/apps/report/index.html`；需要資料就在 `src/features/` 加一個檔、在 `src/worker.js` 加路由。
+2. 在 `tiles.js` 加一筆，網址填完整網址 `https://bowsuuse.com/apps/report/`（首頁只接受 `https://` 開頭的網址，CI 也會檢查）。
+3. 開 PR，CI 綠燈後 merge，Cloudflare 會自動重新部署。
 
 ## 自動檢查（CI）
 
@@ -51,5 +81,7 @@ node --test "test/*.test.mjs"
 
 ## 安全
 
-- 此儲存庫為公開，任何帳號、密碼、Token、公司內部網址都不可提交（`.gitignore` 已排除 `.env`）。
-- 之後若有需要登入或涉及公司系統的功能，請用 Cloudflare Access 保護該路徑。
+- 此儲存庫為公開，任何帳號、密碼、Token、公司內部網址、客戶資料都不可提交（`.gitignore` 已排除 `.env`；CI 敏感內容掃描會擋）。
+- 機密（`ACCESS_TEAM_DOMAIN`、`ACCESS_AUD`、`PUNCH_UPLOAD_TOKEN`）用 `npx wrangler secret put` 設定，不寫在檔案裡（見 `wrangler.jsonc` 註解）。
+- 整個網站由 Cloudflare Access 保護；`/api/*` 另外驗證 Access JWT（只收 RS256、簽發者完全相符、必須有 exp），沒設定或驗證失敗一律拒絕；寫入再多一道上傳權杖。
+- 安全標頭在 `site/_headers`（靜態頁）與 `src/worker.js`（API 回應）。
