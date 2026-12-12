@@ -1,0 +1,28 @@
+// 「今天」頁的 Service Worker：只快取頁面外殼（HTML、CSS、JS、圖示），讓手機離線開啟不會白畫面。
+// 不快取 /api/*（資料由 today.js 自己存最後一次，並標示時間）；有網路時一律先抓最新版，抓不到才用快取。
+const CACHE = 'today-shell-v1';
+const SHELL = ['/apps/today/', '/apps/today/today.css', '/apps/today/today.js', '/apps/today/now-card.js',
+  '/apps/today/manifest.webmanifest', '/cockpit.css', '/cockpit-nav.js', '/icons/cockpit-192.png'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) =>
+    fetch(u, { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok && !r.redirected ? c.put(u, r) : null)).catch(() => null)))));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('today-shell-') && k !== CACHE).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return;
+  const key = e.request.mode === 'navigate' ? '/apps/today/' : u.pathname;
+  if (e.request.mode !== 'navigate' && !SHELL.includes(key)) return;
+  e.respondWith(fetch(e.request).then((r) => {
+    // 只存真正的頁面（Access 登入頁會是轉址，不存）
+    if (r.ok && !r.redirected && r.type === 'basic') { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(key, copy)); }
+    return r;
+  }).catch(() => caches.match(key).then((m) => m || Response.error())));
+});

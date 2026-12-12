@@ -1,5 +1,7 @@
 // 「今天」儀表板：讀 /api/today，一頁看今天的行程、打卡、加班、服務狀態與接下來 7 天。
 // 獨立頁面，只讀資料；加班申請等操作仍在行程頁進行。
+// 手機 PWA：可加入主畫面（manifest.webmanifest、sw.js 只快取頁面外殼）。最後一次成功的資料存在這台裝置（localStorage today.last），
+// 離線或連不到時顯示那份資料＋明確標示「離線・MM/DD HH:MM 的資料」，不假裝是即時。
 (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -15,6 +17,7 @@
   const LEVEL = { ok: '正常', warn: '注意', bad: '異常', unknown: '無法判斷' };
   const DIARY = 'https://diary-bot.n91207.workers.dev/';
   const STALE_MIN = 25;
+  const LAST = 'today.last';
 
   function tick() {
     const d = new Date();
@@ -129,19 +132,18 @@
     if (d.diary_error) out.push({ cls: 'warn', text: d.diary_error });
     const ds = d.diary && d.diary.diary && d.diary.diary.status;
     if (ds && ds.state && ds.state !== 'ok') out.push({ cls: 'bad', text: '行程抓取：' + (ds.message || ds.state), href: DIARY });
-    if (d.punch && d.punch.need) {
-      const t = new Date().getHours() * 60 + new Date().getMinutes();
-      if (!d.punch.in && t >= 8 * 60 + 50 && t < 17 * 60) out.push({ cls: 'warn', text: '上班卡還沒打' });
-      if (!d.punch.out && t >= 18 * 60) out.push({ cls: 'warn', text: '下班卡還沒打' });
-    }
-    const n = d.diary ? (d.diary.overtime.pending || []).length : 0;
-    if (n) out.push({ cls: '', text: '有 ' + n + ' 筆加班還沒申請', href: DIARY });
+    // 打卡與待申請加班放在最上面的「現在」卡；這裡只放異常，平常不佔版面
     $('alerts').innerHTML = out.map((a) => '<li class="' + a.cls + '"><span class="dot ' + (a.cls || 'unknown') + '"></span><span>' + esc(a.text) + '</span>' +
       (a.href ? '<a href="' + esc(a.href) + '"' + (a.href.startsWith('http') ? ' target="_blank" rel="noopener"' : '') + '>查看 →</a>' : '') + '</li>').join('');
     $('alerts').hidden = !out.length;
   }
 
-  function render(d) {
+  function render(d, opt) {
+    const offline = !!(opt && opt.offline);
+    document.body.classList.toggle('is-offline', offline);
+    $('offline').hidden = !offline;
+    if (offline) $('offline').textContent = '離線或暫時連不到：下面是 ' + hm(opt.savedAt) + ' 的資料，不是即時狀態。連上網路後會自動更新。';
+    if (window.TodayNow) window.TodayNow.render(d, opt);
     const date = d.date;
     $('title').textContent = (+date.slice(5, 7)) + ' 月 ' + (+date.slice(8, 10)) + ' 日　' + wd(date);
     const todays = d.diary ? d.diary.today || [] : [];
@@ -153,7 +155,14 @@
     $('ot').innerHTML = renderOt(d);
     $('next').innerHTML = renderNext(d);
     renderAlerts(d);
-    $('upd').textContent = '更新於 ' + hm(new Date().toISOString()).slice(6);
+    $('upd').textContent = offline ? '離線・資料時間 ' + hm(opt.savedAt) : '更新於 ' + hm(new Date().toISOString()).slice(6);
+  }
+
+  function saveLast(d) {
+    try { localStorage.setItem(LAST, JSON.stringify({ saved_at: new Date().toISOString(), data: d })); } catch (e) { /* 空間不足或私密模式就不存 */ }
+  }
+  function readLast() {
+    try { const v = JSON.parse(localStorage.getItem(LAST)); return v && v.data && v.data.date ? v : null; } catch (e) { return null; }
   }
 
   async function load() {
@@ -162,8 +171,12 @@
       const d = await r.json();
       if (!d.ok) throw new Error(d.error || '讀取失敗');
       render(d);
+      saveLast(d);
     } catch (e) {
-      $('sub').textContent = '資料暫時無法讀取（' + e.message + '）';
+      // 離線、Access 登入過期（被導到登入頁，回應不是 JSON）、伺服器錯誤：有上次的資料就顯示並標示離線
+      const last = readLast();
+      if (last) render(last.data, { offline: true, savedAt: last.saved_at, error: e.message });
+      else $('sub').textContent = '資料暫時無法讀取（' + (navigator.onLine === false ? '目前離線' : e.message) + '），這台裝置也還沒有存過資料';
     }
   }
 
@@ -178,4 +191,7 @@
   setInterval(tick, 10000);
   load();
   setInterval(load, 60000);
+  window.addEventListener('online', load);
+  // 加入主畫面用：只快取頁面外殼（HTML/CSS/JS/圖示），不快取 API 資料
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
 })();
