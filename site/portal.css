@@ -49,6 +49,8 @@ a.tile:active .ic{background:color-mix(in srgb,var(--c) 80%,#000);transform:scal
 .tag{grid-column:2;justify-self:start;margin-top:6px;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid}
 .tag.b{color:var(--pink);border-color:var(--pink)}
 .tag.n{color:var(--mute);border-color:var(--line)}
+.tag.h{color:var(--mute);border-color:var(--line);border-style:dashed}
+.tile.hid{opacity:.55;border-style:dashed}
 .tools{grid-column:1/-1;display:flex;gap:8px;margin-top:10px}
 .tools button{min-height:44px;flex:1}
 .add{display:grid;place-items:center;min-height:112px;border:1px dashed var(--line);border-radius:12px;color:var(--mute);background:none;width:100%}

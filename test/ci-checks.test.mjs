@@ -28,7 +28,17 @@ test("磚塊驗證抓得到：id 重複、網址、顏色、狀態、圖示", ()
   assert.match(all, /狀態「done」/);
   assert.match(all, /圖示「rocket」/);
   assert.match(all, /\/apps\/x\//);
-  assert.deepEqual(validateTiles([{ ...ok, url: "" }], icons), []);
+  assert.deepEqual(validateTiles([{ ...ok, url: "", hide: true }], icons), []);
+});
+
+test("磚塊檢查：沒網址又沒隱藏、hide／hk 格式不對都要擋", () => {
+  const all = validateTiles([
+    { ...ok, url: "" }, { ...ok, id: "b", hide: "yes" }, { ...ok, id: "c", hk: "diary" }, { ...ok, id: "d", hk: ["Bad Key"] },
+  ], icons).join("\n");
+  assert.match(all, /沒有網址卻會顯示/);
+  assert.match(all, /hide 只能是/);
+  assert.equal((all.match(/hk 只能是/g) || []).length, 2);
+  assert.deepEqual(validateTiles([{ ...ok, hk: "*" }, { ...ok, id: "e", hk: "tasks" }, { ...ok, id: "f", hk: ["diary", "diary_web"] }], icons), []);
 });
 
 const fake = {

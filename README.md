@@ -12,7 +12,8 @@ wrangler.jsonc        Workers 設定：site/ 是靜態網站、/api/* 交給 src
 site/                 靜態網站（部署的就是這個資料夾）
   index.html          入口首頁（只負責連結各功能）
   portal.css/.js      首頁磚塊（排序、編輯、自訂顏色與 emoji）
-  tiles.js            首頁磚塊清單（要改預設連結只改這個檔）
+  tiles.js            首頁磚塊清單（要改預設連結只改這個檔；hide 隱藏、hk 狀態圓點來源）
+  tile-badges.*       磚塊右上角狀態小圓點（讀 /api/health、/api/tasks）
   home-dash.css/.js   首頁上半部「今天」摘要（讀 /api/today）
   punch-status.*      首頁「今日打卡」列（讀 /api/punch-status）
   health-badge.*      首頁「服務狀態」列（讀 /api/health，連到 apps/health/）
@@ -22,12 +23,14 @@ site/                 靜態網站（部署的就是這個資料夾）
   apps/               各功能各自一個資料夾，彼此獨立
     today/            「今天」儀表板（讀 /api/today）
     health/           服務狀態頁（讀 /api/health）
+    tasks/            排程任務頁（讀 /api/tasks，唯讀）
 src/                  /api/* 的 Worker
   worker.js           路由：先驗證 Access，再分給各功能
   lib/access.js       Cloudflare Access JWT 驗證（fail closed）
   lib/upload-auth.js  私人電腦上傳用權杖（Access 之外的第二道保護）
   features/punch-status.js  今日打卡狀態（KV）
   features/health.js        服務狀態（KV）
+  features/tasks.js         排程任務清單（KV，網頁只能讀）
   features/today.js         「今天」儀表板資料彙整
 scripts/ci/           自動檢查腳本（不會部署）
 test/                 Worker 與檢查腳本的離線測試（不會部署）
@@ -40,6 +43,7 @@ test/                 Worker 與檢查腳本的離線測試（不會部署）
 |---|---|---|
 | `GET /api/punch-status`、`PUT` | 今日上／下班打卡時間 | 私人電腦打卡小幫手（PUT 需上傳權杖） |
 | `GET /api/health`、`PUT` | 各服務燈號、最近變化、開機檢查細項 | 私人電腦健康監控，每 10 分鐘（PUT 需上傳權杖） |
+| `GET /api/tasks`、`PUT` | 私人電腦工作排程器的唯讀清單（啟用、觸發、上次／下次、結果）；**沒有修改排程的 API** | 私人電腦健康監控，排程有變或每 30 分鐘（PUT 需上傳權杖） |
 | `GET /api/today?date=YYYY-MM-DD` | 「今天」儀表板：打卡＋服務狀態＋行程與加班 | 只讀 |
 
 ## 「今天」儀表板
@@ -55,7 +59,9 @@ test/                 Worker 與檢查腳本的離線測試（不會部署）
 
 1. 在 `site/apps/` 下建立新資料夾，例如 `site/apps/report/index.html`；需要資料就在 `src/features/` 加一個檔、在 `src/worker.js` 加路由。
 2. 在 `tiles.js` 加一筆，網址填完整網址 `https://bowsuuse.com/apps/report/`（首頁只接受 `https://` 開頭的網址，CI 也會檢查）。
-3. 開 PR，CI 綠燈後 merge，Cloudflare 會自動重新部署。
+3. 想在磚塊右上角顯示狀態小圓點：加 `hk`（服務狀態檢查代號陣列，例如 `['diary']`；`'*'` 全部服務；`'tasks'` 排程清單）。綠＝正常、黃＝需要注意、紅＝異常、灰框＝資料過期。
+4. 還沒做好的磚塊加 `hide:true`：首頁不顯示（資料、顏色、排序都保留，「編輯版面」看得到，也可在編輯視窗取消隱藏）。沒有網址又沒隱藏，CI 會擋。
+5. 開 PR，CI 綠燈後 merge，Cloudflare 會自動重新部署。
 
 ## 自動檢查（CI）
 
@@ -65,8 +71,8 @@ test/                 Worker 與檢查腳本的離線測試（不會部署）
 |---|---|---|
 | 1. 敏感內容掃描 | 所有檔案有沒有疑似 Token、金鑰、寫死的密碼、私人電腦路徑、Email、公開 IP、公司相關關鍵字；`.env`、`state/`、`logs/` 等檔案不可出現 | 有東西不該放進公開 repo。若已推上 GitHub，權杖要立刻作廢換新 |
 | 2. JS 語法檢查 | `site/`、`src/` 每個 JS 檔 | 網頁或 Worker 會整個壞掉 |
-| 3. 磚塊資料檢查 | `site/tiles.js`：id 不重複、網址要 `https://` 或空白、顏色 `#rrggbb`、狀態 `ok`／`build`、圖示存在 | 首頁磚塊顯示不正常 |
-| 4. Worker 測試 | Access JWT 驗證（簽發者、exp、nbf、只收 RS256、AUD、簽章）、未授權回 403、`/api/today`、`/api/health`、`/api/punch-status` 回應格式、上傳權杖 | API 行為和預期不同 |
+| 3. 磚塊資料檢查 | `site/tiles.js`：id 不重複、網址要 `https://`（空白的必須 `hide:true`）、hide／hk 格式、顏色 `#rrggbb`、狀態 `ok`／`build`、圖示存在 | 首頁磚塊顯示不正常 |
+| 4. Worker 測試 | Access JWT 驗證（簽發者、exp、nbf、只收 RS256、AUD、簽章）、未授權回 403、`/api/today`、`/api/health`、`/api/tasks`、`/api/punch-status` 回應格式、狀態圓點判斷、上傳權杖 | API 行為和預期不同 |
 
 在自己電腦跑（需要 Node 22，不用安裝任何套件）：
 

@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="punch-status.css">
 <link rel="stylesheet" href="health-badge.css">
 <link rel="stylesheet" href="home-dash.css">
+<link rel="stylesheet" href="tile-badges.css">
 <link rel="stylesheet" href="/cockpit.css">
 <script src="/cockpit-nav.js"></script>
 </head>
@@ -52,6 +53,7 @@
   <label>說明<input id="fDesc" maxlength="80"></label>
   <label>連結網址<input id="fUrl" type="url" placeholder="https://"></label>
   <label class="chk"><input id="fNt" type="checkbox" checked><span>點磚塊時另開新分頁<small>取消勾選＝在目前分頁開啟</small></span></label>
+  <label class="chk"><input id="fHide" type="checkbox"><span>在首頁隱藏<small>資料、顏色與排序都保留，只有「編輯版面」時看得到</small></span></label>
   <div class="row2">
    <label>分類<input id="fGrp" list="grpList" required maxlength="20"></label>
    <label>狀態<select id="fSt"><option value="ok">可使用</option><option value="build">建置中</option></select></label>
@@ -93,6 +95,7 @@
 <script src="portal.js"></script>
 <script src="punch-status.js"></script>
 <script src="health-badge.js"></script>
+<script src="tile-badges.js"></script>
 <script src="home-dash.js"></script>
 </body>
 </html>
