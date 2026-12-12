@@ -20,7 +20,8 @@ site/                 靜態網站（部署的就是這個資料夾）
   cockpit-nav.js      全站共用導覽列＋風格切換（同上）
   _headers            安全標頭（禁止 iframe 嵌入、只走 HTTPS 等）
   apps/               各功能各自一個資料夾，彼此獨立
-    today/            「今天」儀表板（讀 /api/today）
+    today/            「今天」儀表板（讀 /api/today；now-card.js 現在卡、PWA manifest＋sw.js）
+  icons/              主畫面圖示（PWA）
     health/           服務狀態頁（讀 /api/health）
 src/                  /api/* 的 Worker
   worker.js           路由：先驗證 Access，再分給各功能
@@ -50,6 +51,8 @@ test/                 Worker 與檢查腳本的離線測試（不會部署）
   2. 服務狀態（KV `health:status`）
   3. 行程與加班：透過 **Service Binding** 呼叫行程頁 Worker `diary-bot` 的 `TodayApi.today(日期)`（`wrangler.jsonc` 的 `services` → binding `DIARY`）。走 Cloudflare 內部連線、不經過網址，所以不需要權杖；diary-bot 那邊的程式在私有 repo。
 - diary-bot 沒接或出錯時，打卡與服務狀態照常顯示，只在 `diary_error` 說明原因。
+- 最上面「現在」卡（`site/apps/today/now-card.js`）：打卡時段倒數與狀態（未打／已打／今日不用打卡；時段 08:20–08:50、16:45–18:00，和私人電腦打卡小幫手預設相同）、下一場專案（行程表沒有開始時間，顯示日期與幾天後）、待處理加班數量。警告列只在異常時出現。
+- 手機 PWA：`manifest.webmanifest`（範圍 `/apps/today/`，圖示在 `site/icons/`）、`sw.js` 只快取頁面外殼，不快取 `/api/*`。最後一次成功的資料存在該裝置的 localStorage（`today.last`），離線或連不到時顯示並標「離線・資料時間」。整站在 Access 後面，所以 manifest 用 `crossorigin="use-credentials"`。
 
 ## 新增功能
 
