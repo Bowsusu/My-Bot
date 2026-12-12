@@ -19,6 +19,14 @@ h2{font-weight:500;font-size:18px;margin:32px 0 8px}
 .dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 25%,transparent)}
 .name{font-weight:700}
 .detail{grid-column:2/4;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+.items{grid-column:2/4;font-size:14px;color:var(--mute)}
+.items summary{cursor:pointer;width:fit-content}
+.items summary:hover{color:var(--ink)}
+.items ul{list-style:none;margin:6px 0 0;padding:0}
+.items li{display:grid;grid-template-columns:10px minmax(7em,auto) minmax(0,1fr);gap:4px 10px;align-items:baseline;padding:4px 0;border:0}
+.items .dot{width:8px;height:8px;align-self:start;margin-top:.5em}
+.items .dot.bad{box-shadow:none}
+.idetail{overflow-wrap:anywhere}
 .when{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hist li{display:flex;gap:10px;padding:6px 0;font-size:15px;color:var(--mute)}
 .hist .t{font-variant-numeric:tabular-nums;white-space:nowrap}

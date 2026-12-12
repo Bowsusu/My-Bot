@@ -6,6 +6,17 @@
   const short = (iso) => (iso ? String(iso).replace('T', ' ').slice(5, 16) : '—');
   const STALE_MIN = 25;
 
+  // 細項（例如「開機檢查」的每一項）：有問題的排前面，有問題時預設展開
+  function items(c) {
+    if (!Array.isArray(c.items) || !c.items.length) return '';
+    const order = { bad: 0, warn: 1, unknown: 2, ok: 3 };
+    const list = c.items.slice().sort((a, b) => (order[a.level] ?? 2) - (order[b.level] ?? 2));
+    const probs = list.filter((i) => i.level !== 'ok').length;
+    return '<details class="items"' + (probs ? ' open' : '') + '><summary>' + (probs ? probs + ' 項有問題，' : '') + '看全部 ' + list.length + ' 項</summary><ul>' +
+      list.map((i) => '<li><span class="dot ' + esc(i.level) + '" title="' + (LABEL[i.level] || '') + '"></span><span>' + esc(i.name) + '</span><span class="idetail">' + esc(i.detail) + '</span></li>').join('') +
+      '</ul></details>';
+  }
+
   function render(d) {
     const h = d.health;
     if (!h) { $('sum').textContent = '還沒有收到私人電腦的回報'; return; }
@@ -21,7 +32,8 @@
       '<li><span class="dot ' + esc(c.level) + '" title="' + LABEL[c.level] + '"></span>' +
       '<span class="name">' + esc(c.name) + '</span>' +
       '<span class="when">' + (c.level === 'ok' ? '正常' : '最後正常 ' + short(c.last_ok)) + '</span>' +
-      '<span class="detail">' + esc(c.detail) + (c.level !== 'ok' && c.since ? '（' + short(c.since) + ' 起）' : '') + '</span></li>').join('');
+      '<span class="detail">' + esc(c.detail) + (c.level !== 'ok' && c.since ? '（' + short(c.since) + ' 起）' : '') + '</span>' +
+      items(c) + '</li>').join('');
     const hist = (h.history || []).slice().reverse();
     $('hist').innerHTML = hist.length ? hist.map((x) =>
       '<li><span class="t">' + short(x.at) + '</span><span class="' + esc(x.level) + '">' + LABEL[x.level] + '</span><span>' + esc(x.name) +

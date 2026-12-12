@@ -14,6 +14,10 @@ export function validateHealth(body, now = new Date()) {
     key: clean(c.key, 30), name: clean(c.name, 40),
     level: LEVELS.includes(c.level) ? c.level : "unknown",
     detail: clean(c.detail, 300), since: clean(c.since, 25), last_ok: clean(c.last_ok, 25),
+    // 選填：細項（例如「開機檢查」的每一項），服務狀態頁可展開
+    ...(Array.isArray(c.items) && c.items.length
+      ? { items: c.items.slice(0, 20).map((i) => ({ name: clean(i && i.name, 40), level: LEVELS.includes(i && i.level) ? i.level : "unknown", detail: clean(i && i.detail, 200) })).filter((i) => i.name) }
+      : {}),
   })).filter((c) => c.key && c.name);
   const history = (Array.isArray(body.history) ? body.history.slice(-30) : []).map((h) => ({
     at: clean(h.at, 25), name: clean(h.name, 40), level: LEVELS.includes(h.level) ? h.level : "unknown", detail: clean(h.detail, 200),
