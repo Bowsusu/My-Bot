@@ -68,8 +68,8 @@
     let h = '<div class="win" id="ofWin"><div class="sky">' + windowSvg(S.dayPart(S.taipeiMinutes(now)), kind) + '</div>' +
       '<button type="button" class="wlbl mono" id="ofCity" aria-expanded="' + cityOpen + '" title="換城市">' + esc(c) + ' ' + hm(now) + esc(t) + ' ▾</button>';
     if (cityOpen) {
-      h += '<div class="cities" role="group" aria-label="選擇城市">' + (c !== '台北' ? '<button type="button" class="home" data-city="台北">回台北</button>' : '') +
-        W.CITIES.map((x) => '<button type="button" data-city="' + esc(x[0]) + '" aria-pressed="' + (x[0] === c) + '">' + esc(x[0]) + '</button>').join('') + '</div>';
+      h += '<div class="cities" role="group" aria-label="選擇城市">' + (c !== '台北' ? '<button type="button" class="home" data-ci="0">回台北</button>' : '') +
+        W.CITIES.map((x, i) => '<button type="button" data-ci="' + i + '" aria-pressed="' + (x[0] === c) + '">' + esc(x[0]) + '</button>').join('') + '</div>';
     }
     return h + '</div>';
   }
@@ -157,8 +157,8 @@
     if (t.id === 'ofList') setView('list');
     else if (t.id === 'ofEdit') { setView('list'); const b = document.getElementById('editBtn'); if (b) b.click(); }
     else if (t.id === 'ofCity') { cityOpen = !cityOpen; paint(); }
-    else if (t.dataset.city) {
-      const pickCity = W.CITIES.find((x) => x[0] === t.dataset.city); // 只收清單裡的城市
+    else if (t.hasAttribute('data-ci')) {
+      const pickCity = W.CITIES[parseInt(t.getAttribute('data-ci'), 10) || 0]; // 只用清單裡的第幾個，不讀按鈕上的文字
       if (!pickCity) return;
       W.setCity(pickCity[0]); cityOpen = false; paint(); W.current(true).then((r) => { wx = r; paint(); }); }
   });
