@@ -6,16 +6,20 @@
 <title>數位工作艙 Digital Cockpit</title>
 <meta name="claude:search" content="A portal homepage for a digital cockpit (automation workstation): a today dashboard at the top (today's project, punch-in status, pending overtime, service health, the next seven days) and below it a board of tiles that each open an app or feature, grouped by category, with search and a clock. Tiles can be added, edited, reordered by group and removed in an edit mode, and the layout can be copied out or pasted back as JSON. Clean white or near-black neutral ground where colour lives only in the icons, which light up strongly on hover, like a start page or launcher dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+TC:wght@300;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+TC:wght@300;500;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="portal.css">
 <link rel="stylesheet" href="punch-status.css">
 <link rel="stylesheet" href="health-badge.css">
 <link rel="stylesheet" href="home-dash.css">
 <link rel="stylesheet" href="tile-badges.css">
 <link rel="stylesheet" href="/cockpit.css">
+<link rel="stylesheet" href="office/office.css">
+<!-- 虛擬辦公室：預設辦公室模式，先藏起列表避免閃一下（site/office/） -->
+<script>try{if(localStorage.getItem('office.view')!=='list')document.documentElement.classList.add('office-pre')}catch(e){}</script>
 <script src="/cockpit-nav.js"></script>
 </head>
 <body>
+<section id="office" hidden aria-label="虛擬辦公室"></section>
 <header class="band">
  <div class="wrap">
   <div class="top">
@@ -97,5 +101,9 @@
 <script src="health-badge.js"></script>
 <script src="tile-badges.js"></script>
 <script src="home-dash.js"></script>
+<script src="office/office-state.js"></script>
+<script src="office/office-art.js"></script>
+<script src="office/office-weather.js"></script>
+<script src="office/office.js"></script>
 </body>
 </html>

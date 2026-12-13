@@ -17,6 +17,7 @@ site/                 靜態網站（部署的就是這個資料夾）
   home-dash.css/.js   首頁上半部「今天」摘要（讀 /api/today）
   punch-status.*      首頁「今日打卡」列（讀 /api/punch-status）
   health-badge.*      首頁「服務狀態」列（讀 /api/health，連到 apps/health/）
+  office/             首頁「辦公室模式」：虛擬辦公室（office-state.js 狀態判斷、office-art.js 角色圖、office-weather.js 窗外天氣、office.js 畫面、office.css）
   cockpit.css         全站共用風格（三種風格；和 diary-bot 的同一份，改一邊要同步）
   cockpit-nav.js      全站共用導覽列＋風格切換（同上）
   _headers            安全標頭（禁止 iframe 嵌入、只走 HTTPS 等）
@@ -57,6 +58,16 @@ test/                 Worker 與檢查腳本的離線測試（不會部署）
 - diary-bot 沒接或出錯時，打卡與服務狀態照常顯示，只在 `diary_error` 說明原因。
 - 最上面「現在」卡（`site/apps/today/now-card.js`）：打卡時段倒數與狀態（未打／已打／今日不用打卡；時段 08:20–08:50、16:45–18:00，和私人電腦打卡小幫手預設相同）、下一場專案（行程表沒有開始時間，顯示日期與幾天後）、待處理加班數量。警告列只在異常時出現。
 - 手機 PWA：`manifest.webmanifest`（範圍 `/apps/today/`，圖示在 `site/icons/`）、`sw.js` 只快取頁面外殼，不快取 `/api/*`。最後一次成功的資料存在該裝置的 localStorage（`today.last`），離線或連不到時顯示並標「離線・資料時間」。整站在 Access 後面，所以 manifest 用 `crossorigin="use-credentials"`。
+
+## 虛擬辦公室（首頁的辦公室模式）
+
+- 首頁預設顯示虛擬辦公室（科技風、固定深色），右上「列表模式」切回原本的磚塊首頁，列表模式的「辦公室模式」再切回來。模式存在該裝置的 localStorage（`office.view`）。
+- 全部在 `site/office/`，只讀 `/api/today`（服務狀態、打卡、行程、加班）和磚塊清單，不改其他功能；不想要時把 `index.html` 裡 office 的 4 支 script 與 css 拿掉即可。
+- 員工對應服務狀態檢查：行程秘書 `diary_web`、打卡小幫手 `punch_bot`、加班小幫手 `overtime_bot`、行程抓取員 `diary`、健康巡查員＝整份回報是否在 25 分鐘內。ok＝工作中、warn＝注意、bad＝出狀況、超過 25 分鐘沒回報＝全員灰色「停電」；23:00–07:00 睡覺（加班小幫手、巡查員除外）。名單在 `office-state.js` 的 `STAFF`。
+- 牆上面板＝首頁磚塊（行程、服務狀態由員工代表）；預設磚塊有專屬物件（`office-art.js` 的 `OBJECT_OF`），使用者新增的磚塊自動變成發光面板（用它的 emoji 或圖示）。
+- 我的座位依今日打卡：有上班卡沒下班卡＝坐著、下班卡＝空椅「已下班」、該打沒打＝「還沒到」、不用打卡＝「今天休假」。旁邊是今日行程面板。
+- 窗外依台北時間（清晨 06–09／白天 09–17／黃昏 17–19／夜晚）與天氣（晴、多雲、雨、雷雨）變化。天氣由瀏覽器直接查 Open-Meteo（免費、免金鑰，`credentials: 'omit'`、不帶 referrer），每 30 分鐘一次；點窗戶左上角可選台灣縣市（localStorage `office.city`，預設台北）。
+- 測試：`test/office.test.mjs`（時段、天氣代碼、員工狀態、打卡判斷、燈號、角色圖）。
 
 ## 新增功能
 
