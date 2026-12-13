@@ -79,7 +79,7 @@
     const used = new Set(S.STAFF.map((p) => p.tile).filter((id) => id !== 'today'));
     return all.filter((t) => !t.hide && !used.has(t.id) && safeUrl(t.url)).map((t) => {
       const o = A.OBJECT_OF[t.id];
-      const col = ok6(o ? o[2] : t.c);
+      const col = esc(ok6(o ? o[2] : t.c)); // 已驗證是 #rrggbb，再 esc 一次讓掃描工具看得懂
       const lv = S.tileLevel(d, t.hk);
       let info = t.grp || '';
       if (t.id === 'today') { const p = d && d.diary && (d.diary.today || []).find((x) => x.type === 'project'); info = p ? p.job_no + ' ' + String(p.address || '').slice(0, 3) : '今天沒有行程'; }
