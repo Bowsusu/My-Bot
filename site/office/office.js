@@ -12,6 +12,7 @@
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const safeUrl = (u) => (/^https:\/\//i.test(String(u || '')) || /^\/[a-z0-9/_-]*$/i.test(String(u || '')) ? String(u) : '');
+  const cls = (v) => (/^[a-z]+$/.test(String(v || '')) ? v : ''); // class 名稱只收小寫英文
   const ok6 = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#22d3ee');
   const md = (s) => +String(s).slice(5, 7) + '/' + +String(s).slice(8, 10);
   const wd = (s) => WD[new Date(s + 'T00:00:00').getDay()];
@@ -82,23 +83,23 @@
       const lv = S.tileLevel(d, t.hk);
       let info = t.grp || '';
       if (t.id === 'today') { const p = d && d.diary && (d.diary.today || []).find((x) => x.type === 'project'); info = p ? p.job_no + ' ' + String(p.address || '').slice(0, 3) : '今天沒有行程'; }
-      if (t.id === 's11') info = d ? md(d.date) + ' 週' + wd(d.date) : '';
+      if (t.id === 's11') info = d ? md(d.date) + ' 週' + wd(d.date) : ''; // info 下面一律 esc()
       const icon = t.emo && !o ? '<span class="emo" aria-hidden="true">' + esc(t.emo) + '</span>'
         : '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (A.ICON[o ? o[0] : t.icon] || A.ICON.panel) + '"/></svg>';
       const u = safeUrl(t.url);
       return '<a class="obj glass" style="--oc:' + col + '" href="' + esc(u) + '"' + (t.nt === false ? '' : target(u)) + ' aria-label="' + esc((o ? o[1] + '：' : '') + t.name) + '">' +
-        (lv ? '<span class="dot ' + lv + '"></span>' : '') + icon + '<b>' + esc(t.name) + '</b><span class="mono">' + esc(info) + '</span></a>';
+        (lv ? '<span class="dot ' + cls(lv) + '"></span>' : '') + icon + '<b>' + esc(t.name) + '</b><span class="mono">' + esc(info) + '</span></a>';
     }).join('');
   }
 
   function deskHtml(p, url) {
-    return '<a class="desk ' + p.state + '" href="' + esc(url) + '"' + target(url) + ' aria-label="' + esc(p.name + '：' + p.label + '，打開' + p.tileName) + '" title="' + esc(p.detail) + '">' +
+    return '<a class="desk ' + cls(p.state) + '" href="' + esc(url) + '"' + target(url) + ' aria-label="' + esc(p.name + '：' + p.label + '，打開' + p.tileName) + '" title="' + esc(p.detail) + '">' +
       '<span class="ring"></span><span class="who">' + A.bot(p.kind, p.state, p.color) + '</span><span class="scr"><i></i></span><span class="top2"></span></a>';
   }
 
   function todayPanel(d, me) {
     const today = d.diary ? d.diary.today || [] : [];
-    let h = '<div class="tp glass"><div class="hd"><span class="mono">TODAY</span><b>' + md(d.date) + '（' + wd(d.date) + '）今日行程</b><span class="sp"></span><a href="' + DIARY + '" target="_blank" rel="noopener">完整行程 →</a></div>';
+    let h = '<div class="tp glass"><div class="hd"><span class="mono">TODAY</span><b>' + esc(md(d.date) + '（' + wd(d.date) + '）') + '今日行程</b><span class="sp"></span><a href="' + DIARY + '" target="_blank" rel="noopener">完整行程 →</a></div>';
     if (!d.diary) h += '<p class="em">' + esc(d.diary_error || '行程資料暫時讀不到') + '</p>';
     else if (!today.length) h += '<p class="em">今天沒有行程，好好休息。</p>';
     else h += today.slice(0, 2).map((p) => {
@@ -135,11 +136,11 @@
     const sumTxt = !data ? '讀取中' : lost ? '沒有回報' : probs.length ? probs.length + ' 項需要處理' : '全部正常';
     const meUrl = tileUrl(all, 'today');
     box.innerHTML = '<div class="ow"><div class="top"><h1>數位工作艙<small>DIGITAL COCKPIT</small></h1>' +
-      '<span class="sum mono"><span class="dot ' + sumCls + '"></span>' + esc(sumTxt) + '</span><span class="sp"></span>' +
+      '<span class="sum mono"><span class="dot ' + cls(sumCls) + '"></span>' + esc(sumTxt) + '</span><span class="sp"></span>' +
       '<button type="button" class="btn glass" id="ofList">列表模式</button><button type="button" class="btn glass" id="ofEdit">編輯磚塊</button></div>' + alert +
       '<div class="room"><div class="wall"><div class="wrow">' + windowHtml() + panels(all, d) + '</div>' +
       '<div class="desks">' + staff.map((p) => deskHtml(p, tileUrl(all, p.tile))).join('') + '</div></div>' +
-      '<div class="floor">' + staff.map((p) => '<div class="plate glass"><b>' + esc(p.name) + '</b><div class="st ' + p.state + '"><span class="dot ' + p.state + '"></span>' + esc(p.label) + '</div>' +
+      '<div class="floor">' + staff.map((p) => '<div class="plate glass"><b>' + esc(p.name) + '</b><div class="st ' + cls(p.state) + '"><span class="dot ' + cls(p.state) + '"></span>' + esc(p.label) + '</div>' +
         '<div class="go mono">' + (p.state === 'bad' || p.state === 'warn' ? esc(p.detail) : '→ ' + esc(p.tileName)) + '</div></div>').join('') + '</div>' +
       '<div class="mine"><div class="me"><a class="desk" href="' + esc(meUrl) + '" aria-label="' + esc('我：' + me.label) + '"><span class="ring"></span>' +
         (me.state === 'in' ? '<span class="who">' + A.bot('me', 'work', '#334155') + '</span>' : '<span class="chair"></span><span class="sign mono">' + esc(me.sign) + '</span>') +
@@ -156,7 +157,10 @@
     if (t.id === 'ofList') setView('list');
     else if (t.id === 'ofEdit') { setView('list'); const b = document.getElementById('editBtn'); if (b) b.click(); }
     else if (t.id === 'ofCity') { cityOpen = !cityOpen; paint(); }
-    else if (t.dataset.city) { W.setCity(t.dataset.city); cityOpen = false; paint(); W.current(true).then((r) => { wx = r; paint(); }); }
+    else if (t.dataset.city) {
+      const pickCity = W.CITIES.find((x) => x[0] === t.dataset.city); // 只收清單裡的城市
+      if (!pickCity) return;
+      W.setCity(pickCity[0]); cityOpen = false; paint(); W.current(true).then((r) => { wx = r; paint(); }); }
   });
   const bar = document.querySelector('header .bar');
   if (bar && !document.getElementById('officeBtn')) {
