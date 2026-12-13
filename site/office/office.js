@@ -158,7 +158,7 @@
     else if (t.id === 'ofEdit') { setView('list'); const b = document.getElementById('editBtn'); if (b) b.click(); }
     else if (t.id === 'ofCity') { cityOpen = !cityOpen; paint(); }
     else if (t.hasAttribute('data-ci')) {
-      const pickCity = W.CITIES[parseInt(t.getAttribute('data-ci'), 10) || 0]; // 只用清單裡的第幾個，不讀按鈕上的文字
+      const pickCity = W.CITIES[Array.prototype.indexOf.call(box.querySelectorAll('.cities button:not(.home)'), t)] || W.CITIES[0]; // 用按鈕在清單的位置選城市，不讀按鈕上的任何文字
       if (!pickCity) return;
       W.setCity(pickCity[0]); cityOpen = false; paint(); W.current(true).then((r) => { wx = r; paint(); }); }
   });
