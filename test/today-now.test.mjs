@@ -68,7 +68,7 @@ test("下一場專案：今天優先，否則接下來第一個專案（跳過�
 test("PWA：manifest 欄位、圖示存在、Service Worker 不快取 /api/", () => {
   const m = JSON.parse(read("site/apps/today/manifest.webmanifest"));
   assert.equal(m.start_url, "/apps/today/");
-  assert.equal(m.scope, "/apps/today/");
+  assert.equal(m.scope, "/"); // 12-14 改成整個工作艙（點到首頁、更多不會跳出 App）
   assert.equal(m.display, "standalone");
   assert.ok(m.short_name && m.name);
   assert.ok(m.icons.some((i) => i.sizes === "512x512" && i.purpose === "maskable"));
