@@ -137,3 +137,21 @@ test("/api/today：diary-bot 沒接或出錯時其他部分照常回傳", async 
   assert.equal(r.res.status, 200);
   assert.match(r.body.diary_error, /讀取失敗：boom/);
 });
+
+test("/diary/* 先驗證 Access 再轉給行程頁 Worker（DIARY_WEB）", async () => {
+  const seen = [];
+  const env = { ...makeEnv(), DIARY_WEB: { fetch: async (r) => { seen.push(r.url); return new Response("diary page", { headers: { "content-type": "text/html" } }); } } };
+  const no = await worker.fetch(req("/diary/"), env);
+  assert.equal(no.status, 403);
+  assert.equal(seen.length, 0);
+  const { res, body } = await call(env, "/diary/overtime");
+  assert.equal(res.status, 200);
+  assert.equal(body, "diary page");
+  assert.match(seen[0], /\/diary\/overtime$/);
+  const { res: r2 } = await call(env, "/diary");
+  assert.equal(r2.status, 200);
+  const { res: r3 } = await call(makeEnv(), "/diary/");
+  assert.equal(r3.status, 503); // 綁定沒設定
+  const { res: r4 } = await call(env, "/diaryx");
+  assert.notEqual(r4.status, 403); // 不是 /diary 底下，照舊交給靜態網站
+});

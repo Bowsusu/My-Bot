@@ -15,7 +15,7 @@
   const hours = (m) => (m / 60).toFixed(1).replace(/\.0$/, '') + ' 小時';
   const ROLE = { TL: '組長', TM: '組員' };
   const LEVEL = { ok: '正常', warn: '注意', bad: '異常', unknown: '無法判斷' };
-  const DIARY = 'https://diary-bot.n91207.workers.dev/';
+  const DIARY = 'https://bowsuuse.com/diary/';
   const STALE_MIN = 25;
   const LAST = 'today.last';
 
@@ -52,7 +52,7 @@
         h += '<a class="btn pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(p.address) + '">Google Maps 導航</a>';
         h += '<button class="btn" type="button" data-copy="' + esc(p.address) + '">複製地址</button>';
       }
-      h += '<a class="btn" href="' + DIARY + '" target="_blank" rel="noopener">行程頁</a></div>';
+      h += '<a class="btn" href="' + DIARY + '">行程頁</a></div>';
       return h + '</div>';
     }).join('');
   }

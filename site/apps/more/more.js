@@ -2,7 +2,7 @@
 // 獨立功能：只讀 /api/health 與磚塊清單（tiles.js），不改任何資料；所有文字用 textContent 寫入。
 (function () {
   'use strict';
-  var DIARY = 'https://diary-bot.n91207.workers.dev';
+  var DIARY = 'https://bowsuuse.com/diary';
   var MANUAL = 'https://claude.ai/artifact/MfyY6NHKCbRA2JUpZMAVBf';
   var STALE_MIN = 25;
   var LV = { ok: ['#34d399', '正常'], warn: ['#fbbf24', '注意'], bad: ['#f87171', '異常'], unknown: ['#8b9ab3', '無法判斷'] };

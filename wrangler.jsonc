@@ -7,7 +7,7 @@
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/diary", "/diary/*"]
   },
   // 打卡狀態存放處。建立方式：npx.cmd wrangler kv namespace create PUNCH_KV，把畫面上的 id 貼到下面
   "kv_namespaces": [
@@ -16,7 +16,9 @@
   // 「今天」儀表板向行程頁 Worker（diary-bot）拿行程與加班摘要。走 Cloudflare 內部連線，
   // 不經過網址，所以不需要權杖；diary-bot 要先部署有 TodayApi 的版本。
   "services": [
-    { "binding": "DIARY", "service": "diary-bot", "entrypoint": "TodayApi" }
+    { "binding": "DIARY", "service": "diary-bot", "entrypoint": "TodayApi" },
+    // 行程頁網頁本身（bowsuuse.com/diary/* 轉過去，讓手機 App 不會跳出去）
+    { "binding": "DIARY_WEB", "service": "diary-bot" }
   ],
   // 以下用 `npx.cmd wrangler secret put 名稱` 設定，不要寫在這個檔案：
   //   ACCESS_TEAM_DOMAIN  Cloudflare Access 團隊網域

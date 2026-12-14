@@ -64,7 +64,7 @@
         (np.p.role ? '・' + ROLE[np.p.role] : '') + (np.p.address ? '・' + esc(np.p.address) : '') + '</span>'
       : '<b>' + (d.diary ? '7 天內沒有專案' : '—') + '</b><span>' + esc(d.diary ? '' : d.diary_error || '') + '</span>') + '</div>';
     h += '<div class="nw' + (pend ? ' wait' : '') + '"><small>待處理加班</small><b>' + (pend === null ? '—' : pend + ' 筆') + '</b><span>' +
-      (pend ? '<a href="https://diary-bot.n91207.workers.dev/" target="_blank" rel="noopener">去申請 →</a>' : pend === 0 ? '沒有要申請的' : '') + '</span></div>';
+      (pend ? '<a href="https://bowsuuse.com/diary/">去申請 →</a>' : pend === 0 ? '沒有要申請的' : '') + '</span></div>';
     box.innerHTML = h;
     box.hidden = false;
   }

@@ -109,6 +109,10 @@ node --test "test/*.test.mjs"
 - 整個網站由 Cloudflare Access 保護；`/api/*` 另外驗證 Access JWT（只收 RS256、簽發者完全相符、必須有 exp），沒設定或驗證失敗一律拒絕；寫入再多一道上傳權杖。
 - 安全標頭在 `site/_headers`（靜態頁）與 `src/worker.js`（API 回應）。
 
+## 行程頁掛在 /diary/
+
+- `bowsuuse.com/diary/*` 由 `src/features/diary-proxy.js` 先驗證 Access，再透過服務綁定 `DIARY_WEB` 轉給 diary-bot（同網域，手機主畫面 App 點過去不會跳出 App）。diary-bot 要設 `ACCESS_AUD_COCKPIT`（本站 Access 應用的 AUD），它自己處理 `/diary` 前綴。原本的 workers.dev 網址照舊（家人唯讀用）。
+
 ## 手機底部分頁列
 
 - `site/tabbar.js`＋`site/tabbar.css`：手機（寬度 < 900px）畫面最下面固定一條分頁列，只負責連結，不改頁面本身。
