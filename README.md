@@ -112,6 +112,7 @@ node --test "test/*.test.mjs"
 ## 手機底部分頁列
 
 - `site/tabbar.js`＋`site/tabbar.css`：手機（寬度 < 900px）畫面最下面固定一條分頁列，只負責連結，不改頁面本身。
+- iPad（寬度 ≥ 900px 且觸控）：同一條分頁列變成左側 88px 直欄，「風格」按鈕移到直欄最下面；桌機（滑鼠）完全不變。
 - 目前載入的頁面：首頁（辦公室）、今天、服務狀態、排程任務、更多。行程頁在 diary-bot（私有 repo），之後同步一份過去。
 - `<html data-tab="today">` 指定目前分頁；沒寫就看網址猜。家人唯讀（`data-nav="viewer"`）不顯示。
 - 加班角標：`window.CockpitTabbar.badge('ot', 數量)`（今天頁讀 /api/today 後會呼叫）。
