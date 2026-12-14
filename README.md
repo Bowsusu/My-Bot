@@ -59,7 +59,7 @@ test/                 Worker 與檢查腳本的離線測試（不會部署）
   3. 行程與加班：透過 **Service Binding** 呼叫行程頁 Worker `diary-bot` 的 `TodayApi.today(日期)`（`wrangler.jsonc` 的 `services` → binding `DIARY`）。走 Cloudflare 內部連線、不經過網址，所以不需要權杖；diary-bot 那邊的程式在私有 repo。
 - diary-bot 沒接或出錯時，打卡與服務狀態照常顯示，只在 `diary_error` 說明原因。
 - 最上面「現在」卡（`site/apps/today/now-card.js`）：打卡時段倒數與狀態（未打／已打／今日不用打卡；時段 08:20–08:50、16:45–18:00，和私人電腦打卡小幫手預設相同）、下一場專案（行程表沒有開始時間，顯示日期與幾天後）、待處理加班數量。警告列只在異常時出現。
-- 手機 PWA：`manifest.webmanifest`（範圍 `/apps/today/`，圖示在 `site/icons/`）、`sw.js` 只快取頁面外殼，不快取 `/api/*`。最後一次成功的資料存在該裝置的 localStorage（`today.last`），離線或連不到時顯示並標「離線・資料時間」。整站在 Access 後面，所以 manifest 用 `crossorigin="use-credentials"`。
+- 手機 PWA：`manifest.webmanifest`（範圍是整個工作艙 `/`、id 仍是 `/apps/today/`，所以已加到主畫面的不用重裝；首頁、更多、服務狀態、排程頁都連同一份；圖示在 `site/icons/`。行程頁在另一個網域，從 App 點過去會用 App 內瀏覽器打開）、`sw.js` 只快取頁面外殼，不快取 `/api/*`。最後一次成功的資料存在該裝置的 localStorage（`today.last`），離線或連不到時顯示並標「離線・資料時間」。整站在 Access 後面，所以 manifest 用 `crossorigin="use-credentials"`。
 
 ## 虛擬辦公室（首頁的辦公室模式）
 

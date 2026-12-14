@@ -46,3 +46,12 @@ test("頁面：深色網格、分頁列、只用 textContent", () => {
   assert.doesNotMatch(read("site/apps/more/more.js"), /innerHTML/);
   assert.match(read("site/office/office.js"), /location\.hash === '#edit'/);
 });
+
+test("PWA：同一份 manifest，scope 是整個工作艙，各頁都連到它", () => {
+  const m = JSON.parse(read("site/apps/today/manifest.webmanifest"));
+  assert.equal(m.scope, "/");
+  assert.equal(m.id, "/apps/today/"); // id 不變，已經加到主畫面的不用重裝
+  assert.equal(m.start_url, "/apps/today/");
+  for (const p of ["site/index.html", "site/apps/today/index.html", "site/apps/more/index.html", "site/apps/health/index.html", "site/apps/tasks/index.html"])
+    assert.match(read(p), /rel="manifest" href="(\/apps\/today\/)?manifest\.webmanifest"/, p);
+});
