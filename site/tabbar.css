@@ -1,4 +1,5 @@
-/* 手機底部分頁列（site/tabbar.js）。固定深色科技風，跟辦公室、行程頁一致；寬度 ≥ 900px 不顯示。 */
+/* 手機底部分頁列（site/tabbar.js）。固定深色科技風，跟辦公室、行程頁一致。
+   寬度 ≥ 900px：觸控裝置（iPad）變成左側直欄（設計稿 Ipad artboard），滑鼠裝置（桌機）不顯示。 */
 .ck-tabbar{display:none}
 @media (max-width:899px){
 html.has-tabbar body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -15,4 +16,23 @@ font:500 12px/1.2 "Noto Sans TC","Hanken Grotesk",system-ui,sans-serif}
 .ck-tab-badge[hidden]{display:none}
 }
 @media (max-width:899px) and (prefers-reduced-motion:no-preference){.ck-tabbar a{transition:background .15s,color .15s}}
+@media (min-width:900px) and (pointer:coarse){
+html.has-tabbar body{padding-left:88px}
+.ck-tabbar{position:fixed;top:0;bottom:0;left:0;z-index:50;width:88px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px;
+padding:calc(24px + env(safe-area-inset-top)) 0 24px;background:#0a1020;border-right:1px solid #1c2638;box-shadow:2px 0 16px rgba(34,211,238,.08);
+font:500 12px/1.2 "Noto Sans TC","Hanken Grotesk",system-ui,sans-serif}
+.ck-tabbar a{position:relative;width:68px;min-height:64px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#8b9ab3;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.ck-tabbar a[aria-current=page]{color:#22d3ee;background:rgba(34,211,238,.1)}
+.ck-tabbar a:focus-visible{outline:2px solid #22d3ee;outline-offset:-2px}
+.ck-tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ck-tab-badge{position:absolute;top:4px;right:6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#fb923c;color:#1a0d02;font:700 11px/18px "Hanken Grotesk",system-ui,sans-serif;text-align:center}
+.ck-tab-badge[hidden]{display:none}
+/* 有直欄就不要頂端連結列；「風格」按鈕放到直欄最下面（不會蓋到各頁右上角的按鈕），選單往上往右開 */
+html.has-tabbar body .ck-nav .ck-links{display:none}
+html.has-tabbar body .ck-nav{position:fixed;left:0;right:auto;top:auto;bottom:calc(20px + env(safe-area-inset-bottom));z-index:51;width:88px;min-height:0;padding:0;justify-content:center;background:none;border:0;box-shadow:none}
+html.has-tabbar body .ck-sw{margin:0}
+html.has-tabbar body .ck-sw>button{background:rgba(34,211,238,.08);color:#8b9ab3;width:68px;min-height:56px;padding:0;flex-direction:column;justify-content:center;gap:4px;border-radius:14px;font-size:12px}
+html.has-tabbar body .ck-sw>button span{display:inline}
+html.has-tabbar body .ck-menu{top:auto;bottom:0;left:76px;right:auto}
+}
 @media print{.ck-tabbar{display:none!important}}
