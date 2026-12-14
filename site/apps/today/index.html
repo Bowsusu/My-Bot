@@ -14,12 +14,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+TC:wght@300;500;700&display=swap">
 <link rel="stylesheet" href="today.css">
+<link rel="stylesheet" href="phone.css">
 <link rel="stylesheet" href="/cockpit.css">
 <link rel="stylesheet" href="/tabbar.css">
 <script src="/cockpit-nav.js"></script>
 <script src="/tabbar.js" defer></script>
 </head>
 <body>
+<section id="phone" hidden aria-label="今天（手機版）"></section>
 <header class="band">
  <div class="wrap">
   <div class="top">
@@ -60,6 +62,7 @@
  <div class="wrap"><p class="note">每分鐘自動更新。打卡與服務狀態來自私人電腦的回報；行程與加班來自行程頁。手機可「加入主畫面」，離線時顯示最後一次的資料並標示時間。</p></div>
 </main>
 <script src="now-card.js"></script>
+<script src="phone.js"></script>
 <script src="today.js"></script>
 </body>
 </html>

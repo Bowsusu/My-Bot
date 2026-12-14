@@ -45,5 +45,23 @@ test("今天、首頁、服務狀態、排程頁都有載入分頁列；離線�
   assert.match(read("site/apps/today/index.html"), /id="otCard"/);
   const sw = read("site/apps/today/sw.js");
   assert.match(sw, /'\/tabbar\.js'/);
-  assert.match(sw, /today-shell-v2/);
+  assert.match(sw, /today-shell-v3/);
+});
+
+test("今天頁手機版：問候、服務膠囊、明天摘要", () => {
+  const sb = { window: {} };
+  vm.runInNewContext(read("site/apps/today/phone.js"), sb);
+  const P = sb.window.TodayPhone;
+  assert.equal(P.greet(8), "早安");
+  assert.equal(P.greet(21), "晚安");
+  const now = "2026-12-14T13:00:00Z";
+  assert.equal(P.healthPill({ now, health: null }).text, "沒有回報");
+  const h = { received_at: "2026-12-14T12:55:00Z", checks: [{ level: "ok" }, { level: "warn" }, { level: "ok" }] };
+  assert.equal(P.healthPill({ now, health: h }).text, "服務 2/3");
+  assert.equal(P.healthPill({ now, health: h }).cls, "warn");
+  assert.equal(P.healthPill({ now, health: { ...h, received_at: "2026-12-14T12:00:00Z" } }).cls, "bad");
+  const d = { date: "2026-12-14", diary: { upcoming: [{ date: "2026-12-14", items: [{ type: "project", client: "A" }] }, { date: "2026-12-15", items: [{ type: "project", client: "B", client_zh: "乙" }] }] } };
+  assert.equal(P.nextDay(d).when, "明天");
+  assert.equal(P.nextDay(d).text, "乙");
+  assert.match(read("site/apps/today/index.html"), /id="phone"/);
 });

@@ -144,6 +144,7 @@
     $('offline').hidden = !offline;
     if (offline) $('offline').textContent = '離線或暫時連不到：下面是 ' + hm(opt.savedAt) + ' 的資料，不是即時狀態。連上網路後會自動更新。';
     if (window.TodayNow) window.TodayNow.render(d, opt);
+    if (window.TodayPhone) window.TodayPhone.render(d, opt);
     const date = d.date;
     $('title').textContent = (+date.slice(5, 7)) + ' 月 ' + (+date.slice(8, 10)) + ' 日　' + wd(date);
     const todays = d.diary ? d.diary.today || [] : [];
