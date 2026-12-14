@@ -114,6 +114,6 @@ node --test "test/*.test.mjs"
 - 目前載入的頁面：首頁（辦公室）、今天、服務狀態、排程任務。行程頁在 diary-bot（私有 repo），之後同步一份過去。
 - `<html data-tab="today">` 指定目前分頁；沒寫就看網址猜。家人唯讀（`data-nav="viewer"`）不顯示。
 - 加班角標：`window.CockpitTabbar.badge('ot', 數量)`（今天頁讀 /api/today 後會呼叫）。
-- 「加班」暫時連到今天頁的加班卡（`#otCard`）、「更多」暫時連到服務狀態頁；加班頁、更多頁做好後只改 `TABS` 的網址。
+- 「加班」連到行程頁網域的加班頁（diary-bot `/overtime`）；「更多」暫時連到服務狀態頁，更多頁做好後只改 `TABS` 的網址。
 - 「今天」頁改成辦公室科技風深色（`html[data-tech]`，和行程頁同一組顏色與網格）。
 - 手機版（寬度 < 760px）另由 `site/apps/today/phone.js`＋`phone.css` 照設計稿畫：問候＋服務膠囊、今日打卡、今天專案卡（導航／看專案詳情）、明天一行、待申請加班；桌機版與頂端導覽列在手機上只留「風格」按鈕。phone.js 沒載入或沒資料時自動回到原本版面。
