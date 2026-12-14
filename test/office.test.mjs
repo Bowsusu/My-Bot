@@ -92,11 +92,24 @@ test("牆上面板燈號：取最差、過期為 unknown、沒設定不顯示", 
   assert.equal(S.tileLevel(D([ck("tunnel", "ok")], 60), ["tunnel"]), "unknown");
 });
 
-test("角色圖：只收 #rrggbb、狀態對應泡泡與眼睛", () => {
-  const bad = A.bot("diary", "bad", "#0d9488");
+test("角色圖：沒對應圖的 kind 用豆子人，只收 #rrggbb、狀態對應泡泡與眼睛", () => {
+  const bad = A.bot("xx", "bad", "#0d9488");
   assert.match(bad, /ob-bad/);
   assert.match(bad, />!!</);
-  assert.doesNotMatch(A.bot("punch", "work", 'red" onload="x'), /onload/);
-  assert.match(A.bot("punch", "unknown", "#2563eb"), /#a1a1aa/);
-  assert.match(A.bot("sec", "work", "#db2777"), /fill="#db2777"/);
+  assert.doesNotMatch(A.bot("xx", "work", 'red" onload="x'), /onload/);
+  assert.match(A.bot("xx", "unknown", "#2563eb"), /#a1a1aa/);
+  assert.match(A.bot("xx", "work", "#db2777"), /fill="#db2777"/);
+});
+
+test("角色圖：六個角色用圖片，狀態換對應的圖", async () => {
+  const { existsSync } = await import("node:fs");
+  for (const k of Object.values(A.SPRITE)) for (const p of ["work", "sleep", "bad"]) assert.ok(existsSync(new URL("../site/office/chars/" + k + "-" + p + ".webp", import.meta.url)), k + "-" + p);
+  assert.match(A.bot("punch", "work", "#2563eb"), /src="office\/chars\/pa-work\.webp"/);
+  assert.match(A.bot("diary", "sleep", "#0d9488"), /pb-sleep\.webp/);
+  assert.match(A.bot("overtime", "bad", "#ea580c"), /wa-bad\.webp/);
+  assert.match(A.bot("monitor", "warn", "#7c3aed"), /wb-work\.webp[\s\S]*>!</);
+  assert.match(A.bot("sec", "unknown", "#db2777"), /ob-gray[\s\S]*sa-work\.webp/);
+  assert.match(A.bot("me", "work", "#334155"), /sb-work\.webp/);
+  assert.match(A.bot("punch", "nonsense", "#2563eb"), /pa-work\.webp/);
+  assert.doesNotMatch(A.bot("toString", "work", "#2563eb"), /<img/);
 });
