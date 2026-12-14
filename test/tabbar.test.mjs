@@ -21,6 +21,7 @@ test("目前分頁：data-tab 優先，否則看網址", () => {
   assert.equal(current(null, "diary-bot.n91207.workers.dev", "/overtime"), "ot");
   assert.equal(current(null, "bowsuuse.com", "/"), "office");
   assert.equal(current(null, "bowsuuse.com", "/apps/health/"), "more");
+  assert.equal(current(null, "bowsuuse.com", "/apps/more/"), "more");
   assert.equal(current("亂寫", "bowsuuse.com", "/apps/other/"), "");
 });
 

@@ -27,6 +27,7 @@ site/                 靜態網站（部署的就是這個資料夾）
   icons/              主畫面圖示（PWA）
     health/           服務狀態頁（讀 /api/health）
     tasks/            排程任務頁（讀 /api/tasks，唯讀）
+    more/             「更多」頁（手機分頁列的第 5 格：服務狀態一覽、其他功能 3×3、加入主畫面提示）
 src/                  /api/* 的 Worker
   worker.js           路由：先驗證 Access，再分給各功能
   lib/access.js       Cloudflare Access JWT 驗證（fail closed）
@@ -111,9 +112,10 @@ node --test "test/*.test.mjs"
 ## 手機底部分頁列
 
 - `site/tabbar.js`＋`site/tabbar.css`：手機（寬度 < 900px）畫面最下面固定一條分頁列，只負責連結，不改頁面本身。
-- 目前載入的頁面：首頁（辦公室）、今天、服務狀態、排程任務。行程頁在 diary-bot（私有 repo），之後同步一份過去。
+- 目前載入的頁面：首頁（辦公室）、今天、服務狀態、排程任務、更多。行程頁在 diary-bot（私有 repo），之後同步一份過去。
 - `<html data-tab="today">` 指定目前分頁；沒寫就看網址猜。家人唯讀（`data-nav="viewer"`）不顯示。
 - 加班角標：`window.CockpitTabbar.badge('ot', 數量)`（今天頁讀 /api/today 後會呼叫）。
-- 「加班」連到行程頁網域的加班頁（diary-bot `/overtime`）；「更多」暫時連到服務狀態頁，更多頁做好後只改 `TABS` 的網址。
+- 「更多」頁 `site/apps/more/`：讀 /api/health 顯示各服務燈號，下面 9 格連到月報、客戶、派案匯入、遠端桌面、行事曆、郵件、操作手冊；「風格顏色」打開右上角風格選單，「編輯捷徑」連到 `/#edit`（首頁切到列表並打開編輯版面）。遠端桌面、行事曆、郵件的網址跟著磚塊設定走。
+- 「加班」連到行程頁網域的加班頁（diary-bot `/overtime`）；「更多」連到 `/apps/more/`。
 - 「今天」頁改成辦公室科技風深色（`html[data-tech]`，和行程頁同一組顏色與網格）。
 - 手機版（寬度 < 760px）另由 `site/apps/today/phone.js`＋`phone.css` 照設計稿畫：問候＋服務膠囊、今日打卡、今天專案卡（導航／看專案詳情）、明天一行、待申請加班；桌機版與頂端導覽列在手機上只留「風格」按鈕。phone.js 沒載入或沒資料時自動回到原本版面。

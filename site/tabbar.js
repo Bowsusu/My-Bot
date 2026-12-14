@@ -5,13 +5,12 @@
 // 角標：其他程式可呼叫 window.CockpitTabbar.badge('ot', 數量)，0 或空白就拿掉。只寫 textContent。
 (function () {
   var HOME = "https://bowsuuse.com", DIARY = "https://diary-bot.n91207.workers.dev";
-  // 「更多」的獨立頁之後做好再換網址；在那之前先連到服務狀態頁。
   var TABS = [
     { id: "today", label: "今天", href: HOME + "/apps/today/", d: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" },
     { id: "diary", label: "行程", href: DIARY + "/", d: "M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3 10h18M8 3v4M16 3v4" },
     { id: "ot", label: "加班", href: DIARY + "/overtime", d: "M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9v4l2.5 2.5M9 2h6" },
     { id: "office", label: "辦公室", href: HOME + "/", d: "M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4" },
-    { id: "more", label: "更多", href: HOME + "/apps/health/", d: "M5 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM16 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM5 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zM16 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z" }
+    { id: "more", label: "更多", href: HOME + "/apps/more/", d: "M5 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM16 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM5 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zM16 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z" }
   ];
   var IDS = TABS.map(function (t) { return t.id; });
 
@@ -21,7 +20,7 @@
     host = String(host || ""); path = String(path || "/");
     if (host.indexOf("diary-bot") === 0) return path.indexOf("/overtime") === 0 ? "ot" : "diary";
     if (path.indexOf("/apps/today") === 0) return "today";
-    if (path.indexOf("/apps/health") === 0 || path.indexOf("/apps/tasks") === 0) return "more";
+    if (path.indexOf("/apps/more") === 0 || path.indexOf("/apps/health") === 0 || path.indexOf("/apps/tasks") === 0) return "more";
     if (path === "/" || path === "/index.html") return "office";
     return "";
   }

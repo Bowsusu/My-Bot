@@ -180,7 +180,11 @@
   }
   async function weather() { wx = await W.current(false); paint(); }
 
-  setView(view());
+  // 從「更多」頁的「編輯捷徑」過來（/#edit）：和辦公室的「編輯磚塊」一樣，切到列表並打開編輯版面
+  if (location.hash === '#edit') {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    setView('list'); const eb = document.getElementById('editBtn'); if (eb) eb.click();
+  } else setView(view());
   load(); weather();
   setInterval(load, 60000);
   setInterval(weather, 5 * 60000);
