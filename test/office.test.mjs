@@ -103,14 +103,15 @@ test("角色圖：沒對應圖的 kind 用豆子人，只收 #rrggbb、狀態對
 
 test("角色圖：六個角色用圖片，狀態換對應的圖", async () => {
   const { existsSync } = await import("node:fs");
-  for (const k of Object.values(A.SPRITE)) for (const p of ["work", "sleep", "bad"]) for (const d of ["", "anim/"]) assert.ok(existsSync(new URL("../site/office/chars/" + d + k + "-" + p + ".webp", import.meta.url)), d + k + "-" + p);
+  for (const k of Object.values(A.SPRITE)) for (const p of k === "me" ? ["work"] : ["work", "sleep", "bad"]) for (const d of ["", "anim/"]) assert.ok(existsSync(new URL("../site/office/chars/" + d + k + "-" + p + ".webp", import.meta.url)), d + k + "-" + p);
   assert.match(A.bot("punch", "work", "#2563eb"), /prefers-reduced-motion[\s\S]*src="office\/chars\/anim\/pa-work\.webp"/);
   assert.match(A.bot("punch", "work", "#2563eb"), /srcset="office\/chars\/pa-work\.webp"/);
   assert.match(A.bot("diary", "sleep", "#0d9488"), /pb-sleep\.webp/);
   assert.match(A.bot("overtime", "bad", "#ea580c"), /wa-bad\.webp/);
   assert.match(A.bot("monitor", "warn", "#7c3aed"), /wb-work\.webp[\s\S]*>!</);
   assert.match(A.bot("sec", "unknown", "#db2777"), /ob-gray[\s\S]*sa-work\.webp/);
-  assert.match(A.bot("me", "work", "#334155"), /sb-work\.webp/);
+  assert.match(A.bot("me", "work", "#334155"), /ob-card[\s\S]*anim\/me-work\.webp/);
+  assert.match(A.bot("me", "sleep", "#334155"), /me-work\.webp/);
   assert.match(A.bot("punch", "nonsense", "#2563eb"), /pa-work\.webp/);
   assert.doesNotMatch(A.bot("toString", "work", "#2563eb"), /<img/);
 });
