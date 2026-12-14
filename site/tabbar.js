@@ -4,7 +4,7 @@
 // 目前在哪一頁：<html data-tab="today|diary|ot|office|more">，沒寫就看網址猜。
 // 角標：其他程式可呼叫 window.CockpitTabbar.badge('ot', 數量)，0 或空白就拿掉。只寫 textContent。
 (function () {
-  var HOME = "https://bowsuuse.com", DIARY = "https://diary-bot.n91207.workers.dev";
+  var HOME = "https://bowsuuse.com", DIARY = "https://bowsuuse.com/diary";
   var TABS = [
     { id: "today", label: "今天", href: HOME + "/apps/today/", d: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" },
     { id: "diary", label: "行程", href: DIARY + "/", d: "M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3 10h18M8 3v4M16 3v4" },
@@ -19,6 +19,7 @@
     if (IDS.indexOf(tab) >= 0) return tab;
     host = String(host || ""); path = String(path || "/");
     if (host.indexOf("diary-bot") === 0) return path.indexOf("/overtime") === 0 ? "ot" : "diary";
+    if (path === "/diary" || path.indexOf("/diary/") === 0) return path.indexOf("/diary/overtime") === 0 ? "ot" : "diary";
     if (path.indexOf("/apps/today") === 0) return "today";
     if (path.indexOf("/apps/more") === 0 || path.indexOf("/apps/health") === 0 || path.indexOf("/apps/tasks") === 0) return "more";
     if (path === "/" || path === "/index.html") return "office";

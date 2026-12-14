@@ -6,7 +6,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
   const ROLE = { TL: 'Leader', TM: 'Member' };
-  const DIARY = 'https://diary-bot.n91207.workers.dev/';
+  const DIARY = 'https://bowsuuse.com/diary/';
   const STALE_MIN = 25;
   const md = (s) => (+s.slice(5, 7)) + '/' + (+s.slice(8, 10));
   const wd = (s) => '週' + WD[new Date(s + 'T00:00:00').getDay()];
@@ -65,7 +65,7 @@
       (p.warnings && p.warnings.length ? '<div class="ph-warn">' + p.warnings.map(esc).join('・') + '</div>' : '') +
       '<div class="ph-btns">';
     if (p.address) h += '<a class="ph-btn line" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(p.address) + '">' + ICON.nav + '導航</a>';
-    h += '<a class="ph-btn soft" href="' + DIARY + '" target="_blank" rel="noopener">看專案詳情</a></div></section>';
+    h += '<a class="ph-btn soft" href="' + DIARY + '">看專案詳情</a></div></section>';
     return h;
   }
 
@@ -82,13 +82,13 @@
     const o = d.diary && d.diary.overtime;
     if (!o) return '';
     const p = o.pending || [];
-    if (!p.length) return '<a class="ph-line" href="' + DIARY + '" target="_blank" rel="noopener"><span><span class="ph-mute">加班　</span>沒有要申請的</span>' + ICON.chev + '</a>';
+    if (!p.length) return '<a class="ph-line" href="' + DIARY + '"><span><span class="ph-mute">加班　</span>沒有要申請的</span>' + ICON.chev + '</a>';
     const first = p[0];
     const mins = p.reduce((a, x) => a + (x.minutes || 0), 0);
     return '<section class="ph-card ot"><div class="ph-ot"><div class="ph-ot-tx"><small>待申請加班 ' + p.length + ' 筆</small>' +
       '<b>' + esc(first.client_zh || first.client) + ' ' + esc(md(first.date)) + '</b>' +
       '<span>' + (p.length > 1 ? '另外 ' + (p.length - 1) + ' 筆・' : '') + '共 ' + hours(mins) + '</span></div>' +
-      '<a class="ph-btn ot" href="' + DIARY + '" target="_blank" rel="noopener">申請</a></div></section>';
+      '<a class="ph-btn ot" href="' + DIARY + '">申請</a></div></section>';
   }
 
   function render(d, opt) {
@@ -103,7 +103,7 @@
       '<a class="ph-pill" href="/apps/health/"><span class="ph-dot ' + hp.cls + '"></span>' + esc(hp.text) + '</a></header>';
     if (offline) h += '<p class="ph-offline" role="status">離線：這是 ' + esc(String(opt.savedAt || '').slice(11, 16)) + ' 的資料</p>';
     h += punchCard(d) + todayCards(d);
-    if (nx) h += '<a class="ph-line" href="' + DIARY + '" target="_blank" rel="noopener"><span><span class="ph-mute">' + esc(nx.when) + '　</span>' + esc(nx.text) + '</span>' + ICON.chev + '</a>';
+    if (nx) h += '<a class="ph-line" href="' + DIARY + '"><span><span class="ph-mute">' + esc(nx.when) + '　</span>' + esc(nx.text) + '</span>' + ICON.chev + '</a>';
     h += otCard(d);
     box.innerHTML = h;
     box.hidden = false;

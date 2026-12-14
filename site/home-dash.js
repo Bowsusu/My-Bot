@@ -5,7 +5,7 @@
   if (!box) return;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const DIARY = 'https://diary-bot.n91207.workers.dev/';
+  const DIARY = 'https://bowsuuse.com/diary/';
   const ROLE = { TL: '組長', TM: '組員' };
   const localDate = () => new Date().toLocaleDateString('sv-SE');
   const md = (s) => (+s.slice(5, 7)) + '/' + (+s.slice(8, 10));

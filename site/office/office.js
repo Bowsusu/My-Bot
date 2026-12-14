@@ -6,7 +6,7 @@
   const S = window.OfficeState, A = window.OfficeArt, W = window.OfficeWeather;
   if (!box || !S || !A || !W) return;
   const VKEY = 'office.view';
-  const DIARY = 'https://diary-bot.n91207.workers.dev/';
+  const DIARY = 'https://bowsuuse.com/diary/';
   const DEF_URL = { diary: DIARY, today: '/apps/today/', health: '/apps/health/' };
   const ROLE = { TL: '組長', TM: '組員' };
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -99,7 +99,7 @@
 
   function todayPanel(d, me) {
     const today = d.diary ? d.diary.today || [] : [];
-    let h = '<div class="tp glass"><div class="hd"><span class="mono">TODAY</span><b>' + esc(md(d.date) + '（' + wd(d.date) + '）') + '今日行程</b><span class="sp"></span><a href="' + DIARY + '" target="_blank" rel="noopener">完整行程 →</a></div>';
+    let h = '<div class="tp glass"><div class="hd"><span class="mono">TODAY</span><b>' + esc(md(d.date) + '（' + wd(d.date) + '）') + '今日行程</b><span class="sp"></span><a href="' + DIARY + '">完整行程 →</a></div>';
     if (!d.diary) h += '<p class="em">' + esc(d.diary_error || '行程資料暫時讀不到') + '</p>';
     else if (!today.length) h += '<p class="em">今天沒有行程，好好休息。</p>';
     else h += today.slice(0, 2).map((p) => {
