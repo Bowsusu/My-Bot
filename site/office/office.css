@@ -92,6 +92,7 @@ html.office-pre body{background:#060a13}
 #office .who .ob-img img{display:block;width:100%;height:100%;object-fit:contain}
 #office .ob-img{animation:none!important} /* 動畫圖自己會動，不再加上下晃 */
 #office .who .ob-img picture{display:block;width:100%;height:100%}
+#office .desk .who:has(.ob-card){width:150px;height:150px;margin-left:-75px;bottom:0}
 #office .ob-gray img{filter:grayscale(1) brightness(.6)}
 #office .ob-dim img{filter:brightness(.75) saturate(.8)}
 #office .ob-img .obb{position:absolute;right:-4px;top:-2px;width:38px;height:32px}
