@@ -1,7 +1,10 @@
 /* 「今天」頁手機版（phone.js）：Bow 12-14 定案設計稿「手機・今天」。寬度 < 760px 才出現，並藏起桌機版與頂端導覽列（手機用底部分頁列）。 */
 #phone{display:none}
 @media (max-width:759px){
- html.has-tabbar body:has(#phone:not([hidden])) .ck-nav{display:none}
+ /* 頂端導覽列在手機只留右上角「風格」按鈕（換顏色用），頁面連結改由底部分頁列負責 */
+ html.has-tabbar body:has(#phone:not([hidden])) .ck-links{display:none}
+ html.has-tabbar body:has(#phone:not([hidden])) .ck-nav{position:absolute;top:18px;right:12px;min-height:0;padding:0;background:none;border:0;box-shadow:none}
+ html.has-tabbar #phone .ph-head{padding-right:52px}
  body:has(#phone:not([hidden]))>header.band,body:has(#phone:not([hidden]))>main.band{display:none}
  #phone:not([hidden]){display:flex;flex-direction:column;gap:12px;padding:20px 16px 20px;max-width:560px;margin:0 auto;font-family:"Noto Sans TC","Hanken Grotesk",system-ui,sans-serif;color:var(--ink)}
  #phone svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
