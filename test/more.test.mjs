@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
-const sb = { window: { PORTAL_TILES: [{ id: "rdp", url: "https://rdp.example.com/" }, { id: "s10", url: "javascript:alert(1)" }] }, localStorage: { getItem: () => null } };
+const sb = { window: { PORTAL_TILES: [{ id: "rdp", url: "https://rdp.example.com/" }, { id: "s10", url: "javascript:alert(1)" }] } };
 vm.runInNewContext(read("site/apps/more/more.js"), sb);
 const M = sb.window.CockpitMore;
 

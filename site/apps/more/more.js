@@ -1,5 +1,5 @@
 // 「更多」頁（手機設計稿 More artboard）：服務狀態一覽、其他功能 3×3、加入主畫面提示。
-// 獨立功能：只讀 /api/health 與磚塊清單（tiles.js／使用者存過的磚塊），不改任何資料；所有文字用 textContent 寫入。
+// 獨立功能：只讀 /api/health 與磚塊清單（tiles.js），不改任何資料；所有文字用 textContent 寫入。
 (function () {
   'use strict';
   var DIARY = 'https://diary-bot.n91207.workers.dev';
@@ -15,11 +15,9 @@
     return /^https:\/\//i.test(u) || /^\/[a-z0-9/_#?=.-]*$/i.test(u) ? u : '';
   }
 
-  /** 磚塊網址：使用者存過的磚塊優先，否則 tiles.js 預設 */
+  /** 磚塊網址：只讀 tiles.js（不讀 localStorage，避免把使用者輸入的文字當網址塞進頁面） */
   function tileUrl(id, def) {
-    var list = null;
-    try { list = JSON.parse(localStorage.getItem('portal.tiles.v1')); } catch (e) {}
-    if (!Array.isArray(list)) list = Array.isArray(window.PORTAL_TILES) ? window.PORTAL_TILES : [];
+    var list = Array.isArray(window.PORTAL_TILES) ? window.PORTAL_TILES : [];
     for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return safeUrl(list[i].url) || def;
     return def;
   }
