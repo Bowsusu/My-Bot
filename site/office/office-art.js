@@ -22,7 +22,7 @@
     me: { front: '<path d="M44 26q6-12 14-4q6-10 14 2q-14-6-28 2z" fill="#334155"/>', body: '<path d="M48 68l12 22 12-22" stroke="#facc15" stroke-width="3" fill="none"/><rect x="53" y="88" width="14" height="16" rx="3" fill="#fff" stroke="#334155" stroke-width="2"/>' },
   };
 
-  // 角色圖（12-14 起）：Bow 用圖像 AI 產生的原創角色，切成去背 webp 放在 office/chars/。
+  // 角色圖（12-14 起）：Bow 用圖像 AI 產生的原創角色，切成去背 webp 放在 office/chars/（靜態）與 office/chars/anim/（動畫）。
   // 工作中／睡覺／出狀況各一張；注意、待命、沒回報用工作中的圖加泡泡或調暗。沒對應圖的 kind 仍用下面的豆子人。
   const SPRITE = { punch: 'pa', diary: 'pb', overtime: 'wa', monitor: 'wb', sec: 'sa', me: 'sb' };
   const POSE = { work: 'work', warn: 'work', rest: 'work', unknown: 'work', sleep: 'sleep', bad: 'bad' };
@@ -32,7 +32,9 @@
     const st = POSE[state] ? state : 'work';
     const b = st === 'warn' || st === 'unknown' || st === 'rest' ? BUBBLE[st] : null; // 睡覺、出狀況的圖本身就有 Zzz、警示燈
     return '<span class="ob ob-' + st + ' ob-img' + (st === 'unknown' ? ' ob-gray' : st === 'rest' ? ' ob-dim' : '') + '">' +
-      '<img src="office/chars/' + k + '-' + POSE[st] + '.webp" alt="" width="320" height="320" decoding="async" draggable="false">' +
+      // 動畫版（chars/anim/，Gemini 影片去背、192px）；系統設定「減少動態」時改用靜態圖
+      '<picture><source media="(prefers-reduced-motion: reduce)" srcset="office/chars/' + k + '-' + POSE[st] + '.webp">' +
+      '<img src="office/chars/anim/' + k + '-' + POSE[st] + '.webp" alt="" width="192" height="192" decoding="async" draggable="false"></picture>' +
       (b ? '<svg class="obb" viewBox="0 0 40 34" aria-hidden="true"><rect x="0" y="0" width="40" height="26" rx="13" fill="' + b[1] + '"/><path d="M8 24l-6 9 12-7z" fill="' + b[1] + '"/><text x="20" y="18" text-anchor="middle" font-size="15" font-weight="700" fill="' + b[2] + '" font-family="sans-serif">' + b[0] + '</text></svg>' : '') +
       '</span>';
   }
