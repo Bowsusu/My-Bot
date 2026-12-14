@@ -154,6 +154,8 @@
     $('health').innerHTML = renderHealth(d);
     $('ot').innerHTML = renderOt(d);
     $('next').innerHTML = renderNext(d);
+    // 底部分頁列（/tabbar.js）的加班角標；沒載入分頁列就略過
+    if (window.CockpitTabbar) window.CockpitTabbar.badge('ot', d.diary && d.diary.overtime ? (d.diary.overtime.pending || []).length : 0);
     renderAlerts(d);
     $('upd').textContent = offline ? '離線・資料時間 ' + hm(opt.savedAt) : '更新於 ' + hm(new Date().toISOString()).slice(6);
   }

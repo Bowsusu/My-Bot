@@ -1,8 +1,8 @@
 // 「今天」頁的 Service Worker：只快取頁面外殼（HTML、CSS、JS、圖示），讓手機離線開啟不會白畫面。
 // 不快取 /api/*（資料由 today.js 自己存最後一次，並標示時間）；有網路時一律先抓最新版，抓不到才用快取。
-const CACHE = 'today-shell-v1';
+const CACHE = 'today-shell-v2';
 const SHELL = ['/apps/today/', '/apps/today/today.css', '/apps/today/today.js', '/apps/today/now-card.js',
-  '/apps/today/manifest.webmanifest', '/cockpit.css', '/cockpit-nav.js', '/icons/cockpit-192.png'];
+  '/apps/today/manifest.webmanifest', '/cockpit.css', '/cockpit-nav.js', '/tabbar.css', '/tabbar.js', '/icons/cockpit-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) =>

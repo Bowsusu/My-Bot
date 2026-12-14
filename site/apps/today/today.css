@@ -93,3 +93,33 @@ main{padding-top:20px;padding-bottom:48px}
 .offline-note[hidden]{display:none}
 body.is-offline main .card,body.is-offline .now{opacity:.75}
 @media (max-width:760px){.now{grid-template-columns:repeat(2,minmax(0,1fr))}.now .nw.nwp{grid-column:1/-1}}
+/* ===== 手機版（Bow 12-14 定案設計稿）：辦公室科技風深色，跟首頁辦公室、行程頁同一套 =====
+   [data-style][data-tech] 比 cockpit.css 的 [data-style=c] 多一個屬性，所以蓋過共用風格；「自訂顏色」寫在 <html style> 仍然優先。
+   顏色與網格和 diary-bot 行程頁的 html[data-tech] 相同（改一邊要同步）。 */
+html[data-tech],html[data-style][data-tech]{color-scheme:dark;--bg:#060a13;--bg2:#0d1526;--card:#0d1526;--line:#1d3347;--ink:#e2e8f0;--mute:#94a3b8;
+--sky:#22d3ee;--skybg:#0a2a35;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--unk:#64748b;--nav-bg:#060a13;--nav-ink:#e2e8f0;--nav-line:rgba(34,211,238,.3);--nav-on:rgba(34,211,238,.12)}
+html[data-tech] body{background-color:var(--bg);background-image:linear-gradient(rgba(34,211,238,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.04) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+html[data-tech] h1{text-shadow:0 0 24px rgba(34,211,238,.35)}
+html[data-tech] header{border-bottom-color:rgba(34,211,238,.25)}
+html[data-tech] .card{border-color:rgba(34,211,238,.3)}
+html[data-tech] .nw{border-top-color:rgba(34,211,238,.3);border-right-color:rgba(34,211,238,.3);border-bottom-color:rgba(34,211,238,.3)}
+html[data-tech] .card,html[data-tech] .nw{box-shadow:0 0 18px rgba(34,211,238,.08),inset 0 0 12px rgba(34,211,238,.04)}
+html[data-tech] .btn.pri,html[data-tech] .btn.pri:hover{color:#04121a;box-shadow:0 0 14px rgba(34,211,238,.4)}
+html[data-tech] #otCard{border-color:rgba(251,146,60,.45);background:#160f08}
+html[data-tech] #otCard h2{color:#fdba74}
+@media (max-width:760px){
+ /* 手機：先看「現在」卡，再來今天行程、加班、接下來 7 天，打卡與服務狀態細項放後面 */
+ .grid{gap:12px}
+ #todayCard{order:1}#otCard{order:2}#nextCard{order:3}#punchCard{order:4}#healthCard{order:5}
+ .card{border-radius:18px;padding:16px}
+ .ch h2{font-size:17px}
+ .more{min-height:44px;display:inline-flex;align-items:center;margin:-12px 0}
+ .proj .client{font-size:20px;font-weight:700}
+ .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .acts .btn{justify-content:center;min-height:46px;font-size:15px;border-radius:12px}
+ .acts .btn.pri{grid-column:1/-1;min-height:50px;font-size:16px}
+ .rows li{padding:10px 0}
+ .nw{border-radius:14px}
+ .nw b{font-size:17px}
+ .note{font-size:13px}
+}
