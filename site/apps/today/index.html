@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-tech data-tab="today">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>今天｜數位工作艙</title>
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#060a13">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="icon" href="/icons/cockpit-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="/icons/cockpit-180.png">
@@ -15,7 +15,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+TC:wght@300;500;700&display=swap">
 <link rel="stylesheet" href="today.css">
 <link rel="stylesheet" href="/cockpit.css">
+<link rel="stylesheet" href="/tabbar.css">
 <script src="/cockpit-nav.js"></script>
+<script src="/tabbar.js" defer></script>
 </head>
 <body>
 <header class="band">
@@ -38,19 +40,19 @@
    <div class="ch"><h2>今天行程</h2><a class="more" id="diaryLink" href="https://diary-bot.n91207.workers.dev/" target="_blank" rel="noopener">行程頁 →</a></div>
    <div id="today"><p class="empty">讀取中…</p></div>
   </section>
-  <section class="card">
+  <section class="card" id="punchCard">
    <div class="ch"><h2>今日打卡</h2></div>
    <div id="punch"><p class="empty">讀取中…</p></div>
   </section>
-  <section class="card">
+  <section class="card" id="healthCard">
    <div class="ch"><h2>服務狀態</h2><a class="more" href="/apps/health/">詳細 →</a></div>
    <div id="health"><p class="empty">讀取中…</p></div>
   </section>
-  <section class="card">
+  <section class="card" id="otCard">
    <div class="ch"><h2>加班申請</h2><a class="more" href="https://diary-bot.n91207.workers.dev/" target="_blank" rel="noopener">去申請 →</a></div>
    <div id="ot"><p class="empty">讀取中…</p></div>
   </section>
-  <section class="card">
+  <section class="card" id="nextCard">
    <div class="ch"><h2>接下來 7 天</h2></div>
    <div id="next"><p class="empty">讀取中…</p></div>
   </section>

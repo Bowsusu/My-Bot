@@ -20,6 +20,7 @@ site/                 靜態網站（部署的就是這個資料夾）
   office/             首頁「辦公室模式」：虛擬辦公室（office-state.js 狀態判斷、office-art.js 角色圖、office-weather.js 窗外天氣、office.js 畫面、office.css）
   cockpit.css         全站共用風格（三種風格；和 diary-bot 的同一份，改一邊要同步）
   cockpit-nav.js      全站共用導覽列＋風格切換（同上）
+  tabbar.css/.js      手機底部分頁列（今天／行程／加班／辦公室／更多，寬度 ≥ 900px 不顯示；頁面載入這兩支就有，拿掉就恢復原樣）
   _headers            安全標頭（禁止 iframe 嵌入、只走 HTTPS 等）
   apps/               各功能各自一個資料夾，彼此獨立
     today/            「今天」儀表板（讀 /api/today；now-card.js 現在卡、PWA manifest＋sw.js）
@@ -106,3 +107,12 @@ node --test "test/*.test.mjs"
 - 機密（`ACCESS_TEAM_DOMAIN`、`ACCESS_AUD`、`PUNCH_UPLOAD_TOKEN`）用 `npx wrangler secret put` 設定，不寫在檔案裡（見 `wrangler.jsonc` 註解）。
 - 整個網站由 Cloudflare Access 保護；`/api/*` 另外驗證 Access JWT（只收 RS256、簽發者完全相符、必須有 exp），沒設定或驗證失敗一律拒絕；寫入再多一道上傳權杖。
 - 安全標頭在 `site/_headers`（靜態頁）與 `src/worker.js`（API 回應）。
+
+## 手機底部分頁列
+
+- `site/tabbar.js`＋`site/tabbar.css`：手機（寬度 < 900px）畫面最下面固定一條分頁列，只負責連結，不改頁面本身。
+- 目前載入的頁面：首頁（辦公室）、今天、服務狀態、排程任務。行程頁在 diary-bot（私有 repo），之後同步一份過去。
+- `<html data-tab="today">` 指定目前分頁；沒寫就看網址猜。家人唯讀（`data-nav="viewer"`）不顯示。
+- 加班角標：`window.CockpitTabbar.badge('ot', 數量)`（今天頁讀 /api/today 後會呼叫）。
+- 「加班」暫時連到今天頁的加班卡（`#otCard`）、「更多」暫時連到服務狀態頁；加班頁、更多頁做好後只改 `TABS` 的網址。
+- 「今天」頁改成辦公室科技風深色（`html[data-tech]`，和行程頁同一組顏色與網格），手機上卡片順序為：今天行程→加班→接下來 7 天→打卡→服務狀態。
