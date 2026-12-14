@@ -25,7 +25,7 @@
   // 角色圖（12-14 起）：Bow 用圖像 AI 產生的原創角色，切成去背 webp 放在 office/chars/（靜態）與 office/chars/anim/（動畫）。
   // 工作中／睡覺／出狀況各一張；注意、待命、沒回報用工作中的圖加泡泡或調暗。沒對應圖的 kind 仍用下面的豆子人。
   const SPRITE = { punch: 'pa', diary: 'pb', overtime: 'wa', monitor: 'wb', sec: 'sa', me: 'me' };
-  // 「我」＝ Bow 自己的指揮官角色（me-work，影片有背景所以做成圓角方卡，只有工作中一張；其他狀態我的座位不顯示角色）
+  // 「我」＝ Bow 自己的指揮官角色（me-work，只有工作中一張；其他狀態我的座位不顯示角色）
   const CARD = { me: true };
   const POSE = { work: 'work', warn: 'work', rest: 'work', unknown: 'work', sleep: 'sleep', bad: 'bad' };
   function sprite(kind, state) {
