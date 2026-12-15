@@ -1,12 +1,13 @@
 // 首頁 Worker：靜態網站照舊由 site/ 提供；/api/* 由這裡處理，/diary/* 轉給行程頁 Worker（features/diary-proxy.js）。
-// 每個功能獨立：features/punch-status.js 打卡狀態、features/health.js 服務狀態、features/today.js 今天儀表板、features/tasks.js 排程任務清單、lib/ 驗證。
-import { verifyAccess } from "./lib/access.js";
+// 每個功能獨立：features/punch-status.js 打卡狀態、features/health.js 服務狀態、features/today.js 今天儀表板、features/tasks.js 排程任務清單、features/widget.js 手機小工具、lib/ 驗證。
+import { verifyAccess, verifyWidget } from "./lib/access.js";
 import { checkUploadToken } from "./lib/upload-auth.js";
 import { loadPunchStatus, savePunchStatus } from "./features/punch-status.js";
 import { loadHealth, saveHealth } from "./features/health.js";
 import { loadToday } from "./features/today.js";
 import { loadTasks, saveTasks } from "./features/tasks.js";
 import { isDiaryPath, proxyDiary } from "./features/diary-proxy.js";
+import { loadWidget } from "./features/widget.js";  // 手機主畫面小工具（唯讀）
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -27,6 +28,20 @@ export default {
       return proxyDiary(request, env);
     }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    // 手機小工具：自己一套驗證（只收小工具權杖或本人登入），只能 GET（features/widget.js）
+    if (url.pathname === "/api/widget") {
+      if (request.method !== "GET") return json({ ok: false, error: "小工具只能讀取" }, 405);
+      try {
+        await verifyWidget(request, env);
+      } catch (e) {
+        return json({ ok: false, error: "未授權：" + e.message }, 403);
+      }
+      try {
+        return json({ ok: true, ...(await loadWidget(env)) });
+      } catch (e) {
+        return json({ ok: false, error: "讀取失敗" }, 500);
+      }
+    }
 
     try {
       await verifyAccess(request, env);

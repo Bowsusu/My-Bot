@@ -24,6 +24,8 @@
   //   ACCESS_TEAM_DOMAIN  Cloudflare Access 團隊網域
   //   ACCESS_AUD          my-bot 的 Access Application Audience (AUD) Tag
   //   PUNCH_UPLOAD_TOKEN  私人電腦上傳用的長隨機字串（和私人電腦 .env 相同）
+  //   ACCESS_AUD_WIDGET   （選填）手機小工具專用 Access 應用（路徑 /api/widget）的 AUD Tag
+  //   WIDGET_CLIENT_IDS   手機小工具服務權杖的 Client ID（逗號分隔）；這些權杖只能讀 /api/widget
   // 預覽分支的部署命令是 `npx wrangler preview`，需要這個區塊（可留空）
   "previews": {}
 }
