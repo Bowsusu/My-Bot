@@ -49,6 +49,7 @@ test/                 Worker 與檢查腳本的離線測試（不會部署）
 | `GET /api/health`、`PUT` | 各服務燈號、最近變化、開機檢查細項 | 私人電腦健康監控，每 10 分鐘（PUT 需上傳權杖） |
 | `GET /api/tasks`、`PUT` | 私人電腦工作排程器的唯讀清單（啟用、觸發、上次／下次、結果）；**沒有修改排程的 API** | 私人電腦健康監控，排程有變或每 30 分鐘（PUT 需上傳權杖） |
 | `GET /api/today?date=YYYY-MM-DD` | 「今天」儀表板：打卡＋服務狀態＋行程與加班 | 只讀 |
+| `GET /api/widget` | iPhone 主畫面小工具（Scriptable）：今天專案＋打卡時間，只含畫面要的欄位 | 只讀；只能 GET；收小工具專用服務權杖（`WIDGET_CLIENT_IDS`，Access 應用 AUD＝`ACCESS_AUD_WIDGET`）或本人登入。小工具權杖用在其他路由一律 403 |
 
 ## 「今天」儀表板
 
@@ -105,7 +106,7 @@ node --test "test/*.test.mjs"
 ## 安全
 
 - 此儲存庫為公開，任何帳號、密碼、Token、公司內部網址、客戶資料都不可提交（`.gitignore` 已排除 `.env`；CI 敏感內容掃描會擋）。
-- 機密（`ACCESS_TEAM_DOMAIN`、`ACCESS_AUD`、`PUNCH_UPLOAD_TOKEN`）用 `npx wrangler secret put` 設定，不寫在檔案裡（見 `wrangler.jsonc` 註解）。
+- 機密（`ACCESS_TEAM_DOMAIN`、`ACCESS_AUD`、`PUNCH_UPLOAD_TOKEN`、小工具用的 `ACCESS_AUD_WIDGET`、`WIDGET_CLIENT_IDS`）用 `npx wrangler secret put` 設定，不寫在檔案裡（見 `wrangler.jsonc` 註解）。
 - 整個網站由 Cloudflare Access 保護；`/api/*` 另外驗證 Access JWT（只收 RS256、簽發者完全相符、必須有 exp），沒設定或驗證失敗一律拒絕；寫入再多一道上傳權杖。
 - 安全標頭在 `site/_headers`（靜態頁）與 `src/worker.js`（API 回應）。
 
