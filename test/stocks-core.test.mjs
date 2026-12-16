@@ -75,3 +75,13 @@ test("參考價位說明：在區間上方／下方／內", () => {
 test("台股頁畫面不用 innerHTML", () => {
   for (const f of ["stocks-ui.js", "screen-page.js", "nav.js", "stocks-data.js"]) assert.doesNotMatch(read("site/apps/stocks/common/" + f), /innerHTML/);
 });
+
+test("短線頁：檔案存在、載入共用程式、有短線風險提醒", async () => {
+  const fs = await import("node:fs");
+  const html = fs.readFileSync(new URL("../site/apps/stocks/short/index.html", import.meta.url), "utf8");
+  assert.match(html, /data-tab="stock"/);
+  assert.match(html, /短線風險高/);
+  assert.match(html, /screen-page\.js/);
+  const js = fs.readFileSync(new URL("../site/apps/stocks/short/short.js", import.meta.url), "utf8");
+  assert.match(js, /side: "short"/);
+});
