@@ -24,10 +24,14 @@
  <header class="st-head"><small id="when">股票 · 讀取中…</small><h1>長線存股</h1></header>
  <nav class="st-sub" id="stSub" data-on="long"></nav>
  <div id="stDisc"></div>
- <section class="st-panel" id="settings" aria-label="選股設定"></section>
+ <div class="st-cols">
+ <aside class="st-side"><section class="st-panel" id="settings" aria-label="選股設定"></section></aside>
+ <div class="st-main">
  <div class="st-count" id="count" hidden></div>
  <div class="st-explain"><b>「符合度」怎麼看</b>：只代表這檔股票有多符合<b>你自己設的條件</b>（每個條件達成就加分），<b>不是會漲的機率，也不是推薦買進</b>。100% 也可能下跌。走勢與狀況只描述<b>過去到今天</b>發生的事，不代表之後會怎麼走。</div>
- <div id="list" aria-live="polite"></div>
+ <div id="list" class="st-list" aria-live="polite"></div>
+ </div>
+ </div>
 </main>
 <script src="/apps/stocks/common/nav.js"></script>
 <script src="/apps/stocks/common/stocks-core.js"></script>
