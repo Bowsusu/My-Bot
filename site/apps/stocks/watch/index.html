@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-tech data-tab="stock">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/apps/today/manifest.webmanifest" crossorigin="use-credentials">
+<meta name="theme-color" content="#060a13">
+<link rel="apple-touch-icon" href="/icons/cockpit-180.png">
+<meta name="apple-mobile-web-app-title" content="工作艙">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>關注清單｜數位工作艙</title>
+<link rel="icon" href="/icons/cockpit-192.png" sizes="192x192">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Inter:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/cockpit.css">
+<link rel="stylesheet" href="/apps/stocks/common/stocks.css">
+<link rel="stylesheet" href="watch.css">
+<link rel="stylesheet" href="/tabbar.css">
+<script src="/cockpit-nav.js"></script>
+<script src="/tabbar.js" defer></script>
+</head>
+<body>
+<main class="st">
+ <header class="st-head"><small id="when">股票 · 讀取中…</small><h1>關注清單</h1></header>
+ <nav class="st-sub" id="stSub" data-on="watch"></nav>
+ <div id="stDisc"></div>
+ <form class="st-wadd" id="addForm" autocomplete="off"><label><span class="st-sr">加入股票</span><input class="st-in" id="addIn" list="stCodes" placeholder="輸入代號或名稱，例如 2330"></label><button type="submit" class="st-btn2 p">加入</button></form>
+ <datalist id="stCodes"></datalist>
+ <p class="st-err" id="addErr" role="alert"></p>
+ <section class="st-panel st-wbox" aria-label="關注的股票">
+  <div class="st-whead"><span id="wCount"></span><span>前 6 檔顯示在小工具</span></div>
+  <label class="st-freq"><span>盤中更新頻率</span><select class="st-in" id="freq"><option value="15">每 15 分鐘</option><option value="30">每 30 分鐘</option><option value="60">每 60 分鐘</option></select></label>
+ <ul class="st-wlist" id="list" aria-live="polite"></ul>
+ </section>
+ <p class="st-note st-wnote">盤中（週一到五 9:00–13:30）依上面的頻率更新，會比看盤軟體慢；收盤後再更新一次正式收盤價。用 ▲▼ 調整順序。</p>
+</main>
+<script src="/apps/stocks/common/nav.js"></script>
+<script src="/apps/stocks/common/stocks-core.js"></script>
+<script src="/apps/stocks/common/stocks-data.js"></script>
+<script src="/apps/stocks/common/stocks-ui.js"></script>
+<script src="/apps/stocks/common/holdings-core.js"></script>
+<script src="watch.js"></script>
+</body>
+</html>

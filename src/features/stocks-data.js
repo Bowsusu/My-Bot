@@ -52,7 +52,7 @@ export function validateQuotes(body) {
     if (!CODE.test(code) || !q) continue;
     const p = numOrNull(q.p);
     if (p === null || p <= 0) continue;
-    items[code] = { p, chg: numOrNull(q.chg), pct: numOrNull(q.pct), t: str(q.t, 8) };
+    items[code] = { p, chg: numOrNull(q.chg), pct: numOrNull(q.pct), t: str(q.t, 8), n: str(q.n, 12) };
   }
   return { at: str(body.at, 25), items };
 }
