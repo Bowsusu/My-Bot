@@ -98,6 +98,21 @@ html body .ck-nav{position:absolute;top:20px;right:12px;min-height:0;padding:0;b
 .st-more{min-height:46px;border-radius:12px;border:1px solid var(--line2);background:transparent;color:var(--sub);font:inherit;font-size:14px;cursor:pointer}
 @media (max-width:380px){.st-grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* 查個股 */
+.st-lookbox{padding:10px 12px;gap:8px}
+.st-look{display:flex;gap:8px}
+.st-look .st-in{flex:1;min-width:0}
+.st-pick{display:flex;flex-wrap:wrap;gap:6px}
+.st-pick:empty{display:none}
+.st-pick .st-p{flex-basis:100%}
+.st-lookres{display:flex;flex-direction:column;gap:8px}
+.st-lookres:empty{display:none}
+.st-lookres .st-card{border-color:var(--sky)}
+.st-lookhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px;font-size:14px}
+.st-lookhead b{color:var(--sky2)}
+.st-lookhead .st-btn2{min-height:36px}
+.st-outside{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);font-size:13px;line-height:1.5;color:var(--warn)}
+.st-outside span::before{content:"・"}
 /* 電腦版（Bow 12-17 選「左設定、右兩欄卡片」）：寬 ≥ 900px 時上方導覽列照常顯示，設定固定在左邊、結果兩欄。手機不受影響（下面三個外框在手機上 display:contents）。 */
 .st-cols,.st-side,.st-main{display:contents}
 .st-list{display:flex;flex-direction:column;gap:12px}

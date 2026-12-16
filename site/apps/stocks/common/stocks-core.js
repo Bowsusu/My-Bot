@@ -137,6 +137,46 @@
     return res;
   }
 
+  /**
+   * 查個股：不管有沒有符合，照同一套條件算一檔的符合度，並說明哪些硬條件（價格、預算、ETF）沒過。
+   * 回傳 {s, score, checks, buy, outside:[白話原因]}；找不到回 null。
+   */
+  function evaluate(s, preset, side) {
+    if (!s || !(s.close > 0)) return null;
+    preset = preset || {};
+    var chips = Array.isArray(preset.chips) ? preset.chips : [];
+    var a = adv(preset, side === "short" ? SHORT_DEFAULT : LONG_DEFAULT);
+    var out = [];
+    if (side === "long" && s.etf && chips.indexOf("etf") < 0) out.push("這是 ETF，你這組設定沒勾「含 ETF」");
+    if (side === "short" && s.etf) out.push("這是 ETF，短線清單只列個股");
+    if (n(preset.pmin) !== null && preset.pmin > 0 && s.close < preset.pmin) out.push("股價 " + fmt(s.close) + " 低於你設的最低股價 " + fmt(preset.pmin));
+    if (n(preset.pmax) !== null && preset.pmax > 0 && s.close > preset.pmax) out.push("股價 " + fmt(s.close) + " 高於你設的最高股價 " + fmt(preset.pmax));
+    var buy = affordable(preset.budget, s.close);
+    if (!buy) out.push("你的預算連 1 股都買不到");
+    var checks = side === "short" ? shortChecks(s, chips, a) : longChecks(s, chips, a);
+    if (buy && buy.lots === 0) checks.push({ label: "買不到整張", ok: false, warn: true });
+    var scored = checks.filter(function (c) { return !c.warn; });
+    var met = scored.filter(function (c) { return c.ok; }).length;
+    var score = scored.length ? Math.round(met / scored.length * 100) : 100;
+    if (checks.some(function (c) { return c.warn; }) && score === 100) score = 90;
+    if (score < 60) out.push("符合度不到 60%，所以清單裡沒列");
+    return { s: s, score: score, checks: checks, buy: buy, outside: out };
+  }
+
+  /** 代號或名稱找股票：完全相同的代號 → 完全相同的名稱 → 名稱開頭相同 → 名稱包含（最多回 8 檔） */
+  function find(stocks, q) {
+    q = String(q || "").trim();
+    if (!q) return [];
+    var up = q.toUpperCase(), all = stocks || [];
+    var exact = all.filter(function (s) { return s.code === up || s.name === q; });
+    if (exact.length) return exact.slice(0, 8);
+    var starts = all.filter(function (s) { return s.code.indexOf(up) === 0 || s.name.indexOf(q) === 0; });
+    var has = all.filter(function (s) { return starts.indexOf(s) < 0 && s.name.indexOf(q) >= 0; });
+    // 同一層裡成交量大的先列（大家常查的股票排前面）
+    var byLots = function (a, b) { return (n(b.lots) || 0) - (n(a.lots) || 0); };
+    return starts.sort(byLots).concat(has.sort(byLots)).slice(0, 8);
+  }
+
   // ---- 白話說明 ----
   function trendWord(t) {
     return { "上升": "緩步上升", "盤整": "盤整", "下跌": "往下走", "剛轉強": "剛轉強", "剛轉弱": "剛轉弱" }[t] || "資料不夠";
@@ -165,9 +205,9 @@
     return t + (td.few ? "；次數少，參考價值較低。" : "。");
   }
 
-  function whyText(s, side, checks) {
+  function whyText(s, side, checks, outside) {
     var ok = checks.filter(function (c) { return c.ok; }).map(function (c) { return c.label; });
-    var t = ok.length ? "符合你設的「" + ok.join("、") + "」" : "在你設的價格與預算範圍內";
+    var t = ok.length ? "符合你設的「" + ok.join("、") + "」" : outside && outside.length ? "你設的條件都還沒達到" : "在你設的價格與預算範圍內";
     if (side === "short" && n(s.vr) !== null && s.vr >= 1.5) t += "；今天成交量是平常的 " + fmt(s.vr, 1) + " 倍";
     if (side !== "short" && n(s.volat) !== null && s.volat <= 1.5) t += "；過去 3 個月價格起伏小";
     return t + "。";
@@ -195,7 +235,7 @@
 
   var api = {
     GLOSSARY: GLOSSARY, LONG_CHIPS: LONG_CHIPS, SHORT_CHIPS: SHORT_CHIPS, LONG_DEFAULT: LONG_DEFAULT, SHORT_DEFAULT: SHORT_DEFAULT,
-    affordable: affordable, buyText: buyText, screen: screen, fmt: fmt,
+    affordable: affordable, buyText: buyText, screen: screen, evaluate: evaluate, find: find, fmt: fmt,
     trendWord: trendWord, trendKind: trendKind, statusText: statusText, tendText: tendText,
     whyText: whyText, riskText: riskText, levelNote: levelNote
   };

@@ -24,7 +24,68 @@
       D.save("presets", all).then(function (j) { user.presets = j.presets; }).catch(function (e) { when.textContent = "設定沒存成功：" + e.message; });
     }
 
+    // ---- 查個股（Bow 12-17）：不管符不符合，用這頁的條件與算法看一檔 ----
+    var look = document.getElementById("lookup"), lookOut = el("div", "st-lookres"), lookCode = "";
+    lookOut.setAttribute("aria-live", "polite");
+    function cardOpts(extra) {
+      var o = {
+        stats: cfg.stats,
+        watched: function (s) { return watch.codes.indexOf(s.code) >= 0; },
+        onWatch: function (s, btn) {
+          if (watch.codes.indexOf(s.code) >= 0) { location.href = "/apps/stocks/watch/"; return; }
+          btn.disabled = true;
+          var codes = watch.codes.concat([s.code]);
+          D.save("watch", { codes: codes, quote_every: watch.quote_every }).then(function (j) {
+            watch = j.watch; btn.textContent = "已在關注"; btn.disabled = false;
+          }).catch(function (e) { btn.textContent = "沒加成功：" + e.message; btn.disabled = false; });
+        },
+        buyHref: function (s) { return "/apps/stocks/holdings/?add=" + encodeURIComponent(s.code) + "&h=" + cfg.side; }
+      };
+      for (var k in extra) o[k] = extra[k];
+      return o;
+    }
+    function showLookup() {
+      lookOut.textContent = "";
+      if (!lookCode || !market) return;
+      var s = null;
+      market.stocks.forEach(function (x) { if (x.code === lookCode) s = x; });
+      var cur = state.presets.filter(function (p) { return p.name === state.active; })[0] || state.presets[0];
+      var r = C.evaluate(s, cur, cfg.side);
+      if (!r) return;
+      var close = el("button", "st-btn2", "關閉");
+      close.type = "button";
+      close.addEventListener("click", function () { lookCode = ""; showLookup(); });
+      add(lookOut, add(el("div", "st-lookhead"), el("b", null, "查個股：" + s.name + " " + s.code), close),
+        U.card(r, cfg.side, cardOpts({ lookup: true })));
+    }
+    if (look) {
+      var form = el("form", "st-look"), inp = el("input", "st-in"), btn = el("button", "st-btn2 p", "查詢"), pick = el("div", "st-pick");
+      form.setAttribute("role", "search");
+      inp.type = "search"; inp.placeholder = "查個股：代號或名稱，如 2330、台積電";
+      inp.setAttribute("aria-label", "查個股");
+      btn.type = "submit";
+      function go(code) { lookCode = code; pick.textContent = ""; inp.value = ""; showLookup(); lookOut.scrollIntoView({ block: "start", behavior: "smooth" }); }
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        pick.textContent = "";
+        if (!market) return;
+        var hits = C.find(market.stocks, inp.value);
+        if (!hits.length) { pick.appendChild(el("p", "st-p s", "找不到「" + inp.value.trim() + "」，試試 4～6 碼代號或公司簡稱。")); return; }
+        if (hits.length === 1) { go(hits[0].code); return; }
+        pick.appendChild(el("p", "st-p s", "找到幾檔，點一個："));
+        hits.forEach(function (h) {
+          var b = el("button", "st-chip", h.name + " " + h.code);
+          b.type = "button";
+          b.addEventListener("click", function () { go(h.code); });
+          pick.appendChild(b);
+        });
+      });
+      add(look, add(form, inp, btn), pick);
+      list.parentNode.insertBefore(lookOut, count);
+    }
+
     function render() {
+      showLookup();
       list.textContent = "";
       var sorted = results.slice();
       if (sortBy !== "score") sorted.sort(cfg.sorts[sortBy].fn);
@@ -37,19 +98,7 @@
       add(count, add(el("span"), el("b", null, String(results.length)), document.createTextNode(" 檔符合")), sel);
       if (!results.length) { list.appendChild(el("div", "st-msg", "沒有符合的股票。試著放寬價格範圍、提高預算，或少選幾個條件。")); return; }
       sorted.slice(0, shown).forEach(function (r) {
-        list.appendChild(U.card(r, cfg.side, {
-          stats: cfg.stats,
-          watched: function (s) { return watch.codes.indexOf(s.code) >= 0; },
-          onWatch: function (s, btn) {
-            if (watch.codes.indexOf(s.code) >= 0) { location.href = "/apps/stocks/watch/"; return; }
-            btn.disabled = true;
-            var codes = watch.codes.concat([s.code]);
-            D.save("watch", { codes: codes, quote_every: watch.quote_every }).then(function (j) {
-              watch = j.watch; btn.textContent = "已在關注"; btn.disabled = false;
-            }).catch(function (e) { btn.textContent = "沒加成功：" + e.message; btn.disabled = false; });
-          },
-          buyHref: function (s) { return "/apps/stocks/holdings/?add=" + encodeURIComponent(s.code) + "&h=" + cfg.side; }
-        }));
+        list.appendChild(U.card(r, cfg.side, cardOpts({})));
       });
       if (sorted.length > shown) {
         var more = el("button", "st-more", "再顯示 " + Math.min(PAGE, sorted.length - shown) + " 檔（共 " + sorted.length + " 檔）");

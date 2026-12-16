@@ -136,11 +136,18 @@
     tags.appendChild(el("span", "t g", s.mkt));
     add(name, tags);
     add(top, name, add(el("div", "st-px"), el("div", "p", C.fmt(s.close)), chg(s)));
+    if (r.outside && r.outside.length) {
+      var ow = el("div", "st-outside");
+      ow.appendChild(el("b", null, "不在你的清單裡："));
+      r.outside.forEach(function (t) { ow.appendChild(el("span", null, t)); });
+      add(a, top, ow);
+      top = null;
+    }
     add(a, top, scoreBox(r), trendBox(s, side), levelBox(side === "short" ? s.lv_short : s.lv_long));
     var grid = el("div", "st-stats");
     opts.stats(s).forEach(function (x) { grid.appendChild(stat(x[0], x[1], x[2])); });
     add(a, grid, add(el("div", "st-buy"), el("b", null, "預算可買"), document.createTextNode("　" + C.buyText(r.buy))),
-      add(el("p", "st-p"), el("b", null, "為什麼列出來："), document.createTextNode(C.whyText(s, side, r.checks))),
+      add(el("p", "st-p"), el("b", null, opts.lookup ? "跟你的條件比：" : "為什麼列出來："), document.createTextNode(C.whyText(s, side, r.checks, opts.lookup && r.outside))),
       add(el("p", "st-p warn"), el("b", null, "要注意："), document.createTextNode(C.riskText(s, side))));
     var btns = el("div", "st-btns");
     var w = el("button", "st-btn o", opts.watched && opts.watched(s) ? "已在關注" : "加入關注");
