@@ -249,7 +249,7 @@
         advSummary();
         changed();
       });
-      add(advGrid, add(wrap, add(el("span", "st-k"), document.createTextNode(x[1] + " " + x[2] + (x[3] ? "（" + x[3] + "）" : "")), x[4] ? help(x[4]) : null), inp));
+      add(advGrid, add(wrap, add(el("span", "st-k"), document.createTextNode(x[1] + (x[2] ? " " + x[2] : "") + (x[3] ? "（" + x[3] + "）" : "")), x[4] ? help(x[4]) : null), inp));
     });
     advSummary();
     add(advWrap, advGrid);
