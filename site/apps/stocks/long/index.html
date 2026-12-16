@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-tech data-tab="stock">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/apps/today/manifest.webmanifest" crossorigin="use-credentials">
+<meta name="theme-color" content="#060a13">
+<link rel="apple-touch-icon" href="/icons/cockpit-180.png">
+<meta name="apple-mobile-web-app-title" content="工作艙">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>長線存股｜數位工作艙</title>
+<link rel="icon" href="/icons/cockpit-192.png" sizes="192x192">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Inter:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/cockpit.css">
+<link rel="stylesheet" href="/apps/stocks/common/stocks.css">
+<link rel="stylesheet" href="/tabbar.css">
+<script src="/cockpit-nav.js"></script>
+<script src="/tabbar.js" defer></script>
+</head>
+<body>
+<main class="st">
+ <header class="st-head"><small id="when">股票 · 讀取中…</small><h1>長線存股</h1></header>
+ <nav class="st-sub" id="stSub" data-on="long"></nav>
+ <div id="stDisc"></div>
+ <section class="st-panel" id="settings" aria-label="選股設定"></section>
+ <div class="st-count" id="count" hidden></div>
+ <div class="st-explain"><b>「符合度」怎麼看</b>：只代表這檔股票有多符合<b>你自己設的條件</b>（每個條件達成就加分），<b>不是會漲的機率，也不是推薦買進</b>。100% 也可能下跌。走勢與狀況只描述<b>過去到今天</b>發生的事，不代表之後會怎麼走。</div>
+ <div id="list" aria-live="polite"></div>
+</main>
+<script src="/apps/stocks/common/nav.js"></script>
+<script src="/apps/stocks/common/stocks-core.js"></script>
+<script src="/apps/stocks/common/stocks-data.js"></script>
+<script src="/apps/stocks/common/stocks-ui.js"></script>
+<script src="/apps/stocks/common/screen-page.js"></script>
+<script src="long.js"></script>
+</body>
+</html>

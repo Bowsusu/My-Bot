@@ -1,7 +1,7 @@
-// 手機底部分頁列（Bow 12-14 定案的手機版設計）：今天／行程／加班／辦公室／更多。
+// 手機底部分頁列（Bow 12-14 定案的手機版設計）：今天／行程／加班／股票／辦公室／更多（股票 12-16 加）。
 // 獨立檔案，只負責連結：頁面載入 /tabbar.css 和 /tabbar.js（defer）就會在 <body> 最後面加一條分頁列；拿掉兩行就恢復原樣，不影響頁面本身。
 // 寬度 ≥ 900px（桌機、iPad 橫放）由 tabbar.css 藏起來。家人唯讀（<html data-nav="viewer">）不顯示。
-// 目前在哪一頁：<html data-tab="today|diary|ot|office|more">，沒寫就看網址猜。
+// 目前在哪一頁：<html data-tab="today|diary|ot|stock|office|more">，沒寫就看網址猜。
 // 角標：其他程式可呼叫 window.CockpitTabbar.badge('ot', 數量)，0 或空白就拿掉。只寫 textContent。
 (function () {
   var HOME = "https://bowsuuse.com", DIARY = "https://bowsuuse.com/diary";
@@ -9,6 +9,7 @@
     { id: "today", label: "今天", href: HOME + "/apps/today/", d: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" },
     { id: "diary", label: "行程", href: DIARY + "/", d: "M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3 10h18M8 3v4M16 3v4" },
     { id: "ot", label: "加班", href: DIARY + "/overtime", d: "M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9v4l2.5 2.5M9 2h6" },
+    { id: "stock", label: "股票", href: HOME + "/apps/stocks/long/", d: "M3 17l6-6 4 4 8-8M15 7h6v6" },
     { id: "office", label: "辦公室", href: HOME + "/", d: "M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4" },
     { id: "more", label: "更多", href: HOME + "/apps/more/", d: "M5 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM16 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM5 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zM16 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z" }
   ];
@@ -21,6 +22,7 @@
     if (host.indexOf("diary-bot") === 0) return path.indexOf("/overtime") === 0 ? "ot" : "diary";
     if (path === "/diary" || path.indexOf("/diary/") === 0) return path.indexOf("/diary/overtime") === 0 ? "ot" : "diary";
     if (path.indexOf("/apps/today") === 0) return "today";
+    if (path.indexOf("/apps/stocks") === 0) return "stock";
     if (path.indexOf("/apps/more") === 0 || path.indexOf("/apps/health") === 0 || path.indexOf("/apps/tasks") === 0) return "more";
     if (path === "/" || path === "/index.html") return "office";
     return "";
