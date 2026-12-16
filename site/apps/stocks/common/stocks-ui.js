@@ -264,5 +264,5 @@
     onChange(cur);
   }
 
-  root.StocksUI = { el: el, add: add, help: help, label: label, card: card, settings: settings };
+  root.StocksUI = { el: el, add: add, help: help, label: label, card: card, settings: settings, spark: spark };
 })(typeof window !== "undefined" ? window : globalThis);

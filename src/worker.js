@@ -8,6 +8,7 @@ import { loadToday } from "./features/today.js";
 import { loadTasks, saveTasks } from "./features/tasks.js";
 import { isDiaryPath, proxyDiary } from "./features/diary-proxy.js";
 import { loadWidget } from "./features/widget.js";  // 手機主畫面小工具（唯讀）
+import { loadStocksWidget } from "./features/stocks-widget.js";  // 關注股價小工具（唯讀）
 import { isStocksPath, handleStocks } from "./features/stocks-api.js";  // 台股（路由都在 stocks-api.js）
 
 const json = (obj, status = 200) =>
@@ -30,7 +31,7 @@ export default {
     }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     // 手機小工具：自己一套驗證（只收小工具權杖或本人登入），只能 GET（features/widget.js）
-    if (url.pathname === "/api/widget") {
+    if (url.pathname === "/api/widget" || url.pathname === "/api/widget/stocks") {
       if (request.method !== "GET") return json({ ok: false, error: "小工具只能讀取" }, 405);
       try {
         await verifyWidget(request, env);
@@ -38,7 +39,8 @@ export default {
         return json({ ok: false, error: "未授權：" + e.message }, 403);
       }
       try {
-        return json({ ok: true, ...(await loadWidget(env)) });
+        const load = url.pathname === "/api/widget/stocks" ? loadStocksWidget : loadWidget;
+        return json({ ok: true, ...(await load(env)) });
       } catch (e) {
         return json({ ok: false, error: "讀取失敗" }, 500);
       }

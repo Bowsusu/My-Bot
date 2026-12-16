@@ -1,0 +1,30 @@
+/* 關注清單頁專用樣式（設計稿 Watch）。共用的在 common/stocks.css。 */
+.st-sr{position:absolute;left:-9999px}
+.st-wadd{display:flex;gap:8px}
+.st-wadd label{flex:1;min-width:0}
+.st-wadd .st-in{width:100%;min-height:46px}
+.st-wadd .st-btn2{min-width:72px;min-height:46px;font-size:15px}
+.st-err{margin:-4px 4px 0;min-height:0;font-size:13px;color:#fca5a5}
+.st-err:empty{display:none}
+.st-wbox{padding:6px 12px;gap:0}
+.st-whead{display:flex;justify-content:space-between;padding:8px 4px;font-size:12px;color:var(--mute)}
+.st-freq{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px 10px;font-size:13px}
+.st-freq select{min-height:38px;width:auto}
+.st-wlist{list-style:none;margin:0;padding:0}
+.st-wrow{display:flex;align-items:center;gap:8px;min-height:62px;padding:6px 0;border-top:1px solid var(--line)}
+.st-mv{display:flex;flex-direction:column;gap:2px}
+.st-mv button,.st-wdel{width:32px;height:26px;padding:0;border-radius:6px;border:1px solid #2a3650;background:transparent;color:var(--mute);font:600 11px Inter,sans-serif;cursor:pointer}
+.st-mv button:disabled{opacity:.25;cursor:default}
+.st-wdel{height:40px;font-size:18px;border-color:transparent}
+.st-mv button:focus-visible,.st-wdel:focus-visible{outline:2px solid var(--sky2);outline-offset:1px}
+.st-wname{flex:1;min-width:0;display:flex;flex-direction:column}
+.st-wname b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-wname .code{font:500 12px Inter,sans-serif;color:var(--mute)}
+.st-wname .held{margin-left:8px;color:#67e8f9;font-family:'Noto Sans TC',sans-serif}
+.st-wspark{flex:none;width:72px;height:30px}
+.st-wpx{width:76px;text-align:right;display:flex;flex-direction:column}
+.st-wpx b{font:700 16px Inter,sans-serif}
+.st-wpx span{font:600 12px Inter,sans-serif}
+.st-wrow.w6 .st-wname b::before{content:"";display:inline-block;width:6px;height:6px;margin:0 6px 2px 0;border-radius:3px;background:var(--sky)}
+.st-wnote{padding:0 4px;font-size:12px;line-height:1.6}
+.st-wlist .st-msg{margin:10px 0}
