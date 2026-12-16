@@ -121,7 +121,7 @@
     var viewer = root.getAttribute("data-nav") === "viewer";
     var links = viewer ? [["行程", DIARY + "/"]] : [
       ["今天", HOME + "/apps/today/"], ["行程", DIARY + "/"], ["加班月報", DIARY + "/report"],
-      ["客戶", DIARY + "/clients"], ["派案表", DIARY + "/teams"], ["服務狀態", HOME + "/apps/health/"]];
+      ["客戶", DIARY + "/clients"], ["派案表", DIARY + "/teams"], ["股票", HOME + "/apps/stocks/long/"], ["服務狀態", HOME + "/apps/health/"]];
     var logo = '<i aria-hidden="true"></i><span>工作艙</span>';
     var h = '<div class="ck-links">' +
       (viewer ? '<span class="ck-logo">' + logo + "</span>"
