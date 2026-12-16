@@ -85,3 +85,27 @@ test("短線頁：檔案存在、載入共用程式、有短線風險提醒", as
   const js = fs.readFileSync(new URL("../site/apps/stocks/short/short.js", import.meta.url), "utf8");
   assert.match(js, /side: "short"/);
 });
+
+test("查個股 evaluate：不在清單也算出卡片，並列出白話原因", () => {
+  const preset = { budget: 100000, pmin: 20, pmax: 150, chips: ["dividend"] };
+  const r = C.evaluate(mk({ close: 2020 }), preset, "long");
+  assert.ok(r);
+  assert.ok(r.outside.some((t) => /高於你設的最高股價 150/.test(t)));
+  const etf = C.evaluate(mk({ etf: true }), preset, "long");
+  assert.ok(etf.outside.some((t) => /含 ETF/.test(t)));
+  assert.ok(C.evaluate(mk({ etf: true }), preset, "short").outside.some((t) => /只列個股/.test(t)));
+  assert.ok(C.evaluate(mk({ close: 999999 }), { budget: 100 }, "long").outside.some((t) => /1 股都買不到/.test(t)));
+  assert.equal(C.evaluate(mk({ close: 0 }), preset, "long"), null);
+  assert.match(C.whyText(mk({}), "long", [], ["x"]), /都還沒達到/);
+});
+
+test("查個股 find：代號完全相同優先，名稱開頭依成交量排序，最多 8 檔", () => {
+  const list = [mk({ code: "0050", name: "元大台灣50", lots: 10 }), mk({ code: "2330", name: "台積電", lots: 900 }),
+    mk({ code: "2308", name: "台達電", lots: 50 }), mk({ code: "1101", name: "台泥", lots: 300 }), mk({ code: "9999", name: "新台幣", lots: 1 })];
+  assert.equal(C.find(list, "2330")[0].name, "台積電");
+  assert.equal(C.find(list, " 台積電 ").length, 1);
+  assert.deepEqual(C.find(list, "台").map((s) => s.code), ["2330", "1101", "2308", "0050", "9999"]);
+  assert.deepEqual(C.find(list, "23").map((s) => s.code), ["2330", "2308"]);
+  assert.equal(C.find(list, "").length, 0);
+  assert.equal(C.find(Array.from({ length: 20 }, (_, i) => mk({ code: "1" + i, name: "台" + i })), "台").length, 8);
+});
