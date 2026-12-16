@@ -1,0 +1,80 @@
+// 我的持股的純計算（不碰 DOM，Node 測試也能跑）：現價取哪一個、損益、規則簽章、提醒狀態、白話狀態。
+(function (root) {
+  "use strict";
+  var MA_NAME = { 5: "週線", 10: "10 日線", 20: "月線", 60: "季線", 120: "半年線", 240: "年線" };
+  var KIND = { tp: "停利", sl: "停損", ma: "跌破均線" };
+
+  function n(v) { return typeof v === "number" && isFinite(v) ? v : null; }
+  function r2(v) { return Math.round(v * 100) / 100; }
+
+  /** 規則簽章：和工作艙 stocks-user.js、私人電腦 stocks/alerts.py 同一個算法；改了規則或買賣，提醒重新開始 */
+  function ruleSig(h) {
+    var r = h.rules || {};
+    return [r.tp == null ? "" : r.tp, r.sl == null ? "" : r.sl, r.ma == null ? "" : r.ma, h.price, h.shares].join("|");
+  }
+
+  /** 現價：盤中價格比收盤快照新就用盤中，否則用收盤。回傳 {p, src:"intraday"|"close", at} 或 null */
+  function nowPrice(code, stock, quotes, marketDate) {
+    var q = quotes && quotes.items && quotes.items[code];
+    var qDay = quotes && quotes.at ? String(quotes.at).slice(0, 10) : "";
+    if (q && n(q.p) && (!stock || !marketDate || qDay > marketDate)) return { p: q.p, src: "intraday", at: q.t || String(quotes.at).slice(11, 16) };
+    if (stock && n(stock.close)) return { p: stock.close, src: "close", at: marketDate || "" };
+    return null;
+  }
+
+  function qtyText(shares) {
+    if (shares % 1000 === 0) return (shares / 1000) + " 張";
+    if (shares > 1000) return Math.floor(shares / 1000) + " 張 " + (shares % 1000) + " 股";
+    return shares + " 股";
+  }
+
+  /** 一筆持股的損益（未扣手續費與稅） */
+  function pl(h, price) {
+    var cost = h.price * h.shares;
+    if (!n(price)) return { cost: cost, value: null, amt: null, pct: null };
+    var value = price * h.shares;
+    return { cost: cost, value: value, amt: Math.round(value - cost), pct: r2((price / h.price - 1) * 100) };
+  }
+
+  function total(rows) {
+    var cost = 0, value = 0, ok = true;
+    rows.forEach(function (x) { cost += x.pl.cost; if (x.pl.value == null) ok = false; else value += x.pl.value; });
+    if (!rows.length) return null;
+    return { cost: Math.round(cost), value: ok ? Math.round(value) : null, amt: ok ? Math.round(value - cost) : null,
+      pct: ok && cost ? r2((value / cost - 1) * 100) : null };
+  }
+
+  /** 這筆有沒有「已觸發」：提醒狀態的簽章跟現在規則一樣才算（改過規則就重新開始） */
+  function fired(h, alerts) {
+    var a = alerts && alerts.items && alerts.items[h.id];
+    return a && a.sig === ruleSig(h) ? a : null;
+  }
+
+  function pctFrom(target, base) { return r2((target / base - 1) * 100); }
+
+  function ruleChips(h, stock) {
+    var r = h.rules || {}, out = [];
+    if (n(r.tp)) out.push("停利 " + fmtPct(pctFrom(r.tp, h.price)) + "（" + r.tp + "）");
+    if (n(r.sl)) out.push("停損 " + fmtPct(pctFrom(r.sl, h.price)) + "（" + r.sl + "）");
+    if (r.ma) out.push("跌破" + (MA_NAME[r.ma] || r.ma + " 日線") + " " + r.ma + " 日");
+    return out;
+  }
+
+  function fmtPct(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1).replace(/\.0$/, "") + "%"; }
+
+  /** 還沒觸發時的白話狀態：離哪條規則最近 */
+  function statusText(h, price, stock) {
+    var r = h.rules || {};
+    if (!n(r.tp) && !n(r.sl) && !r.ma) return "還沒設提醒規則・點「編輯」可以設停利停損";
+    if (!n(price)) return "還沒有價格資料";
+    var parts = [];
+    if (n(r.tp)) parts.push("離停利還差 " + Math.max(0, pctFrom(r.tp, price)).toFixed(1) + "%");
+    if (n(r.sl)) parts.push("離停損還有 " + Math.max(0, -pctFrom(r.sl, price)).toFixed(1) + "%");
+    var maKey = r.ma ? "ma" + r.ma : "";
+    if (r.ma && stock && n(stock[maKey])) parts.push((MA_NAME[r.ma] || r.ma + " 日線") + " " + stock[maKey]);
+    return "還沒觸發・" + parts.join("・") + "・盤中與收盤後都會檢查";
+  }
+
+  root.HoldingsCore = { ruleSig: ruleSig, nowPrice: nowPrice, qtyText: qtyText, pl: pl, total: total, fired: fired,
+    ruleChips: ruleChips, statusText: statusText, fmtPct: fmtPct, MA_NAME: MA_NAME, KIND: KIND };
+})(typeof window !== "undefined" ? window : globalThis);
