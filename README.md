@@ -50,6 +50,10 @@ test/                 Worker 與檢查腳本的離線測試（不會部署）
 | `GET /api/tasks`、`PUT` | 私人電腦工作排程器的唯讀清單（啟用、觸發、上次／下次、結果）；**沒有修改排程的 API** | 私人電腦健康監控，排程有變或每 30 分鐘（PUT 需上傳權杖） |
 | `GET /api/today?date=YYYY-MM-DD` | 「今天」儀表板：打卡＋服務狀態＋行程與加班 | 只讀 |
 | `GET /api/widget` | iPhone 主畫面小工具（Scriptable）：今天專案＋打卡時間，只含畫面要的欄位 | 只讀；只能 GET；收小工具專用服務權杖（`WIDGET_CLIENT_IDS`，Access 應用 AUD＝`ACCESS_AUD_WIDGET`）或本人登入。小工具權杖用在其他路由一律 403 |
+| `GET /api/stocks/market/meta`、`GET /api/stocks/market`、`PUT` | 台股全市場快照（收盤價、均線、量能、走勢、傾向、參考價位），約 1.2 MB；先讀 meta 看日期 | 私人電腦收盤後上傳（PUT 需上傳權杖）；**篩選參考資料，不是買賣建議** |
+| `GET /api/stocks/user` | 台股：選股設定組、持股、關注清單、盤中價格、提醒狀態 | 只讀 |
+| `PUT /api/stocks/presets`、`holdings`、`watch` | 頁面存選股設定組、持股、關注清單（欄位與長度都會清理；持股最多 100、關注最多 50） | 本人登入（Access）。資料只在 KV，不進 repo |
+| `PUT /api/stocks/quotes`、`alerts` | 私人電腦上傳盤中價格（關注＋持股）、持股提醒狀態；**內容沒變不寫 KV** | 需上傳權杖 |
 
 ## 「今天」儀表板
 

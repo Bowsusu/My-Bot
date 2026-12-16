@@ -1,0 +1,102 @@
+// 台股：私人電腦上傳的資料（全市場快照、盤中價格、持股提醒狀態）。
+// 只有私人電腦（Access 服務權杖＋上傳權杖）能寫；頁面只讀。只是篩選參考資料，不是買賣建議。
+// KV 用量：快照每天 1～2 次寫入；盤中價格與提醒狀態「內容沒變就不寫」。
+const K = { market: "stocks:market", meta: "stocks:meta", quotes: "stocks:quotes", alerts: "stocks:alerts" };
+const CODE = /^[0-9A-Z]{4,6}$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const MAX_MARKET_BYTES = 8_000_000;
+const str = (v, n) => String(v ?? "").slice(0, n);
+const numOrNull = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+export async function loadMarketMeta(env) {
+  const raw = await env.PUNCH_KV.get(K.meta);
+  return raw ? JSON.parse(raw) : null;
+}
+
+/** 快照原文（JSON 字串）；沒有回 null */
+export async function loadMarketRaw(env) {
+  return env.PUNCH_KV.get(K.market);
+}
+
+export function validateMarket(body) {
+  if (!body || typeof body !== "object") throw new Error("格式不正確");
+  if (!DATE.test(String(body.date || ""))) throw new Error("date 要是 YYYY-MM-DD");
+  if (!Array.isArray(body.stocks) || !body.stocks.length) throw new Error("缺少 stocks");
+  if (body.stocks.length > 6000) throw new Error("stocks 太多");
+  for (const s of body.stocks) {
+    if (!s || !CODE.test(String(s.code || ""))) throw new Error("股票代號不正確：" + str(s && s.code, 10));
+    if (typeof s.close !== "number" || !(s.close > 0)) throw new Error("收盤價不正確：" + s.code);
+  }
+  return { date: body.date, count: body.stocks.length, generated_at: str(body.generated_at, 25) };
+}
+
+export async function saveMarket(env, text) {
+  if (text.length > MAX_MARKET_BYTES) throw new Error("資料太大");
+  let body;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    throw new Error("不是 JSON");
+  }
+  const meta = { ...validateMarket(body), received_at: new Date().toISOString() };
+  await env.PUNCH_KV.put(K.market, text);
+  await env.PUNCH_KV.put(K.meta, JSON.stringify(meta));
+  return meta;
+}
+
+// ---- 盤中價格（只有關注＋持股，私人電腦每 30 分鐘左右上傳一次）----
+export function validateQuotes(body) {
+  if (!body || typeof body.items !== "object" || Array.isArray(body.items)) throw new Error("缺少 items");
+  const items = {};
+  for (const [code, q] of Object.entries(body.items).slice(0, 200)) {
+    if (!CODE.test(code) || !q) continue;
+    const p = numOrNull(q.p);
+    if (p === null || p <= 0) continue;
+    items[code] = { p, chg: numOrNull(q.chg), pct: numOrNull(q.pct), t: str(q.t, 8) };
+  }
+  return { at: str(body.at, 25), items };
+}
+
+export async function loadQuotes(env) {
+  const raw = await env.PUNCH_KV.get(K.quotes);
+  return raw ? JSON.parse(raw) : null;
+}
+
+export async function saveQuotes(env, body) {
+  const q = validateQuotes(body);
+  return { written: await putIfChanged(env, K.quotes, q, (x) => x.items), count: Object.keys(q.items).length };
+}
+
+// ---- 持股提醒狀態（觸發過哪一條規則；「只提醒一次」靠這個）----
+const KINDS = ["tp", "sl", "ma"];
+export function validateAlerts(body) {
+  if (!body || typeof body.items !== "object" || Array.isArray(body.items)) throw new Error("缺少 items");
+  const items = {};
+  for (const [id, a] of Object.entries(body.items).slice(0, 200)) {
+    if (!/^[A-Za-z0-9_-]{1,24}$/.test(id) || !a || !KINDS.includes(a.kind)) continue;
+    items[id] = { kind: a.kind, sig: str(a.sig, 80), at: str(a.at, 25), price: numOrNull(a.price), msg: str(a.msg, 120) };
+  }
+  return { items };
+}
+
+export async function loadAlerts(env) {
+  const raw = await env.PUNCH_KV.get(K.alerts);
+  return raw ? JSON.parse(raw) : { items: {} };
+}
+
+export async function saveAlerts(env, body) {
+  const a = validateAlerts(body);
+  return { written: await putIfChanged(env, K.alerts, a, (x) => x.items), count: Object.keys(a.items).length };
+}
+
+/** 內容（pick 取出的部分）跟 KV 裡一樣就不寫，省 KV 每日寫入額度 */
+async function putIfChanged(env, key, value, pick) {
+  const old = await env.PUNCH_KV.get(key);
+  if (old) {
+    try {
+      if (JSON.stringify(pick(JSON.parse(old))) === JSON.stringify(pick(value))) return false;
+    } catch { /* 舊資料壞掉就覆蓋 */ }
+  }
+  await env.PUNCH_KV.put(key, JSON.stringify(value));
+  return true;
+}
