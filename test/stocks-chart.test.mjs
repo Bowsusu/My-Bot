@@ -61,3 +61,15 @@ test("放大縮小檔位：按鈕跳 20/60/120，雙指停在中間也能接著�
   assert.equal(K.zoomOf(500), 60);
   assert.equal(K.zoomOf(33), 33);
 });
+
+test("KD：9 日、起始 50、交叉標記", () => {
+  const up = Array.from({ length: 12 }, (_, i) => 10 + i);           // 一路漲
+  const c = up.concat([18, 16, 14, 12]);                              // 再一路跌
+  const h = c.map(v => v + 0.5), l = c.map(v => v - 0.5);
+  const r = K.kd(h, l, c, 9);
+  assert.equal(r.k[7], null);
+  assert.ok(r.k[8] > 50 && r.k[8] > r.d[8]);                          // 漲勢 K 在 D 上面
+  assert.equal(r.x[8], 0);                                            // 第一天沒有前一天可比，不標
+  assert.ok(r.x.indexOf(-1) > 11);                                    // 轉跌後出現死亡交叉
+  assert.equal(r.x.filter(v => v === -1).length, 1);
+});

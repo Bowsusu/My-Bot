@@ -6,7 +6,7 @@
 (function (root) {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  var UP = "#f87171", DOWN = "#4ade80", MA_C = { 5: "#fbbf24", 20: "#22d3ee", 60: "#c084fc" }, BOLL = "#64748b";
+  var UP = "#f87171", DOWN = "#4ade80", MA_C = { 5: "#fbbf24", 20: "#22d3ee", 60: "#c084fc" }, BOLL = "#64748b", KD_C = { k: "#f472b6", d: "#60a5fa" };
   var SHOW = 60;          // 預設一次看 60 根（約 3 個月）
   var MIN = 20, MAX = 120, LEVELS = [20, 60, 120];   // 放大縮小：按鈕跳 20/60/120 根，雙指可停在中間
   var PREF = "stocks-chart-pref";
@@ -31,6 +31,22 @@
       up.push(mid[i] + k * sd); dn.push(mid[i] - k * sd);
     }
     return { mid: mid, up: up, dn: dn };
+  }
+  /** KD（9 日 RSV，K、D 各 1/3 平滑，起始 50）。x：1＝K 往上穿過 D（黃金交叉）、-1＝往下穿過（死亡交叉）、0＝沒有 */
+  function kd(h, l, c, n) {
+    n = n || 9;
+    var K = [], D = [], X = [], k = 50, d = 50;
+    for (var i = 0; i < c.length; i++) {
+      if (i < n - 1) { K.push(null); D.push(null); X.push(0); continue; }
+      var hh = -Infinity, ll = Infinity;
+      for (var j = i - n + 1; j <= i; j++) { hh = Math.max(hh, h[j]); ll = Math.min(ll, l[j]); }
+      var rsv = hh > ll ? (c[i] - ll) / (hh - ll) * 100 : 50;
+      k = k * 2 / 3 + rsv / 3; d = d * 2 / 3 + k / 3;
+      var pk = K[i - 1], pd = D[i - 1];
+      X.push(pk == null ? 0 : (pk <= pd && k > d) ? 1 : (pk >= pd && k < d) ? -1 : 0);
+      K.push(k); D.push(d);
+    }
+    return { k: K, d: D, x: X };
   }
   /** 好讀的刻度：大約 count 個、間隔是 1/2/5×10^n */
   function ticks(lo, hi, count) {
@@ -68,7 +84,11 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   function pref() {
-    try { return JSON.parse(localStorage.getItem(PREF)) || { boll: true, vol: true }; } catch (e) { return { boll: true, vol: true }; }
+    var p;
+    try { p = JSON.parse(localStorage.getItem(PREF)); } catch (e) { p = null; }
+    p = p || { boll: true, vol: true };
+    if (p.kd === undefined) p.kd = true;     // KD 後來才加（12-17），舊設定預設打開
+    return p;
   }
   /** 存的天數不合理就用預設 */
   function zoomOf(z) { return z >= MIN && z <= MAX ? Math.round(z) : SHOW; }
@@ -82,7 +102,8 @@
 
   function draw(box, data, st) {
     var W = box.clientWidth || 340, AX = 46, PW = W - AX;            // 右邊 46px 放價格刻度
-    var PH = 190, VH = st.pref.vol ? 54 : 0, GAP = st.pref.vol ? 10 : 0, XH = 18, H = PH + GAP + VH + XH;
+    var PH = 190, VH = st.pref.vol ? 54 : 0, GAP = st.pref.vol ? 10 : 0, XH = 18;
+    var KG = st.pref.kd ? 12 : 0, KH = st.pref.kd ? 70 : 0, KT = PH + GAP + VH + KG, H = KT + KH + XH;   // KD 那格在成交量下面
     var n = data.c.length, end = Math.min(n, Math.max(st.end, Math.min(st.show, n))), start = Math.max(0, end - st.show);
     st.end = end;
     var cnt = end - start, bw = PW / st.show, body = Math.min(14, Math.max(1.5, bw * 0.62));
@@ -90,6 +111,7 @@
     for (var i = start; i < end; i++) {
       lo = Math.min(lo, data.l[i]); hi = Math.max(hi, data.h[i]); vmax = Math.max(vmax, data.v[i]);
       if (st.pref.boll && st.bo.up[i] != null) { lo = Math.min(lo, st.bo.dn[i]); hi = Math.max(hi, st.bo.up[i]); }
+      [5, 20, 60].forEach(function (m) { var v = st.ma[m][i]; if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });   // 均線也包進來（Bow 12-17：放大時看得到季線）
     }
     var pad = (hi - lo) * 0.06 || 1;
     lo -= pad; hi += pad;
@@ -148,7 +170,7 @@
 
     // 選到的那根：直線
     if (st.sel != null && st.sel >= start && st.sel < end) {
-      s.appendChild(svg("line", { x1: x(st.sel), x2: x(st.sel), y1: 0, y2: PH + GAP + VH, stroke: "#e6edf7", "stroke-width": 1, opacity: 0.5 }));
+      s.appendChild(svg("line", { x1: x(st.sel), x2: x(st.sel), y1: 0, y2: KT + KH, stroke: "#e6edf7", "stroke-width": 1, opacity: 0.5 }));
     }
     // 最後收盤價標在右側刻度上（蓋住刻度、不和 K 棒重疊）
     var last = data.c[end - 1], ly = Math.min(PH - 8, Math.max(8, y(last)));
@@ -170,6 +192,41 @@
       }
       lastM = mo;
     }
+    // KD 那格：80／20 參考線、K（粉）D（藍）、交叉點小三角（▲ 黃金交叉、▼ 死亡交叉，只描述發生過的事）
+    if (st.pref.kd) {
+      var ky = function (v) { return KT + 4 + (100 - v) / 100 * (KH - 8); };
+      s.appendChild(svg("line", { x1: 0, x2: PW, y1: KT - KG / 2, y2: KT - KG / 2, stroke: "#1c2638" }));
+      [80, 20].forEach(function (v) {
+        s.appendChild(svg("line", { x1: 0, x2: PW, y1: ky(v), y2: ky(v), stroke: "#2a3650", "stroke-dasharray": "3 3" }));
+        var kt = svg("text", { x: W - 4, y: ky(v) + 4, "text-anchor": "end", class: "sc-ax" });
+        kt.textContent = String(v);
+        s.appendChild(kt);
+      });
+      var kl = svg("text", { x: 4, y: KT + 12, class: "sc-ax" });
+      kl.textContent = "KD";
+      s.appendChild(kl);
+      var kdp = function (arr, color) {
+        var d = "", pen = false;
+        for (var i = start; i < end; i++) {
+          if (arr[i] == null) { pen = false; continue; }
+          d += (pen ? "L" : "M") + x(i).toFixed(1) + " " + ky(arr[i]).toFixed(1);
+          pen = true;
+        }
+        if (d) s.appendChild(svg("path", { d: d, fill: "none", stroke: color, "stroke-width": 1.4, "stroke-linejoin": "round" }));
+      };
+      kdp(st.kd.k, KD_C.k); kdp(st.kd.d, KD_C.d);
+      for (var q = start; q < end; q++) {
+        var xx = st.kd.x[q];
+        if (!xx) continue;
+        var cy = ky(st.kd.k[q]), cxx = x(q), r = 4;
+        var tri = xx > 0 ? "M" + cxx + " " + (cy + 3) + "l" + (-r) + " " + (r * 1.6) + "h" + (r * 2) + "Z"      // ▲ 在交叉點下方
+                         : "M" + cxx + " " + (cy - 3) + "l" + (-r) + " " + (-r * 1.6) + "h" + (r * 2) + "Z";   // ▼ 在交叉點上方
+        s.appendChild(svg("path", { d: tri, fill: xx > 0 ? UP : DOWN }));
+        if (q === st.sel) {   // 點到交叉那天：三角加外框
+          s.appendChild(svg("circle", { cx: cxx, cy: xx > 0 ? cy + 3 + r : cy - 3 - r, r: r + 4, fill: "none", stroke: "#e6edf7", "stroke-width": 1.2 }));
+        }
+      }
+    }
     if (st.pref.vol) s.appendChild(svg("line", { x1: 0, x2: PW, y1: PH + GAP / 2, y2: PH + GAP / 2, stroke: "#1c2638" }));
     box.textContent = "";
     box.appendChild(s);
@@ -187,18 +244,27 @@
     var m = el("div", "sc-ma");
     [5, 20, 60].forEach(function (n) { var v = st.ma[n][i]; var s = el("span", "m" + n, (n === 5 ? "5日 " : n === 20 ? "月線 " : "季線 ") + fmt(v)); m.appendChild(s); });
     if (st.pref.boll && st.bo.up[i] != null) m.appendChild(el("span", "mb", "布林 " + fmt(st.bo.dn[i]) + "–" + fmt(st.bo.up[i])));
+    if (st.pref.kd && st.kd.k[i] != null) {
+      m.appendChild(el("span", "mk", "K " + st.kd.k[i].toFixed(0)));
+      m.appendChild(el("span", "md", "D " + st.kd.d[i].toFixed(0)));
+      if (st.kd.x[i]) m.appendChild(el("span", st.kd.x[i] > 0 ? "up" : "down", st.kd.x[i] > 0 ? "▲ 這天黃金交叉（K 往上穿過 D）" : "▼ 這天死亡交叉（K 往下穿過 D）"));
+      else {   // 這天沒交叉：寫出前一次交叉是哪一天（Bow 12-17：要看得出是哪一天）
+        for (var p = i - 1; p >= 0 && !st.kd.x[p]; p--) { /* 往前找 */ }
+        if (p >= 0) m.appendChild(el("span", st.kd.x[p] > 0 ? "up" : "down", "上次" + (st.kd.x[p] > 0 ? "黃金交叉 ▲ " : "死亡交叉 ▼ ") + data.d[p].slice(5).replace("-", "/")));
+      }
+    }
     row.appendChild(m);
   }
 
   function build(slot, data, s) {
     var p0 = pref();
-    var st = { end: data.c.length, sel: data.c.length - 1, pref: p0, show: zoomOf(p0.zoom), ma: { 5: ma(data.c, 5), 20: ma(data.c, 20), 60: ma(data.c, 60) }, bo: boll(data.c, 20, 2) };
+    var st = { end: data.c.length, sel: data.c.length - 1, pref: p0, show: zoomOf(p0.zoom), ma: { 5: ma(data.c, 5), 20: ma(data.c, 20), 60: ma(data.c, 60) }, bo: boll(data.c, 20, 2), kd: kd(data.h, data.l, data.c, 9) };
     slot.textContent = "";
     slot.className = "sd-chart sd-sec";
     var head = el("div", "sc-head");
     var h = el("h4", "sd-h", "K 線圖");
     var tg = el("div", "sc-tg");
-    [["boll", "布林"], ["vol", "成交量"]].forEach(function (x) {
+    [["boll", "布林"], ["vol", "成交量"], ["kd", "KD"]].forEach(function (x) {
       var b = el("button", "sc-chip", x[1]);
       b.type = "button";
       b.setAttribute("aria-pressed", st.pref[x[0]] ? "true" : "false");
@@ -228,7 +294,7 @@
     zOut.setAttribute("aria-label", "縮小（看更多天）"); zIn.setAttribute("aria-label", "放大（看更少天、K 棒變粗）");
     zoom.appendChild(zOut); zoom.appendChild(zLab); zoom.appendChild(zIn);
     nav.appendChild(older); nav.appendChild(range); nav.appendChild(zoom); nav.appendChild(newer);
-    var note = el("p", "st-note", "點 K 棒或成交量看那天的數值；按 ＋／－ 或兩指捏合放大縮小。布林通道＝月線上下各 2 個標準差，價格大多在這個範圍內波動。圖只畫過去的價格，不是預測。");
+    var note = el("p", "st-note", "點 K 棒或成交量看那天的數值；按 ＋／－ 或兩指捏合放大縮小。布林通道＝月線上下各 2 個標準差，價格大多在這個範圍內波動。KD：粉線 K、藍線 D，▲＝K 往上穿過 D（黃金交叉）、▼＝往下穿過（死亡交叉），只標出過去發生的事，不是買賣訊號。圖只畫過去的價格，不是預測。");
     slot.appendChild(head); slot.appendChild(legend); slot.appendChild(row); slot.appendChild(box); slot.appendChild(nav); slot.appendChild(note);
 
     function redraw() {
@@ -318,5 +384,5 @@
       .catch(function () { slot.textContent = ""; slot.className = "sd-chart"; });
   }
 
-  root.StocksChart = { mount: mount, ma: ma, boll: boll, ticks: ticks, shardOf: shardOf, pick: pick, step: step, zoomOf: zoomOf };
+  root.StocksChart = { mount: mount, ma: ma, boll: boll, kd: kd, ticks: ticks, shardOf: shardOf, pick: pick, step: step, zoomOf: zoomOf };
 })(typeof window !== "undefined" ? window : globalThis);
