@@ -9,7 +9,7 @@ import { pickQuotes } from "../src/features/stocks-family.js";
 const FAUD = "family-aud-5678";
 const MOM = "mom@example.com";
 const HOST = "stock.bowsuuse.example";
-const env = (extra = {}) => makeEnv({ FAMILY_HOST: HOST, ACCESS_AUD_FAMILY: FAUD, FAMILY_EMAILS: "Mom@Example.com, other@example.com", ...extra });
+const env = (extra = {}) => makeEnv({ FAMILY_HOST: HOST, ACCESS_AUD_FAMILY: FAUD, FAMILY_EMAILS: "MOM@example.com, other@example.com", ...extra });
 const momToken = (p = {}) => makeToken({ aud: [FAUD], email: MOM, ...p });
 
 function freq(path, { method = "GET", token, body, upload } = {}) {

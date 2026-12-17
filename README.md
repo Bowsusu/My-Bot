@@ -91,7 +91,7 @@ test/                 Worker 與檢查腳本的離線測試（不會部署）
 2. Zero Trust → Access → 應用程式 → 新增 → 自行託管：名稱「家人股票」、網域 `stock.bowsuuse.com`（路徑留空＝整個網址）；工作階段時間建議 1 個月；登入方式只勾 **One-time PIN**；原則**新建**一條「family stocks」（動作 Allow，Include → Emails → 媽媽的 email）。存好後複製這個應用的 **AUD**。
 3. my-bot → 設定 → 變數與密碼，新增三個**密碼（Secret）**類型：`FAMILY_HOST`＝`stock.bowsuuse.com`、`ACCESS_AUD_FAMILY`＝上一步的 AUD、`FAMILY_EMAILS`＝媽媽的 email（多位用逗號）。
 4. 媽媽手機開 `https://stock.bowsuuse.com` → 輸入 email → 收信拿 6 位數驗證碼 → 登入後「加入主畫面」。
-5. 私人電腦（遠端桌面）雙擊 `D:\BOT\python\install_stocks_task.cmd` 一次，盤中排程改成每 5 分鐘檢查（私有 repo 同步的那個 PR）。
+5. 私人電腦（遠端桌面）雙擊 BOT 資料夾裡的 `python\install_stocks_task.cmd` 一次，盤中排程改成每 5 分鐘檢查（私有 repo 同步的那個 PR）。
 
 ## 新增功能
 
