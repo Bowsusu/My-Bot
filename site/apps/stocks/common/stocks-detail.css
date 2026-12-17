@@ -69,8 +69,9 @@ html.st-lock,html.st-lock body{overflow:hidden}
 }
 
 /* ---- 新手導覽 ---- */
-.tour-wrap{position:fixed;inset:0;z-index:70;background:rgba(2,6,14,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
-.tour{width:100%;max-width:420px;padding:16px 18px;border-radius:18px;background:#0f1a2e;border:1px solid var(--sky);box-shadow:0 10px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:8px}
+.tour-dim{position:fixed;inset:0;z-index:70;background:rgba(2,6,14,.55)}
+.tour-wrap{position:fixed;inset:0;z-index:72;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.tour{pointer-events:auto;width:100%;max-width:420px;padding:16px 18px;border-radius:18px;background:#0f1a2e;border:1px solid var(--sky);box-shadow:0 10px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:8px}
 .tour-dots{display:flex;gap:6px}
 .tour-dots i{width:24px;height:4px;border-radius:2px;background:#243049}
 .tour-dots i.on{background:var(--sky)}
@@ -79,7 +80,7 @@ html.st-lock,html.st-lock body{overflow:hidden}
 .tour-btns{display:flex;gap:8px;justify-content:flex-end}
 .tour-btns .st-btn2:first-child{margin-right:auto}
 .tour-lit{position:relative;z-index:71;outline:2px solid var(--sky);outline-offset:4px;border-radius:18px}
-@media (min-width:900px){.tour-wrap{align-items:center;padding-bottom:16px}}
+@media (min-width:900px){.tour-wrap{align-items:flex-end;padding-bottom:32px}}
 /* 除權息（B 項） */
 .st-pill.x{background:rgba(251,191,36,.12);color:var(--gold)}
 .sd-ex{border-color:#5a4512;background:#14110a}

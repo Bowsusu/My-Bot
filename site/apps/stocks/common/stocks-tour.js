@@ -21,6 +21,9 @@
     btns.appendChild(skip); btns.appendChild(prev); btns.appendChild(next);
     card.appendChild(dots); card.appendChild(title); card.appendChild(text); card.appendChild(btns);
     wrap.appendChild(card);
+    // 暗底在亮起來的區塊下面、說明框在最上面（說明框不會被亮起來的卡片蓋住）
+    var dim = el("div", "tour-dim");
+    document.body.appendChild(dim);
     document.body.appendChild(wrap);
 
     function draw() {
@@ -39,12 +42,15 @@
     function done() {
       try { localStorage.setItem(KEY, "1"); } catch (e) { /* 無痕模式存不了就算了 */ }
       if (lit) lit.classList.remove("tour-lit");
-      wrap.remove();
+      wrap.remove(); dim.remove();
     }
     skip.addEventListener("click", done);
     prev.addEventListener("click", function () { if (i > 0) { i--; draw(); } });
     next.addEventListener("click", function () { if (i < steps.length - 1) { i++; draw(); } else done(); });
-    card.addEventListener("keydown", function (e) { if (e.key === "Escape") done(); });
+    document.addEventListener("keydown", function esc(e) {
+      if (!wrap.isConnected) { document.removeEventListener("keydown", esc); return; }
+      if (e.key === "Escape") { document.removeEventListener("keydown", esc); done(); }
+    });
     draw();
   }
 
