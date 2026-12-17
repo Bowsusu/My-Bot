@@ -11,6 +11,16 @@
   }
   const isNight = (m) => m >= 23 * 60 || m < 7 * 60; // 夜間勿擾 23:00–07:00
 
+  /** 台北的星期幾（0＝週日） */
+  function taipeiWeekday(now) {
+    return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', weekday: 'short' }).format(now));
+  }
+  /** 看盤時間：週一到五 08:30–18:00（盤中 9:00–13:30，收盤資料 15:30–18:00 整理） */
+  function marketHours(now) {
+    const w = taipeiWeekday(now), m = taipeiMinutes(now);
+    return w >= 1 && w <= 5 && m >= 8 * 60 + 30 && m < 18 * 60;
+  }
+
   /** 窗外時段：清晨 06–09、白天 09–17、黃昏 17–19、夜晚 19–06 */
   function dayPart(m) {
     if (m >= 6 * 60 && m < 9 * 60) return 'dawn';
@@ -49,6 +59,7 @@
     { id: 'punch', name: '打卡小幫手', kind: 'punch', color: '#2563eb', key: 'punch_bot', tile: 'today', tileName: '今天' },
     { id: 'ot', name: '加班小幫手', kind: 'overtime', color: '#ea580c', key: 'overtime_bot', tile: 'diary', tileName: '加班申請', nightShift: true },
     { id: 'diary', name: '行程抓取員', kind: 'diary', color: '#0d9488', key: 'diary', tile: 'health', tileName: '服務狀態' },
+    { id: 'stocks', name: '看盤長頸鹿', kind: 'stocks', color: '#eab308', key: 'stocks', tile: 'stocks', tileName: '股票', market: true },
     { id: 'monitor', name: '健康巡查員', kind: 'monitor', color: '#7c3aed', key: '', tile: 'health', tileName: '服務狀態', nightShift: true },
   ];
 
@@ -73,6 +84,10 @@
         detail = c ? c.detail || LABEL[state] : '服務狀態沒有這一項';
       }
       if (state === 'work' && night && !p.nightShift) { state = 'sleep'; detail = '夜間休息，07:00 上工'; }
+      else if (state === 'work' && p.market && !marketHours(now)) {
+        state = 'sleep';
+        detail = (detail ? detail + '；' : '') + (taipeiWeekday(now) % 6 === 0 ? '週末休市' : '收盤了，週一到五 9:00 開盤');
+      }
       return Object.assign({}, p, { state, label: LABEL[state], detail });
     });
   }
@@ -98,5 +113,5 @@
     return rows.reduce((a, c) => (rank[c.level] > rank[a] ? c.level : a), 'ok');
   }
 
-  root.OfficeState = { taipeiMinutes, isNight, dayPart, weatherKind, WEATHER_ZH, staleMinutes, staff, me, tileLevel, STAFF, STALE_MIN };
+  root.OfficeState = { taipeiMinutes, taipeiWeekday, marketHours, isNight, dayPart, weatherKind, WEATHER_ZH, staleMinutes, staff, me, tileLevel, STAFF, STALE_MIN };
 })(typeof window !== 'undefined' ? window : globalThis);

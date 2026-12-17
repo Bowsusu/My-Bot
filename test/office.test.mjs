@@ -115,3 +115,18 @@ test("角色圖：六個角色用圖片，狀態換對應的圖", async () => {
   assert.match(A.bot("punch", "nonsense", "#2563eb"), /pa-work\.webp/);
   assert.doesNotMatch(A.bot("toString", "work", "#2563eb"), /<img/);
 });
+
+test("看盤長頸鹿：照「股票資料」燈號，收盤後和週末睡覺", () => {
+  const ok = [...ALL_OK, ck("stocks", "ok", "盤中 14:00 更新 2 檔")];
+  assert.equal(byId(S.staff(D(ok), NOW)).stocks.state, "work");                    // 週一 14:20
+  assert.equal(byId(S.staff(D([...ALL_OK, ck("stocks", "warn", "盤中價格 50 分鐘沒更新")]), NOW)).stocks.state, "warn");
+  const eve = new Date("2026-12-14T11:30:00Z");                                       // 週一 19:30
+  const d = D(ok, 3, { now: eve.toISOString() }); d.health.received_at = new Date(eve - 120000).toISOString();
+  const s = byId(S.staff(d, eve)).stocks;
+  assert.equal(s.state, "sleep");
+  assert.match(s.detail, /收盤了/);
+  const sun = new Date("2026-12-13T03:00:00Z");                                       // 週日 11:00
+  const d2 = D(ok, 3, { now: sun.toISOString() }); d2.health.received_at = new Date(sun - 120000).toISOString();
+  assert.match(byId(S.staff(d2, sun)).stocks.detail, /週末休市/);
+  assert.equal(byId(S.staff(D(ALL_OK), NOW)).stocks.state, "unknown");               // 私人電腦還沒有這一項
+});
