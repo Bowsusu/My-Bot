@@ -49,3 +49,15 @@ test("均線、布林、刻度", () => {
   assert.equal(b.up[3], 1);
   assert.deepEqual(JSON.parse(JSON.stringify(K.ticks(48, 56, 4))), [48, 50, 52, 54, 56]);
 });
+
+test("放大縮小檔位：按鈕跳 20/60/120，雙指停在中間也能接著按", () => {
+  assert.equal(K.step(60, -1), 20);
+  assert.equal(K.step(60, 1), 120);
+  assert.equal(K.step(20, -1), 20);
+  assert.equal(K.step(120, 1), 120);
+  assert.equal(K.step(45, -1), 20);
+  assert.equal(K.step(45, 1), 60);
+  assert.equal(K.zoomOf(undefined), 60);
+  assert.equal(K.zoomOf(500), 60);
+  assert.equal(K.zoomOf(33), 33);
+});

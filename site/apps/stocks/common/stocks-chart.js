@@ -7,7 +7,8 @@
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
   var UP = "#f87171", DOWN = "#4ade80", MA_C = { 5: "#fbbf24", 20: "#22d3ee", 60: "#c084fc" }, BOLL = "#64748b";
-  var SHOW = 60;          // 一次看 60 根（約 3 個月）
+  var SHOW = 60;          // 預設一次看 60 根（約 3 個月）
+  var MIN = 20, MAX = 120, LEVELS = [20, 60, 120];   // 放大縮小：按鈕跳 20/60/120 根，雙指可停在中間
   var PREF = "stocks-chart-pref";
 
   // ---------- 純函式（test/stocks-chart.test.mjs）----------
@@ -69,14 +70,22 @@
   function pref() {
     try { return JSON.parse(localStorage.getItem(PREF)) || { boll: true, vol: true }; } catch (e) { return { boll: true, vol: true }; }
   }
+  /** 存的天數不合理就用預設 */
+  function zoomOf(z) { return z >= MIN && z <= MAX ? Math.round(z) : SHOW; }
+  /** 按鈕：往下一個檔位（dir -1 放大＝天數變少） */
+  function step(cur, dir) {
+    if (dir < 0) { for (var i = LEVELS.length - 1; i >= 0; i--) if (LEVELS[i] < cur) return LEVELS[i]; return MIN; }
+    for (var j = 0; j < LEVELS.length; j++) if (LEVELS[j] > cur) return LEVELS[j];
+    return MAX;
+  }
   function savePref(p) { try { localStorage.setItem(PREF, JSON.stringify(p)); } catch (e) { /* 不存也沒關係 */ } }
 
   function draw(box, data, st) {
     var W = box.clientWidth || 340, AX = 46, PW = W - AX;            // 右邊 46px 放價格刻度
     var PH = 190, VH = st.pref.vol ? 54 : 0, GAP = st.pref.vol ? 10 : 0, XH = 18, H = PH + GAP + VH + XH;
-    var n = data.c.length, end = Math.min(n, Math.max(st.end, Math.min(SHOW, n))), start = Math.max(0, end - SHOW);
+    var n = data.c.length, end = Math.min(n, Math.max(st.end, Math.min(st.show, n))), start = Math.max(0, end - st.show);
     st.end = end;
-    var cnt = end - start, bw = PW / SHOW, body = Math.max(1.5, bw * 0.62);
+    var cnt = end - start, bw = PW / st.show, body = Math.min(14, Math.max(1.5, bw * 0.62));
     var lo = Infinity, hi = -Infinity, vmax = 0;
     for (var i = start; i < end; i++) {
       lo = Math.min(lo, data.l[i]); hi = Math.max(hi, data.h[i]); vmax = Math.max(vmax, data.v[i]);
@@ -85,7 +94,7 @@
     var pad = (hi - lo) * 0.06 || 1;
     lo -= pad; hi += pad;
     var y = function (v) { return 8 + (hi - v) / (hi - lo) * (PH - 16); };
-    var x = function (i) { return (i - start + (SHOW - cnt)) * bw + bw / 2; };
+    var x = function (i) { return (i - start + (st.show - cnt)) * bw + bw / 2; };
     var s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img",
       "aria-label": "K 線圖，" + data.d[start] + " 到 " + data.d[end - 1] + "，最後收盤 " + fmt(data.c[end - 1]) });
     // 線條只畫在價格區（超出範圍的均線不會跑到成交量或日期上）
@@ -99,6 +108,8 @@
     // 價格格線＋右側刻度
     ticks(lo, hi, 4).forEach(function (t) {
       gridG.appendChild(svg("line", { x1: 0, x2: PW, y1: y(t), y2: y(t), stroke: "#1c2638", "stroke-width": 1 }));
+      var lyy = Math.min(PH - 8, Math.max(8, y(data.c[end - 1])));
+      if (Math.abs(y(t) - lyy) < 14) return;      // 被最後收盤價標籤蓋到的刻度不寫
       var tx = svg("text", { x: W - 4, y: y(t) + 4, "text-anchor": "end", class: "sc-ax" });
       tx.textContent = fmt(t);
       s.appendChild(tx);
@@ -148,10 +159,12 @@
     // 月份（同一個月只標一次，間隔不夠就跳過，避免重疊）
     var lastM = "", lastX = -99;
     for (var j = start; j < end; j++) {
-      var mo = data.d[j].slice(5, 7);
-      if (lastM !== "" && mo !== lastM && x(j) > 14 && x(j) < PW - 14 && x(j) - lastX > 34) {   // 只標換月的地方，太靠邊就不標
+      var mo = data.d[j].slice(5, 7), lab = "";
+      if (lastM !== "" && mo !== lastM) lab = Number(mo) + "月";                       // 只標換月的地方
+      else if (st.show <= 30 && (end - 1 - j) % 5 === 0) lab = Number(mo) + "/" + Number(data.d[j].slice(8, 10));   // 放大時每 5 根標日期
+      if (lab && x(j) > 16 && x(j) < PW - 16 && x(j) - lastX > 38) {   // 太靠邊、太擠就不標
         var t = svg("text", { x: x(j), y: H - 4, "text-anchor": "middle", class: "sc-ax" });
-        t.textContent = Number(mo) + "月";
+        t.textContent = lab;
         s.appendChild(t);
         lastX = x(j);
       }
@@ -178,7 +191,8 @@
   }
 
   function build(slot, data, s) {
-    var st = { end: data.c.length, sel: data.c.length - 1, pref: pref(), ma: { 5: ma(data.c, 5), 20: ma(data.c, 20), 60: ma(data.c, 60) }, bo: boll(data.c, 20, 2) };
+    var p0 = pref();
+    var st = { end: data.c.length, sel: data.c.length - 1, pref: p0, show: zoomOf(p0.zoom), ma: { 5: ma(data.c, 5), 20: ma(data.c, 20), 60: ma(data.c, 60) }, bo: boll(data.c, 20, 2) };
     slot.textContent = "";
     slot.className = "sd-chart sd-sec";
     var head = el("div", "sc-head");
@@ -208,8 +222,13 @@
     var older = el("button", "st-btn2", "‹ 更早"), newer = el("button", "st-btn2", "最新 ›");
     older.type = newer.type = "button";
     var range = el("span", "sc-range");
-    nav.appendChild(older); nav.appendChild(range); nav.appendChild(newer);
-    var note = el("p", "st-note", "布林通道＝月線上下各 2 個標準差，價格大多在這個範圍內波動。圖只畫過去的價格，不是預測。");
+    var zoom = el("div", "sc-zoom");
+    var zOut = el("button", "st-btn2 sc-z", "－"), zIn = el("button", "st-btn2 sc-z", "＋"), zLab = el("span", "sc-zl");
+    zOut.type = zIn.type = "button";
+    zOut.setAttribute("aria-label", "縮小（看更多天）"); zIn.setAttribute("aria-label", "放大（看更少天、K 棒變粗）");
+    zoom.appendChild(zOut); zoom.appendChild(zLab); zoom.appendChild(zIn);
+    nav.appendChild(older); nav.appendChild(range); nav.appendChild(zoom); nav.appendChild(newer);
+    var note = el("p", "st-note", "點 K 棒或成交量看那天的數值；按 ＋／－ 或兩指捏合放大縮小。布林通道＝月線上下各 2 個標準差，價格大多在這個範圍內波動。圖只畫過去的價格，不是預測。");
     slot.appendChild(head); slot.appendChild(legend); slot.appendChild(row); slot.appendChild(box); slot.appendChild(nav); slot.appendChild(note);
 
     function redraw() {
@@ -218,35 +237,66 @@
       draw(box, data, st);
       info(row, data, st.sel, st);
       range.textContent = data.d[st.geo.start].slice(5).replace("-", "/") + " – " + data.d[st.geo.end - 1].slice(5).replace("-", "/");
+      zLab.textContent = st.show + " 天";
+      zIn.disabled = st.show <= MIN; zOut.disabled = st.show >= Math.min(MAX, Math.max(MIN, data.c.length));
       older.disabled = st.geo.start === 0;
       newer.disabled = st.geo.end === data.c.length;
     }
-    function shift(k) { st.end = Math.max(Math.min(SHOW, data.c.length), Math.min(data.c.length, st.end + k)); st.sel = null; redraw(); }
-    older.addEventListener("click", function () { shift(-40); });
+    function shift(k) { st.end = Math.max(Math.min(st.show, data.c.length), Math.min(data.c.length, st.end + k)); st.sel = null; redraw(); }
+    // 放大縮小：右邊（最新那端）固定，只改看幾天
+    function setShow(n) {
+      n = Math.max(MIN, Math.min(MAX, Math.round(n)));
+      if (n === st.show) return;
+      st.show = n; st.pref.zoom = n; savePref(st.pref); redraw();
+    }
+    zIn.addEventListener("click", function () { setShow(step(st.show, -1)); });
+    zOut.addEventListener("click", function () { setShow(step(st.show, 1)); });
+    older.addEventListener("click", function () { shift(-Math.round(st.show * 2 / 3)); });
     newer.addEventListener("click", function () { st.end = data.c.length; st.sel = data.c.length - 1; redraw(); });
     box.addEventListener("keydown", function (e) {
       if (e.key === "ArrowLeft") { e.preventDefault(); shift(-10); }
       if (e.key === "ArrowRight") { e.preventDefault(); shift(10); }
+      if (e.key === "+" || e.key === "=") { e.preventDefault(); setShow(step(st.show, -1)); }
+      if (e.key === "-") { e.preventDefault(); setShow(step(st.show, 1)); }
     });
-    // 左右滑：拖曳超過半根 K 棒就移動；只是點一下就選那一根
-    var sx = null, moved = 0, base = 0;
-    box.addEventListener("pointerdown", function (e) { sx = e.clientX; moved = 0; base = st.end; box.setPointerCapture(e.pointerId); });
+    // 左右滑：拖曳超過半根 K 棒就移動；只是點一下就選那一根；兩指捏合＝放大縮小
+    var pts = {}, sx = null, moved = 0, base = 0, pinch = null;
+    function dist() { var k = Object.keys(pts); return k.length < 2 ? 0 : Math.abs(pts[k[0]] - pts[k[1]]); }
+    box.addEventListener("pointerdown", function (e) {
+      pts[e.pointerId] = e.clientX;
+      try { box.setPointerCapture(e.pointerId); } catch (er) { /* 舊瀏覽器 */ }
+      if (Object.keys(pts).length === 2) { pinch = { d: dist() || 1, show: st.show }; sx = null; moved = 1; return; }
+      sx = e.clientX; moved = 0; base = st.end;
+    });
     box.addEventListener("pointermove", function (e) {
+      if (!(e.pointerId in pts)) return;
+      pts[e.pointerId] = e.clientX;
+      if (pinch) { var d = dist(); if (d > 10) setShow(pinch.show * pinch.d / d); return; }   // 手指張開＝放大（天數變少）
       if (sx == null) return;
       var bars = Math.round((sx - e.clientX) / st.geo.bw);
       if (Math.abs(sx - e.clientX) > 6) moved = 1;
       if (moved && base + bars !== st.end) { st.end = base + bars; st.sel = null; redraw(); }
     });
-    box.addEventListener("pointerup", function (e) {
-      if (sx != null && !moved) {
+    function up(e) {
+      delete pts[e.pointerId];
+      if (pinch) { if (!Object.keys(pts).length) pinch = null; sx = null; return; }
+      if (e.type === "pointerup" && sx != null && !moved) {
         var r = box.getBoundingClientRect(), px = (e.clientX - r.left) * (st.geo.PW + 46) / r.width;
         if (px <= st.geo.PW) {
-          var i = st.geo.start + Math.floor(px / st.geo.bw) - (SHOW - st.geo.cnt);
+          var i = st.geo.start + Math.floor(px / st.geo.bw) - (st.show - st.geo.cnt);
           if (i >= st.geo.start && i < st.geo.end) { st.sel = i; draw(box, data, st); info(row, data, i, st); }
         }
       }
       sx = null;
-    });
+    }
+    box.addEventListener("pointerup", up);
+    box.addEventListener("pointercancel", up);
+    // 電腦：觸控板捏合（ctrl＋滾輪）也能縮放；一般滾輪照常捲頁面
+    box.addEventListener("wheel", function (e) {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      setShow(st.show * (e.deltaY > 0 ? 1.15 : 1 / 1.15));
+    }, { passive: false });
     box.style.touchAction = "pan-y";      // 上下捲頁面照常，左右交給圖
     var rt = null;
     window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(redraw, 150); });
@@ -268,5 +318,5 @@
       .catch(function () { slot.textContent = ""; slot.className = "sd-chart"; });
   }
 
-  root.StocksChart = { mount: mount, ma: ma, boll: boll, ticks: ticks, shardOf: shardOf, pick: pick };
+  root.StocksChart = { mount: mount, ma: ma, boll: boll, ticks: ticks, shardOf: shardOf, pick: pick, step: step, zoomOf: zoomOf };
 })(typeof window !== "undefined" ? window : globalThis);
