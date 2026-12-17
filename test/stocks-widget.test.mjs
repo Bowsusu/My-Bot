@@ -36,3 +36,17 @@ test("盤中價格可以帶名稱（12 字內）", () => {
   const q = validateQuotes({ at: "2026-12-17T10:30:00", items: { 2330: { p: 1050, chg: 10, pct: 0.96, t: "10:30", n: "台積電" } } });
   assert.equal(q.items["2330"].n, "台積電");
 });
+
+test("還沒有盤中價格：用收盤快照補名稱與價格，標「收盤」", async () => {
+  const { pickMarket } = await import("../src/features/stocks-widget.js");
+  const raw = JSON.stringify({ date: "2026-12-16", stocks: [{ code: "2387", name: "精元", close: 45.2, chg_pct: 1.3 }, { code: "6477", name: "安集", close: 60, chg_pct: -2 }, { code: "2330", name: "台積電", close: 2020, chg_pct: 1.6 }] });
+  const market = pickMarket(raw, ["2387", "6477"]);
+  assert.equal(Object.keys(market.items).length, 2);
+  const w = buildStocksWidget({ watch: { codes: ["2387", "6477"] }, quotes: null, holdings: null, alerts: null, market });
+  assert.deepEqual(w.items[0], { code: "2387", name: "精元", p: 45.2, pct: 1.3 });
+  assert.equal(w.label, "12/16 收盤");
+  const w2 = buildStocksWidget({ watch: { codes: ["2387"] }, quotes: { at: "2026-12-17T10:30:00", items: { 2387: { p: 46, pct: 1.8, t: "10:30", n: "精元" } } }, market });
+  assert.equal(w2.items[0].p, 46);
+  assert.equal(w2.label, "盤中 10:30");
+  assert.equal(pickMarket("壞掉", ["2387"]), null);
+});
