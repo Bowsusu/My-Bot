@@ -33,7 +33,9 @@
       var tip = el("div", "st-tip");
       tip.setAttribute("role", "note");
       tip.setAttribute("data-term", term);
-      add(tip, el("b", null, term), document.createTextNode("：" + (C.GLOSSARY[term] || "")));
+      var A = root.StocksAdvice;
+      add(tip, el("b", null, term), document.createTextNode("：" + (C.GLOSSARY[term] || (A && A.EXTRA_GLOSSARY[term]) || "")));
+      if (A && A.EXAMPLES[term]) add(tip, el("span", "st-ex", A.EXAMPLES[term]));   // 生活化例子
       host.appendChild(tip);
       b.setAttribute("aria-expanded", "true");
     });
@@ -159,6 +161,37 @@
     return a;
   }
 
+  // ---- 精簡卡片（Bow 12-17 選「精簡卡＋點開詳細頁」）：名稱、價格、一句話總結、符合度、小走勢圖；整張可點 ----
+  var TONE_COLOR = { up: "#f87171", down: "#4ade80", flat: "#8b9ab3", warn: "#fcd34d" };
+  function mini(r, side, opts) {
+    var s = r.s, A = root.StocksAdvice;
+    var sm = A ? A.summary(s, side) : { text: C.trendWord(s.trend), tone: "flat" };
+    var a = el("article", "st-card st-mini");
+    a.tabIndex = 0;
+    a.setAttribute("role", "button");
+    a.setAttribute("aria-label", s.name + " " + s.code + "，" + sm.text + "，看詳細");
+    var tags = el("div", "st-tags");
+    if (s.etf) tags.appendChild(el("span", "t g", "ETF"));
+    else if (s.ind) tags.appendChild(el("span", "t p", s.ind));
+    var name = add(el("div", "st-name"), add(el("h3", null, s.name + " "), el("span", "code", s.code)), tags);
+    var top = add(el("div", "st-top"), name, add(el("div", "st-px"), el("div", "p", C.fmt(s.close)), chg(s)));
+    var line = add(el("div", "st-sum1 " + sm.tone), el("i"), el("span", null, sm.text));
+    var kind = C.trendKind(s.trend);
+    var sp = spark(s.spark, s.spark_ma60, KIND_COLOR[kind], "近 3 個月走勢，" + C.trendWord(s.trend));
+    sp.setAttribute("class", "st-spark st-mspark");
+    var foot = el("div", "st-mfoot");
+    if (r.score != null) {
+      var pill = el("span", "st-pill", "符合度 " + r.score + "%");
+      add(foot, pill);
+    }
+    if (r.outside && r.outside.length) add(foot, el("span", "st-pill w", "不在你的清單裡"));
+    add(foot, el("span", "st-go", "現在該怎麼辦 ›"));
+    add(a, top, line, sp, foot);
+    a.addEventListener("click", function () { opts.onOpen(r, a); });
+    a.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); opts.onOpen(r, a); } });
+    return a;
+  }
+
   // ---- 設定區 ----
   function money(v) { return v == null ? "" : String(v); }
 
@@ -271,5 +304,6 @@
     onChange(cur);
   }
 
-  root.StocksUI = { el: el, add: add, help: help, label: label, card: card, settings: settings, spark: spark };
+  root.StocksUI = { el: el, add: add, help: help, label: label, card: card, mini: mini, settings: settings, spark: spark, chg: chg,
+    scoreBox: scoreBox, trendBox: trendBox, levelBox: levelBox, stat: stat, TONE_COLOR: TONE_COLOR };
 })(typeof window !== "undefined" ? window : globalThis);
