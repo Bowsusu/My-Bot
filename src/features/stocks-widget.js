@@ -1,6 +1,6 @@
 // 手機「關注股價」小工具（Scriptable）：GET /api/widget/stocks，唯讀。和「今天」小工具同一套驗證（只收小工具權杖或本人登入）。
 // 只回小工具要顯示的最少資料：關注清單前 6 檔的名稱、價格、漲跌幅，更新時間，已觸發提醒的持股名稱。不含成本、張數、損益。
-// 不讀 3 MB 的全市場快照：價格來自私人電腦上傳的 stocks:quotes（盤中每 30 分鐘、收盤後一次）。
+// 價格來自私人電腦上傳的 stocks:quotes（盤中每 30 分鐘、收盤後一次）；關注的股票還沒有盤中價格時（剛加入、還沒開盤），才讀收盤快照補上。
 import * as data from "./stocks-data.js";
 import { loadUser, ruleSig } from "./stocks-user.js";
 
@@ -16,9 +16,9 @@ export function quoteLabel(quotes) {
   return isClose ? `${+at.slice(5, 7)}/${+at.slice(8, 10)} 收盤` : `盤中 ${at.slice(11, 16)}`;
 }
 
-/** 純函式 */
-export function buildStocksWidget({ watch, quotes, holdings, alerts }) {
-  const q = (quotes && quotes.items) || {};
+/** 純函式。market＝收盤快照裡用得到的幾檔 {date, items:{code:{n,p,pct}}}：盤中價格還沒有的股票先用收盤價補上。 */
+export function buildStocksWidget({ watch, quotes, holdings, alerts, market }) {
+  const q = { ...((market && market.items) || {}), ...((quotes && quotes.items) || {}) };
   const hs = (holdings && holdings.items) || [];
   const names = {};
   for (const h of hs) if (h.name) names[h.code] = h.name;
@@ -31,10 +31,29 @@ export function buildStocksWidget({ watch, quotes, holdings, alerts }) {
     .filter((h) => a[h.id] && a[h.id].sig === ruleSig(h))
     .map((h) => ({ name: h.name || h.code, kind: KIND[a[h.id].kind] || "" }))
     .slice(0, 5);
-  return { label: quoteLabel(quotes), at: (quotes && quotes.at) || "", items, fired };
+  let label = quoteLabel(quotes);
+  if (!label && market && /^\d{4}-\d{2}-\d{2}$/.test(market.date || "") && items.some((it) => it.p !== null)) {
+    label = `${+market.date.slice(5, 7)}/${+market.date.slice(8, 10)} 收盤`;
+  }
+  return { label, at: (quotes && quotes.at) || "", items, fired };
+}
+
+/** 收盤快照裡挑出指定代號的名稱、收盤價、漲跌幅（只在盤中價格缺股票時才讀快照） */
+export function pickMarket(raw, codes) {
+  if (!raw || !codes.length) return null;
+  let d;
+  try { d = JSON.parse(raw); } catch { return null; }
+  const want = new Set(codes), items = {};
+  for (const s of d.stocks || []) {
+    if (want.has(s.code)) items[s.code] = { n: s.name || "", p: s.close ?? null, pct: typeof s.chg_pct === "number" ? s.chg_pct : null };
+  }
+  return { date: d.date || "", items };
 }
 
 export async function loadStocksWidget(env) {
   const [u, quotes, alerts] = await Promise.all([loadUser(env), data.loadQuotes(env), data.loadAlerts(env)]);
-  return buildStocksWidget({ watch: u.watch, quotes, holdings: u.holdings, alerts });
+  const have = (quotes && quotes.items) || {};
+  const missing = ((u.watch && u.watch.codes) || []).slice(0, MAX).filter((c) => !have[c]);
+  const market = missing.length ? pickMarket(await data.loadMarketRaw(env), missing) : null;
+  return buildStocksWidget({ watch: u.watch, quotes, holdings: u.holdings, alerts, market });
 }
