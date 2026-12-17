@@ -179,6 +179,7 @@
     var kind = C.trendKind(s.trend);
     var sp = spark(s.spark, s.spark_ma60, KIND_COLOR[kind], "近 3 個月走勢，" + C.trendWord(s.trend));
     sp.setAttribute("class", "st-spark st-mspark");
+    var chipLine = s.chip && root.StocksChips ? root.StocksChips.line(s.chip) : null;
     var foot = el("div", "st-mfoot");
     if (r.score != null) {
       var pill = el("span", "st-pill", "符合度 " + r.score + "%");
@@ -187,7 +188,7 @@
     if (r.outside && r.outside.length) add(foot, el("span", "st-pill w", "不在你的清單裡"));
     if (s.exdiv && root.StocksExdiv) add(foot, el("span", "st-pill x", "💰 " + root.StocksExdiv.tag(s.exdiv)));
     add(foot, el("span", "st-go", "現在該怎麼辦 ›"));
-    add(a, top, line, sp, foot);
+    add(a, top, line, chipLine ? add(el("div", "st-chip1 " + chipLine.tone), el("small", null, "籌碼"), el("span", null, chipLine.text)) : null, sp, foot);
     a.addEventListener("click", function () { opts.onOpen(r, a); });
     a.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); opts.onOpen(r, a); } });
     return a;

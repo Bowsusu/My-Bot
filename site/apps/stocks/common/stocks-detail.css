@@ -95,3 +95,9 @@ html.st-lock,html.st-lock body{overflow:hidden}
 .st-mkt.down i,.st-mkt.down span{color:var(--warn)}
 .st-mkt .st-q{margin-left:0}
 .st-mkt-tip{flex-basis:100%;margin:2px 0 0;font-size:12.5px;color:#b9c7dd}
+/* 籌碼（D 項） */
+.st-chip1{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:1.45;color:var(--sub)}
+.st-chip1 small{flex:none;padding:1px 6px;border-radius:5px;background:#16213a;color:var(--mute);font-size:11px}
+.st-chip1.up span{color:var(--up)}.st-chip1.down span{color:var(--down)}
+.sd-chip p{margin:0;font-size:13.5px;line-height:1.65;color:var(--sub)}
+.sd-chip .sd-gl{font-size:12px;color:var(--mute)}
