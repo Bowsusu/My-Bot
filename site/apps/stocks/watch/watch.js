@@ -89,6 +89,7 @@
       nm.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
       var sm = window.StocksAdvice.summary(s, "long", np && np.p);
       nm.appendChild(el("span", "st-wsum " + sm.tone, sm.text));
+      if (s.exdiv && window.StocksExdiv) nm.appendChild(el("span", "st-wex", "💰 " + window.StocksExdiv.tag(s.exdiv)));
     }
     add(li, mv, nm, sp, px, del);
     return li;

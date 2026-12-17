@@ -93,6 +93,7 @@
       var A = window.StocksAdvice, side = h.horizon === "short" ? "short" : "long";
       var sm = A.summary(x.s, side, x.np && x.np.p);
       a.appendChild(add(el("div", "st-sum1 " + sm.tone), el("i"), el("span", null, sm.text)));
+      if (x.s.exdiv && window.StocksExdiv) a.appendChild(el("div", "st-exline", "💰 " + window.StocksExdiv.tag(x.s.exdiv) + "・點「現在該怎麼辦」看說明"));
     }
     var b = el("button", "st-btn2", "編輯／賣出");
     b.type = "button";

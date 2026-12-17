@@ -185,6 +185,7 @@
       add(foot, pill);
     }
     if (r.outside && r.outside.length) add(foot, el("span", "st-pill w", "不在你的清單裡"));
+    if (s.exdiv && root.StocksExdiv) add(foot, el("span", "st-pill x", "💰 " + root.StocksExdiv.tag(s.exdiv)));
     add(foot, el("span", "st-go", "現在該怎麼辦 ›"));
     add(a, top, line, sp, foot);
     a.addEventListener("click", function () { opts.onOpen(r, a); });

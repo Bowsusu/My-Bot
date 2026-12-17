@@ -85,6 +85,13 @@
       body.appendChild(ow);
     }
 
+    // 除權息（30 天內才有）
+    if (s.exdiv && root.StocksExdiv) {
+      var ex = section("近期" + root.StocksExdiv.tag(s.exdiv).replace(/^\S+ /, ""), null, "sd-ex");
+      root.StocksExdiv.lines(s.exdiv, o.hold && o.hold.shares).forEach(function (t) { ex.appendChild(el("p", null, t)); });
+      body.appendChild(ex);
+    }
+
     // 現在該怎麼辦
     var now = section("現在該怎麼辦", "參考價位", "sd-now-sec");
     add(now, ladderBox(A.ladder(s, side, o.px, sc.ref), sc.ref));
