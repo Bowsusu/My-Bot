@@ -33,7 +33,7 @@
 
   /** 全市場快照：先問日期，跟手機上存的一樣就直接用；連不到時用手機上的舊資料並標 stale */
   function market() {
-    return readCache().then(marketWith);
+    return readCache().then(marketWith).then(function (r) { root.StocksLastMarket = r.market; return r; });   // 詳細頁拿快照日期（例如 chip_date）用
   }
   function marketWith(cached) {
     return api("market/meta").then(function (j) {

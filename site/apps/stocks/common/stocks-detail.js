@@ -110,7 +110,19 @@
     });
     body.appendChild(mk);
 
-    // 走勢、參考價位明細、符合度
+    // 籌碼（前一個交易日）
+    if (s.chip && root.StocksChips) {
+      var cd = o.chipDate || (root.StocksLastMarket && root.StocksLastMarket.chip_date) || "";
+      var cs = section("籌碼" + (cd ? "（" + cd.slice(5).replace("-", "/") + "）" : ""), "三大法人", "sd-chip");
+      root.StocksChips.lines(s.chip).forEach(function (t) { cs.appendChild(el("p", null, t)); });
+      var gl2 = el("p", "sd-gl");
+      gl2.setAttribute("data-help-host", "");
+      add(gl2, document.createTextNode("看不懂的詞："), U.label("融資", "融資"), U.label("融券", "融券"));
+      cs.appendChild(gl2);
+      body.appendChild(cs);
+    }
+
+        // 走勢、參考價位明細、符合度
     var more = section("走勢與數字", null, "sd-more");
     add(more, U.trendBox(s, side), U.levelBox(side === "short" ? s.lv_short : s.lv_long));
     if (r.checks) more.appendChild(U.scoreBox(r));
