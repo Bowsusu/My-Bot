@@ -84,3 +84,14 @@ html.st-lock,html.st-lock body{overflow:hidden}
 .st-pill.x{background:rgba(251,191,36,.12);color:var(--gold)}
 .sd-ex{border-color:#5a4512;background:#14110a}
 .sd-ex p{margin:0;font-size:13.5px;line-height:1.65;color:var(--sub)}
+/* 大盤濾網（C 項） */
+.st-mkt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--sub)}
+.st-mkt:empty{display:none}
+.st-mkt i{flex:none;width:8px;height:8px;border-radius:4px;background:currentColor}
+.st-mkt b{font:700 14px Inter,'Noto Sans TC',sans-serif;color:var(--ink)}
+.st-mkt span{flex-basis:100%}
+.st-mkt.up i{color:var(--up)}
+.st-mkt.down{border-color:#6b5414;background:#17130a}
+.st-mkt.down i,.st-mkt.down span{color:var(--warn)}
+.st-mkt .st-q{margin-left:0}
+.st-mkt-tip{flex-basis:100%;margin:2px 0 0;font-size:12.5px;color:#b9c7dd}
