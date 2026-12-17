@@ -10,6 +10,8 @@ import { isDiaryPath, proxyDiary } from "./features/diary-proxy.js";
 import { loadWidget } from "./features/widget.js";  // 手機主畫面小工具（唯讀）
 import { loadStocksWidget } from "./features/stocks-widget.js";  // 關注股價小工具（唯讀）
 import { isStocksPath, handleStocks } from "./features/stocks-api.js";  // 台股（路由都在 stocks-api.js）
+import { isFamilyHost } from "./lib/family.js";
+import { handleFamily } from "./features/stocks-family.js";  // 家人網址：只有股票（媽媽，12-17）
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -20,6 +22,8 @@ const json = (obj, status = 200) =>
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // 家人網址（FAMILY_HOST）完全分開處理，不會走到下面任何 Bow 的路由
+    if (isFamilyHost(url, env)) return handleFamily(request, env, url, json);
     // 行程頁（diary-bot）掛在 /diary/*：先驗證 Access，再轉過去（features/diary-proxy.js）
     if (isDiaryPath(url.pathname)) {
       try {
@@ -46,8 +50,9 @@ export default {
       }
     }
 
+    let who;
     try {
-      await verifyAccess(request, env);
+      who = await verifyAccess(request, env);
     } catch (e) {
       return json({ ok: false, error: "未授權：" + e.message }, 403);
     }
@@ -73,7 +78,7 @@ export default {
         checkUploadToken(request, env);
         return json({ ok: true, ...(await saveTasks(env, await request.json())) });
       }
-      if (isStocksPath(url.pathname)) return await handleStocks(request, env, url, json);
+      if (isStocksPath(url.pathname)) return await handleStocks(request, env, url, json, who);
       if (url.pathname === "/api/today" && request.method === "GET") {
         return json({ ok: true, ...(await loadToday(env, url.searchParams.get("date"))) });
       }

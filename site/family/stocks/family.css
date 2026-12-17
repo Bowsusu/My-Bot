@@ -1,0 +1,60 @@
+/* 家人版股票頁（媽媽用，設計稿 mock-a-simple）：沿用股票頁深色風格，字和按鈕放大、一頁只放重點。 */
+.fam{box-sizing:border-box;max-width:560px;margin:0 auto;padding:22px 16px 60px;display:flex;flex-direction:column;gap:14px;font-size:18px}
+.fam-head small{display:block;font-size:15px;color:var(--mute)}
+.fam-head h1{margin:4px 0 0;font-size:30px;font-weight:700}
+.fam-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fam-nav a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;border-radius:14px;background:var(--card);border:1px solid var(--line2);font-size:19px;font-weight:700;color:var(--sub);text-decoration:none}
+.fam-nav a[aria-current=page]{background:var(--sky);border-color:var(--sky);color:#04131a}
+.fam-nav a:focus-visible,.fam button:focus-visible,.fam-sheet button:focus-visible{outline:3px solid var(--sky2);outline-offset:2px}
+.fam-disc{padding:10px 14px;border-radius:12px;background:#111a2b;border:1px solid #243049;font-size:15px;line-height:1.55;color:#b9c7dd}
+.fam-alert{display:flex;gap:12px;align-items:center;padding:16px;border-radius:18px;background:#dc2626;border:3px solid #fde047;box-shadow:0 0 0 4px rgba(253,224,71,.25),0 0 24px rgba(220,38,38,.6);color:#fff;line-height:1.4}
+.fam-alert.sl,.fam-alert.ma{background:#15803d}
+.fam-alert .ic{font-size:40px;flex:none}
+.fam-alert .t{display:inline-block;background:#fde047;color:#450a0a;font-size:17px;font-weight:900;padding:2px 10px;border-radius:8px;margin-bottom:6px}
+.fam-alert .m{font-size:22px;font-weight:800}
+.fam-alert .s{font-size:16px;color:#f1f5f9;margin-top:4px}
+.fam-upd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px;color:var(--sub);padding:0 4px}
+.fam-upd b{color:var(--sky2);font-family:Inter,sans-serif}
+.fam-sec{display:flex;align-items:baseline;gap:8px;margin:6px 0 0;font-size:21px;font-weight:800}
+.fam-sec small{font-size:15px;font-weight:400;color:var(--mute)}
+.fam-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.fam-r{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.fam-r h3{margin:0;font-size:24px}
+.fam-r .code{font:500 16px Inter,sans-serif;color:var(--mute)}
+.fam-px{text-align:right}
+.fam-px .v{font:700 30px Inter,sans-serif}
+.fam-px .g{font:700 18px Inter,sans-serif}
+.fam-px .w{font-size:13px;color:var(--mute)}
+.fam-say{font-size:19px;line-height:1.5;padding:10px 12px;border-radius:12px;background:var(--bg2)}
+.fam-say{color:var(--ink)}.fam-say.tone-up b{color:var(--up)}.fam-say.tone-down b{color:var(--down)}.fam-say.tone-warn b,.fam-say.tone-flat b{color:var(--warn)}
+.fam-hold{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:17px;color:var(--sub)}
+.fam-btns{display:flex;gap:8px}
+.fam-btn{flex:1;min-height:50px;border-radius:12px;border:1px solid #2a3650;background:transparent;color:var(--sky2);font:inherit;font-size:18px;cursor:pointer}
+.fam-btn.s{flex:0 0 auto;padding:0 16px;color:var(--sub)}
+.fam-btn.p{background:var(--sky);border-color:var(--sky);color:#04131a;font-weight:700}
+.fam-btn.d{border-color:#7f2d2d;color:#fca5a5}
+.fam-add{min-height:58px;border-radius:14px;border:0;background:var(--sky);color:#04131a;font:inherit;font-size:20px;font-weight:700;cursor:pointer}
+.fam-empty{padding:16px;border-radius:16px;border:1px dashed var(--line2);color:var(--sub);font-size:17px;line-height:1.6}
+.fam-set{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.fam-set select,.fam-sheet input,.fam-sheet select{min-height:50px;padding:0 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line2);color:var(--ink);font:500 18px 'Noto Sans TC',system-ui,sans-serif}
+.fam-note{font-size:15px;line-height:1.6;color:var(--mute);margin:0}
+.fam-msg{padding:20px;text-align:center;color:var(--sub)}
+/* 底部彈出的加股票／修改視窗 */
+.fam-sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40}
+.fam-sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:88vh;overflow:auto;box-sizing:border-box;max-width:560px;margin:0 auto;padding:18px 18px 28px;border-radius:22px 22px 0 0;background:#0b1220;border:1px solid var(--line2);display:flex;flex-direction:column;gap:12px;font-size:18px}
+.fam-sheet h2{margin:0;font-size:22px}
+.fam-sheet label{display:flex;flex-direction:column;gap:6px;font-size:16px;color:var(--sub)}
+.fam-sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fam-sheet .pick{display:flex;flex-wrap:wrap;gap:8px}
+.fam-sheet .pick button{min-height:46px;padding:0 14px;border-radius:23px;border:1px solid #2a3650;background:transparent;color:var(--sub);font:inherit;font-size:17px}
+.fam-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fam-choice button{min-height:74px;border-radius:16px;border:2px solid var(--line2);background:var(--card);color:var(--ink);font:inherit;font-size:19px;font-weight:700}
+.fam-choice button[aria-pressed=true]{border-color:var(--sky);background:rgba(34,211,238,.14);color:var(--sky2)}
+.fam-err{color:#fca5a5;font-size:16px;margin:0;min-height:1em}
+.fam-hint{font-size:14px;color:var(--mute)}
+/* 長線／短線頁、詳細頁在家人版整體放大 */
+html.fam-big .st,html.fam-big .sd{zoom:1.1}
+html.fam-big .st{padding-bottom:40px}
+.fam-sheet label,.fam-sheet .row>*{min-width:0}
+.fam-sheet input,.fam-sheet select{width:100%;box-sizing:border-box}
+html.fam-big .st-grid3 .st-in.num{padding:0 8px;font-size:15px}

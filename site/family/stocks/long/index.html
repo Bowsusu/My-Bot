@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-tech class="fam-big">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060a13">
+<meta name="apple-mobile-web-app-title" content="股票">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="/icons/cockpit-180.png">
+<link rel="icon" href="/icons/cockpit-192.png" sizes="192x192">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="/apps/stocks/common/stocks.css">
+<link rel="stylesheet" href="/apps/stocks/common/stocks-detail.css">
+<link rel="stylesheet" href="/family/stocks/family.css">
+<title>長線存股</title>
+</head>
+<body>
+<main class="st">
+ <header class="st-head"><small id="when">股票 · 讀取中…</small><h1>長線存股</h1></header>
+ <nav class="fam-nav" id="famNav" data-on="long"></nav>
+ <div id="stMkt"></div>
+ <div class="fam-disc" id="famDisc"></div>
+ <div class="st-cols">
+ <aside class="st-side"><section class="st-panel st-lookbox" id="lookup" aria-label="查個股"></section><section class="st-panel" id="settings" aria-label="選股設定"></section></aside>
+ <div class="st-main">
+ <div class="st-count" id="count" hidden></div>
+ <div class="st-explain"><b>「符合度」怎麼看</b>：只代表這檔股票有多符合<b>你自己設的條件</b>（每個條件達成就加分），<b>不是會漲的機率，也不是推薦買進</b>。100% 也可能下跌。走勢與狀況只描述<b>過去到今天</b>發生的事，不代表之後會怎麼走。</div>
+ <div id="list" class="st-list" aria-live="polite"></div>
+ </div>
+ </div>
+</main>
+<script src="/family/stocks/family-nav.js"></script>
+<script src="/apps/stocks/common/stocks-core.js"></script>
+<script src="/apps/stocks/common/stocks-data.js"></script>
+<script src="/apps/stocks/common/stocks-market-bar.js"></script>
+<script src="/apps/stocks/common/stocks-advice.js"></script>
+<script src="/apps/stocks/common/stocks-ui.js"></script>
+<script src="/apps/stocks/common/stocks-exdiv.js"></script>
+<script src="/apps/stocks/common/stocks-chips.js"></script>
+<script src="/apps/stocks/common/stocks-chart.js"></script>
+<script src="/apps/stocks/common/stocks-detail.js"></script>
+<script src="/apps/stocks/common/stocks-tour.js"></script>
+<script src="/apps/stocks/common/screen-page.js"></script>
+<script src="/apps/stocks/long/long.js"></script>
+</body>
+</html>

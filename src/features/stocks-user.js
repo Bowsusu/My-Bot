@@ -1,13 +1,22 @@
 // 台股：Bow 自己在頁面上設定的資料（選股設定組、持股、關注清單）。存在 Cloudflare KV，不進 repo。
 // 只有通過 Access 的人能讀寫（工作艙只有 Bow）。私人電腦用服務權杖讀持股與關注清單來做提醒與盤中價格。
+// 家人（Bow 12-17：媽媽）各自一份，KV key 加上 uid（email 雜湊，見 lib/family.js）：stocks:u:<uid>:presets…；
+// Bow 的 key 不變。家人名單 stocks:family:users 給私人電腦知道要抓哪些人的關注與持股。
 const K = { presets: "stocks:presets", holdings: "stocks:holdings", watch: "stocks:watch" };
+export const UID = /^[0-9a-f]{16}$/;
+export const FAMILY_USERS = "stocks:family:users";
+export function keysFor(uid) {
+  if (!uid) return K;
+  if (!UID.test(uid)) throw new Error("使用者代號不正確");
+  return { presets: `stocks:u:${uid}:presets`, holdings: `stocks:u:${uid}:holdings`, watch: `stocks:u:${uid}:watch` };
+}
 const CODE = /^[0-9A-Z]{4,6}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KEY = /^[a-z][a-z0-9_]{0,19}$/;
 const str = (v, n) => String(v ?? "").trim().slice(0, n);
 const num = (v, min, max) => (typeof v === "number" && Number.isFinite(v) && v >= min && v <= max ? v : null);
 const MA_DAYS = [5, 10, 20, 60, 120, 240];
-export const QUOTE_EVERY = [15, 30, 60];   // 盤中更新頻率（分鐘）可選值
+export const QUOTE_EVERY = [5, 15, 30, 60];   // Bow 12-17 加 5 分鐘   // 盤中更新頻率（分鐘）可選值
 
 async function load(env, key, empty) {
   const raw = await env.PUNCH_KV.get(key);
@@ -100,29 +109,45 @@ export function validateWatch(body) {
   return { codes: uniq, quote_every: every, updated_at: new Date().toISOString() };
 }
 
-export async function loadUser(env) {
+export async function loadUser(env, uid) {
+  const k = keysFor(uid);
   const [presets, holdings, watch] = await Promise.all([
-    load(env, K.presets, { long: [], short: [], active: { long: "", short: "" } }),
-    load(env, K.holdings, { items: [] }),
-    load(env, K.watch, { codes: [], quote_every: 30 }),
+    load(env, k.presets, { long: [], short: [], active: { long: "", short: "" } }),
+    load(env, k.holdings, { items: [] }),
+    load(env, k.watch, { codes: [], quote_every: uid ? 15 : 30 }),   // 家人預設每 15 分鐘
   ]);
   return { presets, holdings, watch };
 }
 
-export async function savePresets(env, body) {
+export async function savePresets(env, body, uid) {
   const v = validatePresets(body);
-  await env.PUNCH_KV.put(K.presets, JSON.stringify(v));
+  await env.PUNCH_KV.put(keysFor(uid).presets, JSON.stringify(v));
   return v;
 }
 
-export async function saveHoldings(env, body) {
+export async function saveHoldings(env, body, uid) {
   const v = validateHoldings(body);
-  await env.PUNCH_KV.put(K.holdings, JSON.stringify(v));
+  await env.PUNCH_KV.put(keysFor(uid).holdings, JSON.stringify(v));
+  if (uid) await registerFamily(env, uid);
   return v;
 }
 
-export async function saveWatch(env, body) {
+export async function saveWatch(env, body, uid) {
   const v = validateWatch(body);
-  await env.PUNCH_KV.put(K.watch, JSON.stringify(v));
+  await env.PUNCH_KV.put(keysFor(uid).watch, JSON.stringify(v));
+  if (uid) await registerFamily(env, uid);
   return v;
+}
+
+// ---- 家人名單（只在第一次存持股／關注時寫一次）----
+export async function familyUids(env) {
+  const list = await load(env, FAMILY_USERS, []);
+  return Array.isArray(list) ? list.filter((u) => UID.test(u)).slice(0, 10) : [];
+}
+
+async function registerFamily(env, uid) {
+  const list = await familyUids(env);
+  if (list.includes(uid)) return;
+  if (list.length >= 10) throw new Error("家人帳號已滿 10 個");
+  await env.PUNCH_KV.put(FAMILY_USERS, JSON.stringify([...list, uid]));
 }

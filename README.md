@@ -78,6 +78,21 @@ test/                 Worker 與檢查腳本的離線測試（不會部署）
 - 窗外依台北時間（清晨 06–09／白天 09–17／黃昏 17–19／夜晚）與天氣（晴、多雲、雨、雷雨）變化。天氣由瀏覽器直接查 Open-Meteo（免費、免金鑰，`credentials: 'omit'`、不帶 referrer），每 30 分鐘一次；點窗戶左上角可選台灣縣市（localStorage `office.city`，預設台北）。
 - 測試：`test/office.test.mjs`（時段、天氣代碼、員工狀態、打卡判斷、燈號、角色圖）。
 
+## 家人版股票（媽媽用，/family/stocks/）
+
+- 家人走**另一個網址**（例如 `stock.bowsuuse.com`），有自己的 Access 應用；**不要**把家人加進 bowsuuse.com 的 Access 應用（那裡有打卡、加班、今天、遠端桌面），也不要改共用的「only Bow」原則。
+- 伺服器（`src/lib/family.js`、`src/features/stocks-family.js`）三道關：家人 AUD（`ACCESS_AUD_FAMILY`）＋要有 email＋email 在 `FAMILY_EMAILS`。這個網址只有股票：讀全市場快照／K 線圖、讀寫**她自己的**設定、持股、關注；其他路由一律 404。
+- 資料各自一份：家人的 KV key 是 `stocks:u:<email 雜湊>:presets|holdings|watch`、提醒狀態 `stocks:alerts:u:<雜湊>`，Bow 的 key 不變；盤中價格只回她自己的股票。私人電腦的服務權杖讀 `/api/stocks/user` 會多 `family`（Bow 的瀏覽器看不到），用來一起抓價、檢查她的停利停損（不傳 Telegram，只顯示在她的頁面）。
+- 頁面：`site/family/stocks/`（我的股票＝持股＋關注、長線、短線、怎麼用），長線／短線沿用 `/apps/stocks/` 的程式，靠 `window.StocksLinks` 把「加入關注／記錄買進」導回家人版。
+
+### 開通步驟（Bow 做一次）
+
+1. Cloudflare → Workers & Pages → **my-bot** → 設定 → 網域與路由 → 新增「自訂網域」：`stock.bowsuuse.com`。
+2. Zero Trust → Access → 應用程式 → 新增 → 自行託管：名稱「家人股票」、網域 `stock.bowsuuse.com`（路徑留空＝整個網址）；工作階段時間建議 1 個月；登入方式只勾 **One-time PIN**；原則**新建**一條「family stocks」（動作 Allow，Include → Emails → 媽媽的 email）。存好後複製這個應用的 **AUD**。
+3. my-bot → 設定 → 變數與密碼，新增三個**密碼（Secret）**類型：`FAMILY_HOST`＝`stock.bowsuuse.com`、`ACCESS_AUD_FAMILY`＝上一步的 AUD、`FAMILY_EMAILS`＝媽媽的 email（多位用逗號）。
+4. 媽媽手機開 `https://stock.bowsuuse.com` → 輸入 email → 收信拿 6 位數驗證碼 → 登入後「加入主畫面」。
+5. 私人電腦（遠端桌面）雙擊 BOT 資料夾裡的 `python\install_stocks_task.cmd` 一次，盤中排程改成每 5 分鐘檢查（私有 repo 同步的那個 PR）。
+
 ## 新增功能
 
 1. 在 `site/apps/` 下建立新資料夾，例如 `site/apps/report/index.html`；需要資料就在 `src/features/` 加一個檔、在 `src/worker.js` 加路由。
@@ -111,7 +126,7 @@ node --test "test/*.test.mjs"
 ## 安全
 
 - 此儲存庫為公開，任何帳號、密碼、Token、公司內部網址、客戶資料都不可提交（`.gitignore` 已排除 `.env`；CI 敏感內容掃描會擋）。
-- 機密（`ACCESS_TEAM_DOMAIN`、`ACCESS_AUD`、`PUNCH_UPLOAD_TOKEN`、小工具用的 `ACCESS_AUD_WIDGET`、`WIDGET_CLIENT_IDS`）用 `npx wrangler secret put` 設定，不寫在檔案裡（見 `wrangler.jsonc` 註解）。
+- 機密（`ACCESS_TEAM_DOMAIN`、`ACCESS_AUD`、`PUNCH_UPLOAD_TOKEN`、小工具用的 `ACCESS_AUD_WIDGET`、`WIDGET_CLIENT_IDS`、家人版的 `FAMILY_HOST`、`ACCESS_AUD_FAMILY`、`FAMILY_EMAILS`）用 `npx wrangler secret put` 設定，不寫在檔案裡（見 `wrangler.jsonc` 註解）。
 - 整個網站由 Cloudflare Access 保護；`/api/*` 另外驗證 Access JWT（只收 RS256、簽發者完全相符、必須有 exp），沒設定或驗證失敗一律拒絕；寫入再多一道上傳權杖。
 - 安全標頭在 `site/_headers`（靜態頁）與 `src/worker.js`（API 回應）。
 
