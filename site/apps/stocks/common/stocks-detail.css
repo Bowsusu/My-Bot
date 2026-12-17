@@ -101,3 +101,25 @@ html.st-lock,html.st-lock body{overflow:hidden}
 .st-chip1.up span{color:var(--up)}.st-chip1.down span{color:var(--down)}
 .sd-chip p{margin:0;font-size:13.5px;line-height:1.65;color:var(--sub)}
 .sd-chip .sd-gl{font-size:12px;color:var(--mute)}
+/* K 線圖（E 項） */
+.sd-chart.sd-sec{gap:8px;padding:14px 12px}
+.sc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sc-tg{display:flex;gap:6px}
+.sc-chip{min-height:32px;padding:0 12px;border-radius:16px;border:1px solid #2a3650;background:transparent;color:var(--mute);font:500 12px 'Noto Sans TC',sans-serif;cursor:pointer}
+.sc-chip[aria-pressed=true]{border-color:var(--sky);color:var(--sky2);background:rgba(34,211,238,.1)}
+.sc-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--mute)}
+.sc-legend .m5,.sc-ma .m5{color:#fbbf24}.sc-legend .m20,.sc-ma .m20{color:#22d3ee}.sc-legend .m60,.sc-ma .m60{color:#c084fc}
+.sc-legend span.m5::before,.sc-legend span.m20::before,.sc-legend span.m60::before{content:"━ "}
+.sc-info{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-height:40px;padding:6px 8px;border-radius:10px;background:var(--bg2);font:600 12.5px Inter,'Noto Sans TC',sans-serif;color:var(--ink)}
+.sc-info small{font-weight:500;color:var(--mute)}
+.sc-info .d{color:var(--sky2)}
+.sc-ma{flex-basis:100%;display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;font-weight:500}
+.sc-ma .mb{color:#94a3b8}
+.sc-box{width:100%;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.sc-box svg{display:block}
+.sc-box:focus-visible{outline:2px solid var(--sky2);outline-offset:2px;border-radius:6px}
+.sc-ax{font:500 10.5px Inter,sans-serif;fill:#8b9ab3}
+.sc-last{font:700 10.5px Inter,sans-serif;fill:#060a13}
+.sc-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sc-nav .st-btn2{min-height:36px}
+.sc-range{font:500 12px Inter,sans-serif;color:var(--mute)}
