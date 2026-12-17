@@ -4,6 +4,11 @@
   "use strict";
   var C = root.StocksCore, D = root.StocksData, U = root.StocksUI;
   var PAGE = 15;
+  // 「已在關注」「記錄買進」要去的頁面；家人版（/family/stocks/）會先設 window.StocksLinks 改成自己的頁面
+  var LINKS = root.StocksLinks || {
+    watch: "/apps/stocks/watch/",
+    buy: function (code, side) { return "/apps/stocks/holdings/?add=" + encodeURIComponent(code) + "&h=" + side; }
+  };
 
   function start(cfg) {
     var el = U.el, add = U.add;
@@ -32,14 +37,14 @@
         stats: cfg.stats,
         watched: function (s) { return watch.codes.indexOf(s.code) >= 0; },
         onWatch: function (s, btn) {
-          if (watch.codes.indexOf(s.code) >= 0) { location.href = "/apps/stocks/watch/"; return; }
+          if (watch.codes.indexOf(s.code) >= 0) { location.href = LINKS.watch; return; }
           btn.disabled = true;
           var codes = watch.codes.concat([s.code]);
           D.save("watch", { codes: codes, quote_every: watch.quote_every }).then(function (j) {
             watch = j.watch; btn.textContent = "已在關注"; btn.disabled = false;
           }).catch(function (e) { btn.textContent = "沒加成功：" + e.message; btn.disabled = false; });
         },
-        buyHref: function (s) { return "/apps/stocks/holdings/?add=" + encodeURIComponent(s.code) + "&h=" + cfg.side; }
+        buyHref: function (s) { return LINKS.buy(s.code, cfg.side); }
       };
       for (var k in extra) o[k] = extra[k];
       return o;

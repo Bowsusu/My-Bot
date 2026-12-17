@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-tech>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060a13">
+<meta name="apple-mobile-web-app-title" content="股票">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="/icons/cockpit-180.png">
+<link rel="icon" href="/icons/cockpit-192.png" sizes="192x192">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="/apps/stocks/common/stocks.css">
+<link rel="stylesheet" href="/apps/stocks/common/stocks-detail.css">
+<link rel="stylesheet" href="/family/stocks/family.css">
+<title>我的股票</title>
+</head>
+<body>
+<main class="fam">
+ <header class="fam-head"><small id="when">讀取中…</small><h1>我的股票</h1></header>
+ <nav class="fam-nav" id="famNav" data-on="mine"></nav>
+ <div id="alerts"></div>
+ <div class="fam-upd"><span id="every"></span><b id="at"></b></div>
+ <div id="mine" aria-live="polite"><div class="fam-msg">讀取中…</div></div>
+ <button type="button" class="fam-add" id="addBtn">＋ 加一檔股票</button>
+ <div class="fam-disc" id="famDisc"></div>
+ <label class="fam-set"><span>盤中多久更新一次價格</span><select id="freq"><option value="5">每 5 分鐘</option><option value="15">每 15 分鐘</option><option value="30">每 30 分鐘</option><option value="60">每 60 分鐘</option></select></label>
+ <p class="fam-note">盤中是週一到五 9:00–13:30，價格會比看盤軟體慢一點；收盤後再更新一次正式收盤價。這一頁的資料只有你自己看得到。</p>
+</main>
+<script src="/family/stocks/family-nav.js"></script>
+<script src="/apps/stocks/common/stocks-core.js"></script>
+<script src="/apps/stocks/common/stocks-data.js"></script>
+<script src="/apps/stocks/common/stocks-advice.js"></script>
+<script src="/apps/stocks/common/stocks-ui.js"></script>
+<script src="/apps/stocks/common/stocks-exdiv.js"></script>
+<script src="/apps/stocks/common/stocks-chips.js"></script>
+<script src="/apps/stocks/common/stocks-chart.js"></script>
+<script src="/apps/stocks/common/stocks-detail.js"></script>
+<script src="/apps/stocks/common/holdings-core.js"></script>
+<script src="/family/stocks/family.js"></script>
+</body>
+</html>

@@ -81,14 +81,21 @@ export function validateAlerts(body) {
   return { items };
 }
 
-export async function loadAlerts(env) {
-  const raw = await env.PUNCH_KV.get(K.alerts);
+// 家人的提醒狀態另存 stocks:alerts:u:<uid>（只顯示在她自己的頁面，不傳 Telegram）
+function alertsKey(uid) {
+  if (!uid) return K.alerts;
+  if (!/^[0-9a-f]{16}$/.test(uid)) throw new Error("使用者代號不正確");
+  return K.alerts + ":u:" + uid;
+}
+
+export async function loadAlerts(env, uid) {
+  const raw = await env.PUNCH_KV.get(alertsKey(uid));
   return raw ? JSON.parse(raw) : { items: {} };
 }
 
-export async function saveAlerts(env, body) {
+export async function saveAlerts(env, body, uid) {
   const a = validateAlerts(body);
-  return { written: await putIfChanged(env, K.alerts, a, (x) => x.items), count: Object.keys(a.items).length };
+  return { written: await putIfChanged(env, alertsKey(uid), a, (x) => x.items), count: Object.keys(a.items).length };
 }
 
 /** 內容（pick 取出的部分）跟 KV 裡一樣就不寫，省 KV 每日寫入額度 */

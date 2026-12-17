@@ -3,8 +3,9 @@
 //   GET  /api/stocks/market        全市場快照
 //   PUT  /api/stocks/market        私人電腦上傳快照（要上傳權杖）
 //   GET  /api/stocks/user          設定組、持股、關注清單、盤中價格、提醒狀態
+//                                  （私人電腦的服務權杖另外多 family：每位家人的持股、關注、提醒，用來抓價與檢查）
 //   PUT  /api/stocks/presets | holdings | watch   頁面存設定
-//   PUT  /api/stocks/quotes | alerts               私人電腦上傳盤中價格、提醒狀態（要上傳權杖）
+//   PUT  /api/stocks/quotes | alerts               私人電腦上傳盤中價格、提醒狀態（要上傳權杖；alerts?u=家人代號 寫家人的）
 //   GET  /api/stocks/chart/N        K 線圖資料第 N 份（0～31，原文）
 //   PUT  /api/stocks/chart/N        私人電腦上傳 K 線圖資料（要上傳權杖）
 import { checkUploadToken } from "../lib/upload-auth.js";
@@ -17,7 +18,7 @@ export function isStocksPath(pathname) {
 }
 
 /** 回傳 Response；json(obj, status) 由 worker.js 傳入，格式與其他 API 一致 */
-export async function handleStocks(request, env, url, json) {
+export async function handleStocks(request, env, url, json, who = null) {
   const p = url.pathname.slice("/api/stocks/".length);
   const m = request.method;
   if (p === "market/meta" && m === "GET") return json({ ok: true, meta: await data.loadMarketMeta(env) });
@@ -34,7 +35,9 @@ export async function handleStocks(request, env, url, json) {
   }
   if (p === "user" && m === "GET") {
     const [u, quotes, alerts] = await Promise.all([user.loadUser(env), data.loadQuotes(env), data.loadAlerts(env)]);
-    return json({ ok: true, ...u, quotes, alerts });
+    const out = { ok: true, ...u, quotes, alerts };
+    if (who === "") out.family = await loadFamilyAll(env);   // 只有服務權杖（沒有 email）拿得到，Bow 的瀏覽器也看不到家人資料
+    return json(out);
   }
   if (m === "PUT" && (p === "presets" || p === "holdings" || p === "watch")) {
     const body = await readJson(request);
@@ -44,7 +47,10 @@ export async function handleStocks(request, env, url, json) {
   if (m === "PUT" && (p === "quotes" || p === "alerts")) {
     checkUploadToken(request, env);
     const body = await readJson(request);
-    return json({ ok: true, ...(await (p === "quotes" ? data.saveQuotes : data.saveAlerts)(env, body)) });
+    if (p === "quotes") return json({ ok: true, ...(await data.saveQuotes(env, body)) });
+    const uid = url.searchParams.get("u") || null;
+    if (uid && !(await user.familyUids(env)).includes(uid)) throw new Error("沒有這位家人");
+    return json({ ok: true, ...(await data.saveAlerts(env, body, uid)) });
   }
   if (p.startsWith("chart/")) {
     const n = p.slice("chart/".length);
@@ -61,6 +67,14 @@ export async function handleStocks(request, env, url, json) {
     }
   }
   return json({ ok: false, error: "找不到這個路徑" }, 404);
+}
+
+async function loadFamilyAll(env) {
+  const uids = await user.familyUids(env);
+  return Promise.all(uids.map(async (id) => {
+    const [u, alerts] = await Promise.all([user.loadUser(env, id), data.loadAlerts(env, id)]);
+    return { id, holdings: u.holdings, watch: u.watch, alerts };
+  }));
 }
 
 async function readJson(request) {

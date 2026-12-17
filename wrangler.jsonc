@@ -7,7 +7,7 @@
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/diary", "/diary/*"]
+    "run_worker_first": ["/", "/api/*", "/diary", "/diary/*"]
   },
   // 打卡狀態存放處。建立方式：npx.cmd wrangler kv namespace create PUNCH_KV，把畫面上的 id 貼到下面
   "kv_namespaces": [
@@ -26,6 +26,9 @@
   //   PUNCH_UPLOAD_TOKEN  私人電腦上傳用的長隨機字串（和私人電腦 .env 相同）
   //   ACCESS_AUD_WIDGET   （選填）手機小工具專用 Access 應用（路徑 /api/widget）的 AUD Tag
   //   WIDGET_CLIENT_IDS   手機小工具服務權杖的 Client ID（逗號分隔）；這些權杖只能讀 /api/widget
+  //   FAMILY_HOST         （選填）家人用的網址，例如 stock.bowsuuse.com；這個網址只有股票（src/features/stocks-family.js）
+  //   ACCESS_AUD_FAMILY   家人網址那個 Access 應用的 AUD Tag
+  //   FAMILY_EMAILS       可以用家人網址的 email（逗號分隔）
   // 預覽分支的部署命令是 `npx wrangler preview`，需要這個區塊（可留空）
   "previews": {}
 }
