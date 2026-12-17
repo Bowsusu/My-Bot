@@ -53,6 +53,8 @@ export function validateQuotes(body) {
     const p = numOrNull(q.p);
     if (p === null || p <= 0) continue;
     items[code] = { p, chg: numOrNull(q.chg), pct: numOrNull(q.pct), t: str(q.t, 8), n: str(q.n, 12) };
+    const h = numOrNull(q.h), l = numOrNull(q.l);
+    if (h !== null && l !== null && h >= l) Object.assign(items[code], { h, l });   // 今天最高／最低（大尺寸小工具用）
   }
   return { at: str(body.at, 25), items };
 }

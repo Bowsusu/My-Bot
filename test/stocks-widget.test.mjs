@@ -9,16 +9,16 @@ const holdings = { items: [
   { id: "h2", code: "3008", name: "大立光", price: 2000, shares: 10, rules: { tp: null, sl: 1900, ma: null } },
 ] };
 
-test("前 6 檔、名稱從盤中價格或持股來、不含成本張數", () => {
+test("最多 10 檔、名稱從盤中價格或持股來、不含成本張數", () => {
   const w = buildStocksWidget({
     watch: { codes: ["2330", "2412", "0056", "2881", "2603", "2454", "1101"] },
     quotes: { at: "2026-12-17T10:30:00", items: { 2330: { p: 1050, pct: 0.96, t: "10:30", n: "台積電" }, 2412: { p: 120, pct: -0.4, t: "10:30" } } },
     holdings,
     alerts: { items: { h1: { kind: "tp", sig: "130|104|60|118.5|2000" }, h2: { kind: "sl", sig: "舊的" } } },
   });
-  assert.equal(w.items.length, 6);
+  assert.equal(w.items.length, 7);
   assert.deepEqual(w.items[0], { code: "2330", name: "台積電", p: 1050, pct: 0.96 });
-  assert.deepEqual(w.items[1], { code: "2412", name: "中華電", p: 120, pct: -0.4 });
+  assert.deepEqual(w.items[1], { code: "2412", name: "中華電", p: 120, pct: -0.4, held: true });   // 只標有持有
   assert.equal(w.items[2].p, null);
   assert.deepEqual(w.fired, [{ name: "中華電", kind: "停利" }]);   // h2 規則改過，不算
   assert.equal(w.label, "盤中 10:30");
@@ -49,4 +49,14 @@ test("還沒有盤中價格：用收盤快照補名稱與價格，標「收盤�
   assert.equal(w2.items[0].p, 46);
   assert.equal(w2.label, "盤中 10:30");
   assert.equal(pickMarket("壞掉", ["2387"]), null);
+});
+
+test("大尺寸用的欄位：漲跌金額、今天高低；最多 10 檔", () => {
+  const codes = Array.from({ length: 12 }, (_, i) => String(1100 + i));
+  const w = buildStocksWidget({ watch: { codes }, quotes: { at: "2026-12-17T10:30:00", items: { 1100: { p: 50, chg: 1, pct: 2.04, h: 51, l: 49, t: "10:30", n: "測試" } } } });
+  assert.equal(w.items.length, 10);
+  assert.deepEqual(w.items[0], { code: "1100", name: "測試", p: 50, pct: 2.04, chg: 1, h: 51, l: 49 });
+  const v = validateQuotes({ at: "x", items: { 2330: { p: 10, h: 11, l: 9 }, 2412: { p: 10, h: 8, l: 9 } } });
+  assert.equal(v.items[2330].h, 11);
+  assert.equal(v.items[2412].h, undefined);   // 高比低還低＝資料怪，不放
 });
