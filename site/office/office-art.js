@@ -24,7 +24,9 @@
 
   // 角色圖（12-14 起）：Bow 用圖像 AI 產生的原創角色，切成去背 webp 放在 office/chars/（靜態）與 office/chars/anim/（動畫）。
   // 工作中／睡覺／出狀況各一張；注意、待命、沒回報用工作中的圖加泡泡或調暗。沒對應圖的 kind 仍用下面的豆子人。
-  const SPRITE = { punch: 'pa', diary: 'pb', overtime: 'wa', monitor: 'wb', sec: 'sa', me: 'me' };
+  const SPRITE = { punch: 'pa', diary: 'pb', overtime: 'wa', monitor: 'wb', sec: 'sa', me: 'me', stocks: 'gf' };
+  // 股票看盤員（長頸鹿）：股價資料沒按時更新（黃燈）就直接用「出狀況」的圖
+  const WARN_AS_BAD = { gf: true };
   // 「我」＝ Bow 自己的指揮官角色（me-work，只有工作中一張；其他狀態我的座位不顯示角色）
   const CARD = { me: true };
   const POSE = { work: 'work', warn: 'work', rest: 'work', unknown: 'work', sleep: 'sleep', bad: 'bad' };
@@ -32,8 +34,8 @@
     const k = Object.prototype.hasOwnProperty.call(SPRITE, kind) ? SPRITE[kind] : '';
     if (!k) return '';
     const st = POSE[state] ? state : 'work';
-    const pose = CARD[k] ? 'work' : POSE[st];
-    const b = st === 'warn' || st === 'unknown' || st === 'rest' ? BUBBLE[st] : null; // 睡覺、出狀況的圖本身就有 Zzz、警示燈
+    const pose = CARD[k] ? 'work' : st === 'warn' && WARN_AS_BAD[k] ? 'bad' : POSE[st];
+    const b = (st === 'warn' && !WARN_AS_BAD[k]) || st === 'unknown' || st === 'rest' ? BUBBLE[st] : null; // 睡覺、出狀況的圖本身就有 Zzz、警示燈
     return '<span class="ob ob-' + st + ' ob-img' + (CARD[k] ? ' ob-card' : '') + (st === 'unknown' ? ' ob-gray' : st === 'rest' ? ' ob-dim' : '') + '">' +
       // 動畫版（chars/anim/，Gemini 影片去背、192px）；系統設定「減少動態」時改用靜態圖
       '<picture><source media="(prefers-reduced-motion: reduce)" srcset="office/chars/' + k + '-' + pose + '.webp">' +
