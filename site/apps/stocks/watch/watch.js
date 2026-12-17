@@ -23,7 +23,7 @@
       S.every = (u.watch && u.watch.quote_every) || 30;
       S.quotes = u.quotes;
       S.held = {};
-      ((u.holdings && u.holdings.items) || []).forEach(function (h) { S.held[h.code] = true; });
+      ((u.holdings && u.holdings.items) || []).forEach(function (h) { if (!S.held[h.code]) S.held[h.code] = h; });
       freq.value = String(S.every);
       render();
     }).catch(function (e) { list.textContent = ""; list.appendChild(el("li", "st-msg", "讀取失敗：" + e.message)); });
@@ -73,6 +73,23 @@
     del.type = "button";
     del.setAttribute("aria-label", "從關注移除 " + (s ? s.name : code));
     del.addEventListener("click", function () { S.codes = S.codes.filter(function (c) { return c !== code; }); save(); });
+    if (s && window.StocksDetail) {
+      // 點名稱或小圖 → 詳細頁「現在該怎麼辦」（持有中就用持股的長短線與停利停損）
+      nm.classList.add("st-wopen");
+      nm.tabIndex = 0;
+      nm.setAttribute("role", "button");
+      nm.setAttribute("aria-label", s.name + " 現在該怎麼辦");
+      var open = function () {
+        var h = S.held[code] && S.held[code] !== true ? S.held[code] : null;
+        window.StocksDetail.open({ r: { s: s }, side: h && h.horizon === "short" ? "short" : "long", hold: h, px: np && np.p,
+          cardOpts: { buyHref: function (x) { return "/apps/stocks/holdings/?add=" + encodeURIComponent(x.code) + "&h=long"; } } });
+      };
+      nm.addEventListener("click", open);
+      sp.addEventListener("click", open);
+      nm.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+      var sm = window.StocksAdvice.summary(s, "long", np && np.p);
+      nm.appendChild(el("span", "st-wsum " + sm.tone, sm.text));
+    }
     add(li, mv, nm, sp, px, del);
     return li;
   }

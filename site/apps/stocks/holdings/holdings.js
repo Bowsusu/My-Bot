@@ -89,10 +89,23 @@
       a.appendChild(cw);
     }
     a.appendChild(el("p", "st-note", f ? "有新的買賣或改規則後，提醒會重新開始" : H.statusText(h, x.np && x.np.p, x.s)));
+    if (x.s && window.StocksDetail) {
+      var A = window.StocksAdvice, side = h.horizon === "short" ? "short" : "long";
+      var sm = A.summary(x.s, side, x.np && x.np.p);
+      a.appendChild(add(el("div", "st-sum1 " + sm.tone), el("i"), el("span", null, sm.text)));
+    }
     var b = el("button", "st-btn2", "編輯／賣出");
     b.type = "button";
     b.addEventListener("click", function () { openSheet(h); });
-    a.appendChild(b);
+    if (x.s && window.StocksDetail) {
+      var go = el("button", "st-btn2 p", "現在該怎麼辦");
+      go.type = "button";
+      go.addEventListener("click", function () {
+        window.StocksDetail.open({ r: { s: x.s }, side: h.horizon === "short" ? "short" : "long", hold: h, px: x.np && x.np.p,
+          cardOpts: { buyHref: function (s) { return "/apps/stocks/holdings/?add=" + encodeURIComponent(s.code) + "&h=" + (h.horizon || "long"); } } });
+      });
+      a.appendChild(add(el("div", "st-btns"), b, go));
+    } else a.appendChild(b);
     return a;
   }
 

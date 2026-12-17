@@ -56,7 +56,7 @@
       close.type = "button";
       close.addEventListener("click", function () { lookCode = ""; showLookup(); });
       add(lookOut, add(el("div", "st-lookhead"), el("b", null, "查個股：" + s.name + " " + s.code), close),
-        U.card(r, cfg.side, cardOpts({ lookup: true })));
+        U.mini(r, cfg.side, { onOpen: openDetail }));
     }
     if (look) {
       var form = el("form", "st-look"), inp = el("input", "st-in"), btn = el("button", "st-btn2 p", "查詢"), pick = el("div", "st-pick");
@@ -64,7 +64,12 @@
       inp.type = "search"; inp.placeholder = "查個股：代號或名稱，如 2330、台積電";
       inp.setAttribute("aria-label", "查個股");
       btn.type = "submit";
-      function go(code) { lookCode = code; pick.textContent = ""; inp.value = ""; showLookup(); lookOut.scrollIntoView({ block: "start", behavior: "smooth" }); }
+      function go(code) {
+        lookCode = code; pick.textContent = ""; inp.value = ""; showLookup();
+        lookOut.scrollIntoView({ block: "start", behavior: "smooth" });
+        var c = lookOut.querySelector(".st-mini");
+        if (c) c.click();     // 查到就直接打開詳細頁
+      }
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         pick.textContent = "";
@@ -84,6 +89,13 @@
       list.parentNode.insertBefore(lookOut, count);
     }
 
+    // 點精簡卡片 → 詳細頁（持有中就帶入自己的持股與停利停損）
+    function openDetail(r) {
+      var hold = null;
+      ((user && user.holdings && user.holdings.items) || []).forEach(function (h) { if (h.code === r.s.code && !hold) hold = h; });
+      root.StocksDetail.open({ r: r, side: cfg.side, hold: hold, stats: cfg.stats, cardOpts: cardOpts({}) });
+    }
+
     function render() {
       showLookup();
       list.textContent = "";
@@ -98,7 +110,7 @@
       add(count, add(el("span"), el("b", null, String(results.length)), document.createTextNode(" 檔符合")), sel);
       if (!results.length) { list.appendChild(el("div", "st-msg", "沒有符合的股票。試著放寬價格範圍、提高預算，或少選幾個條件。")); return; }
       sorted.slice(0, shown).forEach(function (r) {
-        list.appendChild(U.card(r, cfg.side, cardOpts({})));
+        list.appendChild(U.mini(r, cfg.side, { onOpen: openDetail }));
       });
       if (sorted.length > shown) {
         var more = el("button", "st-more", "再顯示 " + Math.min(PAGE, sorted.length - shown) + " 檔（共 " + sorted.length + " 檔）");
