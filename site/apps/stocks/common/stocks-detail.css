@@ -80,3 +80,7 @@ html.st-lock,html.st-lock body{overflow:hidden}
 .tour-btns .st-btn2:first-child{margin-right:auto}
 .tour-lit{position:relative;z-index:71;outline:2px solid var(--sky);outline-offset:4px;border-radius:18px}
 @media (min-width:900px){.tour-wrap{align-items:center;padding-bottom:16px}}
+/* 除權息（B 項） */
+.st-pill.x{background:rgba(251,191,36,.12);color:var(--gold)}
+.sd-ex{border-color:#5a4512;background:#14110a}
+.sd-ex p{margin:0;font-size:13.5px;line-height:1.65;color:var(--sub)}

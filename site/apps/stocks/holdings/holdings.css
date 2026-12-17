@@ -50,3 +50,4 @@ html.st-lock,html.st-lock body{overflow:hidden}
 .st-del{color:#fca5a5;border-color:#7f2d2d}
 /* 一句話總結＋「現在該怎麼辦」（Bow 12-17） */
 .st-hold .st-btns .st-btn2{width:100%}
+.st-exline{font-size:13px;color:var(--gold)}
