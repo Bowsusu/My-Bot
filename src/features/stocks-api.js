@@ -5,9 +5,12 @@
 //   GET  /api/stocks/user          設定組、持股、關注清單、盤中價格、提醒狀態
 //   PUT  /api/stocks/presets | holdings | watch   頁面存設定
 //   PUT  /api/stocks/quotes | alerts               私人電腦上傳盤中價格、提醒狀態（要上傳權杖）
+//   GET  /api/stocks/chart/N        K 線圖資料第 N 份（0～31，原文）
+//   PUT  /api/stocks/chart/N        私人電腦上傳 K 線圖資料（要上傳權杖）
 import { checkUploadToken } from "../lib/upload-auth.js";
 import * as data from "./stocks-data.js";
 import * as user from "./stocks-user.js";
+import * as chart from "./stocks-chart-store.js";
 
 export function isStocksPath(pathname) {
   return pathname.startsWith("/api/stocks/");
@@ -42,6 +45,20 @@ export async function handleStocks(request, env, url, json) {
     checkUploadToken(request, env);
     const body = await readJson(request);
     return json({ ok: true, ...(await (p === "quotes" ? data.saveQuotes : data.saveAlerts)(env, body)) });
+  }
+  if (p.startsWith("chart/")) {
+    const n = p.slice("chart/".length);
+    if (m === "GET") {
+      const raw = await chart.loadShard(env, n);
+      if (!raw) return json({ ok: false, error: "還沒有 K 線圖資料（私人電腦收盤後會上傳）" }, 404);
+      return new Response(raw, {
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "private, max-age=600", "x-content-type-options": "nosniff" },
+      });
+    }
+    if (m === "PUT") {
+      checkUploadToken(request, env);
+      return json({ ok: true, ...(await chart.saveShard(env, n, await request.text())) });
+    }
   }
   return json({ ok: false, error: "找不到這個路徑" }, 404);
 }
