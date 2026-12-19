@@ -1,7 +1,7 @@
 // 台股：私人電腦上傳的資料（全市場快照、盤中價格、持股提醒狀態）。
 // 只有私人電腦（Access 服務權杖＋上傳權杖）能寫；頁面只讀。只是篩選參考資料，不是買賣建議。
 // KV 用量：快照每天 1～2 次寫入；盤中價格與提醒狀態「內容沒變就不寫」。
-const K = { market: "stocks:market", meta: "stocks:meta", quotes: "stocks:quotes", alerts: "stocks:alerts" };
+const K = { market: "stocks:market", meta: "stocks:meta", quotes: "stocks:quotes", alerts: "stocks:alerts", signals: "stocks:signals" };
 const CODE = /^[0-9A-Z]{4,6}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_MARKET_BYTES = 8_000_000;
@@ -96,6 +96,38 @@ export async function loadAlerts(env, uid) {
 export async function saveAlerts(env, body, uid) {
   const a = validateAlerts(body);
   return { written: await putIfChanged(env, alertsKey(uid), a, (x) => x.items), count: Object.keys(a.items).length };
+}
+
+// ---- 關注股票的止跌／轉強訊號（Bow 12-19）：私人電腦收盤後算好，家人頁面最上面顯示 ----
+// 只是依過去價格算的參考訊號，不是買進建議。rb＝止跌（連跌後收紅站回 5 日線）、up＝轉強（站回月線）。
+const SIG_KINDS = ["rb", "up"];
+export function validateSignals(body) {
+  if (!body || !Array.isArray(body.items)) throw new Error("缺少 items");
+  const items = [];
+  for (const g of body.items.slice(0, 60)) {
+    if (!g || !CODE.test(String(g.code || "")) || !SIG_KINDS.includes(g.kind) || !DATE.test(String(g.d || ""))) continue;
+    const p = numOrNull(g.p), ma = numOrNull(g.ma), lo = numOrNull(g.lo), hi = numOrNull(g.hi);
+    if (p === null || p <= 0) continue;
+    items.push({ code: g.code, kind: g.kind, d: g.d, n: str(g.n, 12), p, ma, lo: lo !== null && hi !== null && lo <= hi ? lo : null,
+      hi: lo !== null && hi !== null && lo <= hi ? hi : null, down: Number.isInteger(g.down) ? Math.max(0, Math.min(g.down, 30)) : null });
+  }
+  return { items };
+}
+
+function signalsKey(uid) {
+  if (!uid) return K.signals;
+  if (!/^[0-9a-f]{16}$/.test(uid)) throw new Error("使用者代號不正確");
+  return K.signals + ":u:" + uid;
+}
+
+export async function loadSignals(env, uid) {
+  const raw = await env.PUNCH_KV.get(signalsKey(uid));
+  return raw ? JSON.parse(raw) : { items: [] };
+}
+
+export async function saveSignals(env, body, uid) {
+  const g = validateSignals(body);
+  return { written: await putIfChanged(env, signalsKey(uid), g, (x) => x.items), count: g.items.length };
 }
 
 /** 內容（pick 取出的部分）跟 KV 裡一樣就不寫，省 KV 每日寫入額度 */

@@ -38,8 +38,9 @@ export async function handleFamily(request, env, url, json) {
       return await handleStocks(request, env, url, json);
     }
     if (m === "GET" && p === "user") {
-      const [u, quotes, alerts] = await Promise.all([user.loadUser(env, who.uid), data.loadQuotes(env), data.loadAlerts(env, who.uid)]);
-      return json({ ok: true, family: true, ...u, quotes: pickQuotes(quotes, u), alerts });
+      const [u, quotes, alerts, signals] = await Promise.all([user.loadUser(env, who.uid), data.loadQuotes(env),
+        data.loadAlerts(env, who.uid), data.loadSignals(env, who.uid)]);
+      return json({ ok: true, family: true, ...u, quotes: pickQuotes(quotes, u), alerts, signals });
     }
     if (m === "PUT" && (p === "presets" || p === "holdings" || p === "watch")) {
       const text = await request.text();

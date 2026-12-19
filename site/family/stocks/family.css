@@ -13,6 +13,14 @@
 .fam-alert .t{display:inline-block;background:#fde047;color:#450a0a;font-size:17px;font-weight:900;padding:2px 10px;border-radius:8px;margin-bottom:6px}
 .fam-alert .m{font-size:22px;font-weight:800}
 .fam-alert .s{font-size:16px;color:#f1f5f9;margin-top:4px}
+/* 止跌／轉強訊號（Bow 12-19）：藍色，跟紅黃的停利停損提醒分開；只是參考訊號 */
+.fam-sig{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:18px;background:#1e3a8a;border:3px solid #93c5fd;box-shadow:0 0 18px rgba(59,130,246,.45);color:#fff;line-height:1.45}
+.fam-sig .ic{font-size:36px;flex:none}
+.fam-sig .t{display:inline-block;background:#bfdbfe;color:#172554;font-size:17px;font-weight:900;padding:2px 10px;border-radius:8px;margin-bottom:6px}
+.fam-sig .m{font-size:21px;font-weight:800}
+.fam-sig .s{font-size:17px;margin-top:4px}
+.fam-sig .s b{color:#fde68a;font-family:Inter,sans-serif}
+.fam-sig .f{font-size:15px;color:#cbd5e1;margin-top:6px}
 .fam-upd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px;color:var(--sub);padding:0 4px}
 .fam-upd b{color:var(--sky2);font-family:Inter,sans-serif}
 .fam-sec{display:flex;align-items:baseline;gap:8px;margin:6px 0 0;font-size:21px;font-weight:800}
@@ -80,3 +88,5 @@ html.fam-big .st-grid3 .st-in.num{padding:0 8px;font-size:15px}
 html.fam-big .st-lookbox{border:2px solid var(--sky);box-shadow:0 0 0 4px rgba(34,211,238,.15);padding:12px}
 html.fam-big .st-look .st-in{min-height:52px;font-size:18px}
 html.fam-big .st-look .st-btn2{min-height:52px;font-size:17px;padding:0 18px}
+#alerts{display:flex;flex-direction:column;gap:12px}
+#alerts:empty{display:none}
