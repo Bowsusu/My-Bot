@@ -6,6 +6,7 @@
 //                                  （私人電腦的服務權杖另外多 family：每位家人的持股、關注、提醒，用來抓價與檢查）
 //   PUT  /api/stocks/presets | holdings | watch   頁面存設定
 //   PUT  /api/stocks/quotes | alerts               私人電腦上傳盤中價格、提醒狀態（要上傳權杖；alerts?u=家人代號 寫家人的）
+//   PUT  /api/stocks/signals?u=家人代號             私人電腦上傳家人關注股票的止跌／轉強訊號（要上傳權杖）
 //   GET  /api/stocks/chart/N        K 線圖資料第 N 份（0～31，原文）
 //   PUT  /api/stocks/chart/N        私人電腦上傳 K 線圖資料（要上傳權杖）
 import { checkUploadToken } from "../lib/upload-auth.js";
@@ -51,6 +52,13 @@ export async function handleStocks(request, env, url, json, who = null) {
     const uid = url.searchParams.get("u") || null;
     if (uid && !(await user.familyUids(env)).includes(uid)) throw new Error("沒有這位家人");
     return json({ ok: true, ...(await data.saveAlerts(env, body, uid)) });
+  }
+  if (m === "PUT" && p === "signals") {
+    checkUploadToken(request, env);
+    const body = await readJson(request);
+    const uid = url.searchParams.get("u") || null;
+    if (uid && !(await user.familyUids(env)).includes(uid)) throw new Error("沒有這位家人");
+    return json({ ok: true, ...(await data.saveSignals(env, body, uid)) });
   }
   if (p.startsWith("chart/")) {
     const n = p.slice("chart/".length);

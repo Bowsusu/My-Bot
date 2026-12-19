@@ -82,6 +82,7 @@ test/                 Worker 與檢查腳本的離線測試（不會部署）
 
 - 家人走**另一個網址**（例如 `stock.bowsuuse.com`），有自己的 Access 應用；**不要**把家人加進 bowsuuse.com 的 Access 應用（那裡有打卡、加班、今天、遠端桌面），也不要改共用的「only Bow」原則。
 - 伺服器（`src/lib/family.js`、`src/features/stocks-family.js`）三道關：家人 AUD（`ACCESS_AUD_FAMILY`）＋要有 email＋email 在 `FAMILY_EMAILS`。這個網址只有股票：讀全市場快照／K 線圖、讀寫**她自己的**設定、持股、關注；其他路由一律 404。
+- 關注股票的止跌／轉強訊號：私人電腦收盤後算好寫到 `stocks:signals:u:<家人代號>`（`PUT /api/stocks/signals?u=`，要上傳權杖），她的頁面最上面用藍色卡片顯示，跟紅色的停利停損提醒分開；只是參考訊號，不是買進建議。
 - 資料各自一份：家人的 KV key 是 `stocks:u:<email 雜湊>:presets|holdings|watch`、提醒狀態 `stocks:alerts:u:<雜湊>`，Bow 的 key 不變；盤中價格只回她自己的股票。私人電腦的服務權杖讀 `/api/stocks/user` 會多 `family`（Bow 的瀏覽器看不到），用來一起抓價、檢查她的停利停損（不傳 Telegram，只顯示在她的頁面）。
 - 頁面：`site/family/stocks/`（我的股票＝持股＋關注、長線、短線、怎麼用），長線／短線沿用 `/apps/stocks/` 的程式，靠 `window.StocksLinks` 把「加入關注／記錄買進」導回家人版。
 

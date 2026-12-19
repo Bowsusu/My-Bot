@@ -32,7 +32,7 @@ test("家人網址：Bow 的路由（打卡、加班、今天、健康、行程�
   const t = await momToken();
   for (const [m, p] of [["GET", "/api/punch-status"], ["GET", "/api/today"], ["GET", "/api/health"], ["GET", "/api/tasks"],
     ["GET", "/api/widget"], ["GET", "/api/widget/stocks"], ["PUT", "/api/stocks/market"], ["PUT", "/api/stocks/quotes"],
-    ["PUT", "/api/stocks/alerts"], ["PUT", "/api/stocks/chart/1"], ["PUT", "/api/health"]]) {
+    ["PUT", "/api/stocks/alerts"], ["PUT", "/api/stocks/signals"], ["PUT", "/api/stocks/chart/1"], ["PUT", "/api/health"]]) {
     const r = await call(e, freq(p, { method: m, token: t, upload: UPLOAD_TOKEN, body: m === "PUT" ? {} : undefined }));
     assert.equal(r.status, 404, `${m} ${p}`);
   }
@@ -125,4 +125,30 @@ test("盤中頻率可選 5 分鐘", async () => {
   const e = env();
   const r = await call(e, req("/api/stocks/watch", { method: "PUT", token: await makeToken(), body: { codes: [], quote_every: 5 } }));
   assert.equal(JSON.parse(r.body).watch.quote_every, 5);
+});
+
+test("止跌／轉強訊號：私人電腦寫家人的，只有她自己讀得到；格式不對的丟掉", async () => {
+  const e = env();
+  const t = await momToken();
+  await call(e, freq("/api/stocks/watch", { method: "PUT", token: t, body: { codes: ["2330"], quote_every: 15 } }));
+  const uid = await uidOf(MOM);
+  const svc = await makeToken({ email: undefined, common_name: "pc.access" });
+  const body = { items: [
+    { code: "2330", kind: "rb", d: "2026-12-18", n: "台積電", p: 1050, ma: 1040, lo: 1030, hi: 1045, down: 4 },
+    { code: "2330", kind: "buy", d: "2026-12-18", p: 1 },
+    { code: "<b>", kind: "up", d: "2026-12-18", p: 1 },
+    { code: "2603", kind: "up", d: "2026-12-18", p: 120, lo: 130, hi: 120 },
+  ] };
+  assert.equal((await call(e, req("/api/stocks/signals?u=" + uid, { method: "PUT", token: svc, body }))).status, 401, "要上傳權杖");
+  let r = await call(e, req("/api/stocks/signals?u=" + uid, { method: "PUT", token: svc, upload: UPLOAD_TOKEN, body }));
+  assert.equal(r.status, 200);
+  assert.equal(JSON.parse(r.body).count, 2);
+  r = await call(e, req("/api/stocks/signals?u=0123456789abcdef", { method: "PUT", token: svc, upload: UPLOAD_TOKEN, body }));
+  assert.equal(r.status, 400);
+  const mine = JSON.parse((await call(e, freq("/api/stocks/user", { token: t }))).body);
+  assert.equal(mine.signals.items.length, 2);
+  assert.equal(mine.signals.items[0].lo, 1030);
+  assert.equal(mine.signals.items[1].lo, null, "進場區間上下顛倒就不收");
+  const bow = JSON.parse((await call(e, req("/api/stocks/user", { token: await makeToken() }))).body);
+  assert.equal(bow.signals, undefined);
 });

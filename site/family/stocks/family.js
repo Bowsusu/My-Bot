@@ -62,6 +62,31 @@
         el("div", "s", k[2] + "只是提醒，要不要賣你自己決定。" + (a.at ? "（" + String(a.at).slice(5, 16).replace("T", " ").replace("-", "/") + "）" : ""))));
       box.appendChild(div);
     });
+    renderSignals(box);
+  }
+
+  // 關注股票的止跌／轉強訊號（Bow 12-19，私人電腦收盤後算好）：藍色卡片，只是參考訊號，不是叫她買
+  var SIG = { rb: ["🌱", "止跌訊號", "5 日線"], up: ["📈", "轉強訊號", "月線"] };
+  function day(d) { return String(d).slice(5).replace("-", "/"); }
+  function renderSignals(box) {
+    var list = (S.user.signals && S.user.signals.items) || [], mine = {};
+    codes().forEach(function (c) { mine[c] = true; });
+    list.forEach(function (g) {
+      if (!mine[g.code] || !SIG[g.kind]) return;
+      var k = SIG[g.kind], s = S.byCode[g.code];
+      var name = (s && s.name) || g.n || g.code;
+      var what = g.kind === "rb"
+        ? (g.down ? "跌了 " + g.down + " 天後收紅，" : "跌了幾天後收紅，") + "站回 5 日線"
+        : "站回月線（最近 20 天的平均價）";
+      var div = el("div", "fam-sig " + g.kind);
+      div.setAttribute("role", "status");
+      var s2 = el("div", "s");
+      add(s2, document.createTextNode(day(g.d) + " 收盤 "), el("b", null, fmt(g.p)), document.createTextNode(" 元。"));
+      if (g.lo != null && g.hi != null) add(s2, document.createTextNode("參考進場區間 "), el("b", null, fmt(g.lo) + "～" + fmt(g.hi)), document.createTextNode(" 元。"));
+      add(div, el("span", "ic", k[0]), add(el("div"), el("span", "t", k[1]), el("div", "m", name + " " + what), s2,
+        el("div", "f", "只是用過去價格算的參考訊號，不是叫你買，也不保證會漲。收盤又跌回「" + k[2] + "」下面，這個訊號就不算了。")));
+      box.appendChild(div);
+    });
   }
 
   function card(code, h) {
