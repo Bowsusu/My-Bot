@@ -9,7 +9,8 @@
   var UP = "#f87171", DOWN = "#4ade80", MA_C = { 5: "#fbbf24", 20: "#22d3ee", 60: "#c084fc" }, BOLL = "#64748b", KD_C = { k: "#f472b6", d: "#60a5fa" };
   var SHOW = 60;          // 預設一次看 60 根（約 3 個月）
   var MIN = 20, MAX = 120, LEVELS = [20, 60, 120];   // 放大縮小：按鈕跳 20/60/120 根，雙指可停在中間
-  var PREF = "stocks-chart-pref";
+  var PREF = root.StocksChartPrefKey || "stocks-chart-pref";   // 家人版用自己的 key 與預設天數（family-nav.js 設定）
+  if (root.StocksChartDefaultShow >= MIN && root.StocksChartDefaultShow <= MAX) SHOW = root.StocksChartDefaultShow;
 
   // ---------- 純函式（test/stocks-chart.test.mjs）----------
   function ma(c, n) {

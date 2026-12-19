@@ -20,6 +20,8 @@
 <main class="fam">
  <header class="fam-head"><small id="when">讀取中…</small><h1>我的股票</h1></header>
  <nav class="fam-nav" id="famNav" data-on="mine"></nav>
+ <form class="fam-search" id="famSearch" role="search" autocomplete="off"><label class="fam-sr" for="famQ">查股票</label><span aria-hidden="true">🔍</span><input id="famQ" type="search" enterkeyhint="search" placeholder="查股票：輸入代號或名字"><button type="submit">查</button></form>
+ <div class="fam-pick" id="famPick" aria-live="polite"></div>
  <div id="alerts"></div>
  <div class="fam-upd"><span id="every"></span><b id="at"></b></div>
  <div class="fam-wakebox" id="famWake" hidden></div>
