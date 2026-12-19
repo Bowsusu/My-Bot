@@ -7,6 +7,9 @@
     watch: HOME,
     buy: function (code, side) { return HOME + "?add=" + encodeURIComponent(code) + "&h=" + side; }
   };
+  // K 線圖：家人版預設看 20 天（媽媽 12-19 反饋），之後她自己放大縮小會記住
+  root.StocksChartDefaultShow = 20;
+  root.StocksChartPrefKey = "fam-chart-pref";
   var PAGES = [["mine", "⭐", "我的股票", HOME], ["long", "📈", "長線存股", HOME + "long/"],
     ["short", "⚡", "短線選股", HOME + "short/"], ["help", "❓", "怎麼用", HOME + "help/"]];
   function mount() {

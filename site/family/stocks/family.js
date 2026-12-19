@@ -249,6 +249,42 @@
     (h ? fPrice : box.querySelector("input") || save).focus();
   }
 
+  // ---- 最上面的查股票（媽媽 12-19：搜尋要顯眼）：找到點一下就開詳細頁，裡面可以加入關注或記錄買進 ----
+  function openStock(code) {
+    var s = S.byCode[code];
+    if (!s) return;
+    var hold = null;
+    items().forEach(function (h) { if (h.code === code && !hold) hold = h; });
+    var side = hold && hold.horizon === "short" ? "short" : "long";
+    var np = H.nowPrice(code, s, S.user.quotes, md());
+    window.StocksDetail.open({ r: { s: s }, side: side, hold: hold, px: np && np.p, cardOpts: {
+      watched: function () { return codes().indexOf(code) >= 0; },
+      onWatch: function (x, btn) {
+        if (codes().indexOf(code) >= 0) { btn.textContent = "已在「我在看的」"; return; }
+        btn.disabled = true;
+        saveWatch(codes().concat([code])).then(function () { btn.textContent = "已加入「我在看的」"; btn.disabled = false; render(); })
+          .catch(function (e) { btn.textContent = "沒加成功：" + e.message; btn.disabled = false; });
+      },
+      buyHref: function () { return "/family/stocks/?add=" + encodeURIComponent(code) + "&h=" + side; }
+    } });
+  }
+  function search() {
+    var q = $("famQ").value.trim(), pick = $("famPick");
+    pick.textContent = "";
+    if (!q || !S.market) return;
+    var hits = C.find(S.market.stocks, q).slice(0, 8);
+    if (!hits.length) { pick.appendChild(el("p", "fam-note", "找不到「" + q + "」，試試 4 碼代號（例如 2330）或公司簡稱。")); return; }
+    if (hits.length === 1) { $("famQ").value = ""; $("famQ").blur(); openStock(hits[0].code); return; }
+    pick.appendChild(el("p", "fam-note", "找到幾檔，點一個："));
+    hits.forEach(function (h) {
+      var b = el("button", null, h.name + " " + h.code);
+      b.type = "button";
+      b.addEventListener("click", function () { pick.textContent = ""; $("famQ").value = ""; openStock(h.code); });
+      pick.appendChild(b);
+    });
+  }
+  $("famSearch").addEventListener("submit", function (e) { e.preventDefault(); search(); });
+
   $("addBtn").addEventListener("click", function () { openSheet({}); });
   $("freq").addEventListener("change", function () {
     var v = parseInt($("freq").value, 10);
