@@ -90,3 +90,4 @@ html.fam-big .st-look .st-in{min-height:52px;font-size:18px}
 html.fam-big .st-look .st-btn2{min-height:52px;font-size:17px;padding:0 18px}
 #alerts{display:flex;flex-direction:column;gap:12px}
 #alerts:empty{display:none}
+.fam-div{font-size:16px;color:var(--sub);line-height:1.5}

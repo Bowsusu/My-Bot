@@ -188,7 +188,9 @@
     if (r.outside && r.outside.length) add(foot, el("span", "st-pill w", "不在你的清單裡"));
     if (s.exdiv && root.StocksExdiv) add(foot, el("span", "st-pill x", "💰 " + root.StocksExdiv.tag(s.exdiv)));
     add(foot, el("span", "st-go", "現在該怎麼辦 ›"));
-    add(a, top, line, chipLine ? add(el("div", "st-chip1 " + chipLine.tone), el("small", null, "籌碼"), el("span", null, chipLine.text)) : null, sp, foot);
+    var divLine = s.divh && root.StocksDivhist ? root.StocksDivhist.line(s.divh) : "";
+    add(a, top, line, chipLine ? add(el("div", "st-chip1 " + chipLine.tone), el("small", null, "籌碼"), el("span", null, chipLine.text)) : null,
+      divLine ? el("div", "st-divline", divLine) : null, sp, foot);
     a.addEventListener("click", function () { opts.onOpen(r, a); });
     a.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); opts.onOpen(r, a); } });
     return a;

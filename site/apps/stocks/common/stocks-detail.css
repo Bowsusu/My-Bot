@@ -84,7 +84,7 @@ html.st-lock,html.st-lock body{overflow:hidden}
 /* 除權息（B 項） */
 .st-pill.x{background:rgba(251,191,36,.12);color:var(--gold)}
 .sd-ex{border-color:#5a4512;background:#14110a}
-.sd-ex p{margin:0;font-size:13.5px;line-height:1.65;color:var(--sub)}
+.sd-ex p,.sd-dh p{margin:0;font-size:13.5px;line-height:1.65;color:var(--sub)}
 /* 大盤濾網（C 項） */
 .st-mkt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--sub)}
 .st-mkt:empty{display:none}
@@ -129,3 +129,7 @@ html.st-lock,html.st-lock body{overflow:hidden}
 .sc-nav .sc-z{min-width:40px;min-height:40px;padding:0;font-size:18px;font-weight:700}
 .sc-zl{font:600 12px Inter,sans-serif;color:var(--ink,#e6edf7);min-width:44px;text-align:center}
 @media (max-width:420px){.sc-range{display:none}}
+
+/* 過去配息紀錄（Bow 12-19）：卡片一小行 */
+.st-divline{display:block;font-size:12.5px;line-height:1.45;color:var(--sub)}
+.sd-dh p+p{margin-top:4px}
