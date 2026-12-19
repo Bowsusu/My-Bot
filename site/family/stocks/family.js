@@ -111,6 +111,7 @@
     } else {
       c.appendChild(el("div", "fam-say flat", "還沒有這檔的資料（收盤後會更新）。"));
     }
+    if (s && s.divh && window.StocksDivhist) c.appendChild(el("div", "fam-div", window.StocksDivhist.line(s.divh)));
     if (h) {
       var pl = H.pl(h, np && np.p);
       var r = add(el("div", "fam-hold"), el("span", null, "你有 " + H.qtyText(h.shares) + "，買在 " + fmt(h.price)));

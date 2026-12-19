@@ -92,6 +92,13 @@
       body.appendChild(ex);
     }
 
+    // 過去配息紀錄（近 400 天有配過才有）
+    if (s.divh && root.StocksDivhist) {
+      var dh = section("過去配息紀錄", null, "sd-dh");
+      root.StocksDivhist.lines(s.divh, o.px != null ? o.px : s.close, o.hold && o.hold.shares).forEach(function (t) { dh.appendChild(el("p", null, t)); });
+      body.appendChild(dh);
+    }
+
     // 現在該怎麼辦
     var now = section("現在該怎麼辦", "參考價位", "sd-now-sec");
     add(now, ladderBox(A.ladder(s, side, o.px, sc.ref), sc.ref));

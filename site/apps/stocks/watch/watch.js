@@ -90,6 +90,7 @@
       var sm = window.StocksAdvice.summary(s, "long", np && np.p);
       nm.appendChild(el("span", "st-wsum " + sm.tone, sm.text));
       if (s.exdiv && window.StocksExdiv) nm.appendChild(el("span", "st-wex", "💰 " + window.StocksExdiv.tag(s.exdiv)));
+      if (s.divh && window.StocksDivhist) nm.appendChild(el("span", "st-divline", window.StocksDivhist.line(s.divh)));
     }
     add(li, mv, nm, sp, px, del);
     return li;
