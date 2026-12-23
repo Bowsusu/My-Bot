@@ -3,10 +3,10 @@
 .ck-tabbar{display:none}
 @media (max-width:899px){
 html.has-tabbar body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-.ck-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;
-padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(10,16,32,.94);border-top:1px solid #1c2638;
+.ck-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;
+padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:rgba(10,16,32,.94);border-top:1px solid #1c2638;
 box-shadow:0 -2px 16px rgba(34,211,238,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-font:500 12px/1.2 "Noto Sans TC","Hanken Grotesk",system-ui,sans-serif}
+font:500 11px/1.2 "Noto Sans TC","Hanken Grotesk",system-ui,sans-serif}
 .ck-tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border-radius:12px;color:#94a3b8;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .ck-tabbar a:hover{color:#e2e8f0}
 .ck-tabbar a[aria-current=page]{color:#22d3ee;background:rgba(34,211,238,.1)}
@@ -18,10 +18,10 @@ font:500 12px/1.2 "Noto Sans TC","Hanken Grotesk",system-ui,sans-serif}
 @media (max-width:899px) and (prefers-reduced-motion:no-preference){.ck-tabbar a{transition:background .15s,color .15s}}
 @media (min-width:900px) and (pointer:coarse){
 html.has-tabbar body{padding-left:88px}
-.ck-tabbar{position:fixed;top:0;bottom:0;left:0;z-index:50;width:88px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px;
-padding:calc(24px + env(safe-area-inset-top)) 0 24px;background:#0a1020;border-right:1px solid #1c2638;box-shadow:2px 0 16px rgba(34,211,238,.08);
+.ck-tabbar{position:fixed;top:0;bottom:0;left:0;z-index:50;width:88px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;overflow-y:auto;scrollbar-width:none;
+padding:calc(20px + env(safe-area-inset-top)) 0 96px;background:#0a1020;border-right:1px solid #1c2638;box-shadow:2px 0 16px rgba(34,211,238,.08);
 font:500 12px/1.2 "Noto Sans TC","Hanken Grotesk",system-ui,sans-serif}
-.ck-tabbar a{position:relative;width:68px;min-height:64px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#8b9ab3;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.ck-tabbar a{position:relative;width:68px;min-height:56px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#8b9ab3;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .ck-tabbar a[aria-current=page]{color:#22d3ee;background:rgba(34,211,238,.1)}
 .ck-tabbar a:focus-visible{outline:2px solid #22d3ee;outline-offset:-2px}
 .ck-tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
