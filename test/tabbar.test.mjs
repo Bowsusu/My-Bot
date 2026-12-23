@@ -9,8 +9,8 @@ const sandbox = { window: {} };
 vm.runInNewContext(read("site/tabbar.js"), sandbox);
 const { current, badgeText, TABS } = sandbox.window.CockpitTabbar;
 
-test("六個分頁，順序固定，連結只用 https", () => {
-  assert.deepEqual([...TABS.map((t) => t.label)], ["今天", "行程", "加班", "股票", "辦公室", "更多"]);
+test("七個分頁，順序固定，連結只用 https", () => {
+  assert.deepEqual([...TABS.map((t) => t.label)], ["今天", "行程", "加班", "報帳", "股票", "辦公室", "更多"]);
   for (const t of TABS) assert.match(t.href, /^https:\/\//);
 });
 
@@ -21,6 +21,8 @@ test("目前分頁：data-tab 優先，否則看網址", () => {
   assert.equal(current(null, "diary-bot.n91207.workers.dev", "/overtime"), "ot");
   assert.equal(current(null, "bowsuuse.com", "/diary/"), "diary");
   assert.equal(current(null, "bowsuuse.com", "/diary/overtime"), "ot");
+  assert.equal(current(null, "diary-bot.n91207.workers.dev", "/expense"), "expense");
+  assert.equal(current(null, "bowsuuse.com", "/diary/expense"), "expense");
   assert.equal(current(null, "bowsuuse.com", "/"), "office");
   assert.equal(current(null, "bowsuuse.com", "/apps/health/"), "more");
   assert.equal(current(null, "bowsuuse.com", "/apps/more/"), "more");
