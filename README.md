@@ -3,7 +3,7 @@
 入口首頁 https://bowsuuse.com 。Cloudflare Workers（靜態網站＋`/api/*`）連 GitHub 部署：merge 到 main 後自動部署，無需建置。
 整個網站在 Cloudflare Access 後面；API 另外驗證 Access JWT。
 
-> 私人電腦上的小幫手程式在私有 repo `Bowsusu/My-Bot-private`，**不可**放進這個公開 repo。
+> 私人電腦上的小幫手程式放在私有儲存庫，**不可**放進這個公開 repo。
 
 ## 資料夾結構
 
@@ -78,21 +78,13 @@ test/                 Worker 與檢查腳本的離線測試（不會部署）
 - 窗外依台北時間（清晨 06–09／白天 09–17／黃昏 17–19／夜晚）與天氣（晴、多雲、雨、雷雨）變化。天氣由瀏覽器直接查 Open-Meteo（免費、免金鑰，`credentials: 'omit'`、不帶 referrer），每 30 分鐘一次；點窗戶左上角可選台灣縣市（localStorage `office.city`，預設台北）。
 - 測試：`test/office.test.mjs`（時段、天氣代碼、員工狀態、打卡判斷、燈號、角色圖）。
 
-## 家人版股票（媽媽用，/family/stocks/）
+## 親友版股票（/family/stocks/）
 
-- 家人走**另一個網址**（例如 `stock.bowsuuse.com`），有自己的 Access 應用；**不要**把家人加進 bowsuuse.com 的 Access 應用（那裡有打卡、加班、今天、遠端桌面），也不要改共用的「only Bow」原則。
-- 伺服器（`src/lib/family.js`、`src/features/stocks-family.js`）三道關：家人 AUD（`ACCESS_AUD_FAMILY`）＋要有 email＋email 在 `FAMILY_EMAILS`。這個網址只有股票：讀全市場快照／K 線圖、讀寫**她自己的**設定、持股、關注；其他路由一律 404。
-- 關注股票的止跌／轉強訊號：私人電腦收盤後算好寫到 `stocks:signals:u:<家人代號>`（`PUT /api/stocks/signals?u=`，要上傳權杖），她的頁面最上面用藍色卡片顯示，跟紅色的停利停損提醒分開；只是參考訊號，不是買進建議。
-- 資料各自一份：家人的 KV key 是 `stocks:u:<email 雜湊>:presets|holdings|watch`、提醒狀態 `stocks:alerts:u:<雜湊>`，Bow 的 key 不變；盤中價格只回她自己的股票。私人電腦的服務權杖讀 `/api/stocks/user` 會多 `family`（Bow 的瀏覽器看不到），用來一起抓價、檢查她的停利停損（不傳 Telegram，只顯示在她的頁面）。
-- 頁面：`site/family/stocks/`（我的股票＝持股＋關注、長線、短線、怎麼用），長線／短線沿用 `/apps/stocks/` 的程式，靠 `window.StocksLinks` 把「加入關注／記錄買進」導回家人版。
-
-### 開通步驟（Bow 做一次）
-
-1. Cloudflare → Workers & Pages → **my-bot** → 設定 → 網域與路由 → 新增「自訂網域」：`stock.bowsuuse.com`。
-2. Zero Trust → Access → 應用程式 → 新增 → 自行託管：名稱「家人股票」、網域 `stock.bowsuuse.com`（路徑留空＝整個網址）；工作階段時間建議 1 個月；登入方式只勾 **One-time PIN**；原則**新建**一條「family stocks」（動作 Allow，Include → Emails → 媽媽的 email）。存好後複製這個應用的 **AUD**。
-3. my-bot → 設定 → 變數與密碼，新增三個**密碼（Secret）**類型：`FAMILY_HOST`＝`stock.bowsuuse.com`、`ACCESS_AUD_FAMILY`＝上一步的 AUD、`FAMILY_EMAILS`＝媽媽的 email（多位用逗號）。
-4. 媽媽手機開 `https://stock.bowsuuse.com` → 輸入 email → 收信拿 6 位數驗證碼 → 登入後「加入主畫面」。
-5. 私人電腦（遠端桌面）雙擊 BOT 資料夾裡的 `python\install_stocks_task.cmd` 一次，盤中排程改成每 5 分鐘檢查（私有 repo 同步的那個 PR）。
+- 親友走**另一個網址**（例如 `stock.bowsuuse.com`），有自己的 Access 應用；**不要**把親友加進 bowsuuse.com 的 Access 應用（那裡有打卡、加班、今天、遠端桌面），也不要改共用的「only Bow」原則。
+- 伺服器（`src/lib/family.js`、`src/features/stocks-family.js`）三道關：親友 AUD（`ACCESS_AUD_FAMILY`）＋要有 email＋email 在 `FAMILY_EMAILS`。這個網址只有股票：讀全市場快照／K 線圖、讀寫**使用者自己的**設定、持股、關注；其他路由一律 404。
+- 關注股票的止跌／轉強訊號：私人電腦收盤後算好寫到 `stocks:signals:u:<親友代號>`（`PUT /api/stocks/signals?u=`，要上傳權杖），使用者的頁面最上面用藍色卡片顯示，跟紅色的停利停損提醒分開；只是參考訊號，不是買進建議。
+- 資料各自一份：親友的 KV key 是 `stocks:u:<email 雜湊>:presets|holdings|watch`、提醒狀態 `stocks:alerts:u:<雜湊>`，Bow 的 key 不變；盤中價格只回使用者自己的股票。私人電腦的服務權杖讀 `/api/stocks/user` 會多 `family`（Bow 的瀏覽器看不到），用來一起抓價、檢查使用者的停利停損提醒（不傳 Telegram，只顯示在使用者的頁面）。
+- 頁面：`site/family/stocks/`（我的股票＝持股＋關注、長線、短線、怎麼用），長線／短線沿用 `/apps/stocks/` 的程式，靠 `window.StocksLinks` 把「加入關注／記錄買進」導回親友版。
 
 ## 新增功能
 
@@ -127,20 +119,20 @@ node --test "test/*.test.mjs"
 ## 安全
 
 - 此儲存庫為公開，任何帳號、密碼、Token、公司內部網址、客戶資料都不可提交（`.gitignore` 已排除 `.env`；CI 敏感內容掃描會擋）。
-- 機密（`ACCESS_TEAM_DOMAIN`、`ACCESS_AUD`、`PUNCH_UPLOAD_TOKEN`、小工具用的 `ACCESS_AUD_WIDGET`、`WIDGET_CLIENT_IDS`、家人版的 `FAMILY_HOST`、`ACCESS_AUD_FAMILY`、`FAMILY_EMAILS`）用 `npx wrangler secret put` 設定，不寫在檔案裡（見 `wrangler.jsonc` 註解）。
+- 機密（`ACCESS_TEAM_DOMAIN`、`ACCESS_AUD`、`PUNCH_UPLOAD_TOKEN`、小工具用的 `ACCESS_AUD_WIDGET`、`WIDGET_CLIENT_IDS`、親友版的 `FAMILY_HOST`、`ACCESS_AUD_FAMILY`、`FAMILY_EMAILS`）用 `npx wrangler secret put` 設定，不寫在檔案裡（見 `wrangler.jsonc` 註解）。
 - 整個網站由 Cloudflare Access 保護；`/api/*` 另外驗證 Access JWT（只收 RS256、簽發者完全相符、必須有 exp），沒設定或驗證失敗一律拒絕；寫入再多一道上傳權杖。
 - 安全標頭在 `site/_headers`（靜態頁）與 `src/worker.js`（API 回應）。
 
 ## 行程頁掛在 /diary/
 
-- `bowsuuse.com/diary/*` 由 `src/features/diary-proxy.js` 先驗證 Access，再透過服務綁定 `DIARY_WEB` 轉給 diary-bot（同網域，手機主畫面 App 點過去不會跳出 App）。diary-bot 要設 `ACCESS_AUD_COCKPIT`（本站 Access 應用的 AUD），它自己處理 `/diary` 前綴。原本的 workers.dev 網址照舊（家人唯讀用）。
+- `bowsuuse.com/diary/*` 由 `src/features/diary-proxy.js` 先驗證 Access，再透過服務綁定 `DIARY_WEB` 轉給 diary-bot（同網域，手機主畫面 App 點過去不會跳出 App）。diary-bot 要設 `ACCESS_AUD_COCKPIT`（本站 Access 應用的 AUD），它自己處理 `/diary` 前綴。原本的 workers.dev 網址照舊（親友唯讀用）。
 
 ## 手機底部分頁列
 
 - `site/tabbar.js`＋`site/tabbar.css`：手機（寬度 < 900px）畫面最下面固定一條分頁列，只負責連結，不改頁面本身。
 - iPad（寬度 ≥ 900px 且觸控）：同一條分頁列變成左側 88px 直欄，「風格」按鈕移到直欄最下面；桌機（滑鼠）完全不變。
 - 目前載入的頁面：首頁（辦公室）、今天、服務狀態、排程任務、更多。行程頁在 diary-bot（私有 repo），之後同步一份過去。
-- `<html data-tab="today">` 指定目前分頁；沒寫就看網址猜。家人唯讀（`data-nav="viewer"`）不顯示。
+- `<html data-tab="today">` 指定目前分頁；沒寫就看網址猜。親友唯讀（`data-nav="viewer"`）不顯示。
 - 加班角標：`window.CockpitTabbar.badge('ot', 數量)`（今天頁讀 /api/today 後會呼叫）。
 - 「更多」頁 `site/apps/more/`：讀 /api/health 顯示各服務燈號，下面 9 格連到月報、客戶、派案匯入、遠端桌面、行事曆、郵件、操作手冊；「風格顏色」打開右上角風格選單，「編輯捷徑」連到 `/#edit`（首頁切到列表並打開編輯版面）。遠端桌面、行事曆、郵件的網址讀 `tiles.js`。
 - 「加班」連到行程頁網域的加班頁（diary-bot `/overtime`）；「更多」連到 `/apps/more/`。
