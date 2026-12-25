@@ -133,10 +133,10 @@
   }
 
   /** 資料時間：有新成交寫「盤中 HH:MM 更新」，否則寫「MM/DD 收盤資料」。
-   *  codes＝這一頁自己的持股＋關注；now＝毫秒（測試用）。手機小工具 src/features/stocks-widget.js 有同一套規則，要一起改 */
+   *  codes＝這一頁自己的持股＋關注；now＝毫秒（測試用）。手機小工具 src/features/stocks-widget.js 字樣相同（但不比價格），要一起改 */
   function timeText(quotes, marketDate, byCode, codes, now) {
     var at = String((quotes && quotes.at) || ""), day = at.slice(0, 10), wd = new Date(day + "T00:00:00Z").getUTCDay();
-    if (wd >= 1 && wd <= 5 && (!marketDate || day > marketDate) && newTrade(quotes.items || {}, byCode || {}, codes)) return "盤中 " + at.slice(11, 16) + " 更新";
+    if (at.length >= 16 && wd >= 1 && wd <= 5 && (!marketDate || day > marketDate) && newTrade(quotes.items || {}, byCode || {}, codes)) return "盤中 " + at.slice(11, 16) + " 更新";
     if (!marketDate) return "還沒有收盤資料";
     var tw = new Date((now == null ? Date.now() : now) + 8 * 3600e3), off = tw.getUTCDay() % 6 === 0;
     var late = tw.getUTCHours() >= 16 && marketDate < tw.toISOString().slice(0, 10);

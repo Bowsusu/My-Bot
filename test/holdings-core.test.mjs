@@ -73,18 +73,19 @@ async function pageText(file, { quotes, market, now }) {
   assert.deepEqual(errors, [], file);
   return String(nodes.when.textContent);
 }
-async function three(at, items, when, market = { date: DAY, stocks: STOCKS }) {
-  const quotes = at ? { at: at + ":00", items } : null, now = Date.parse(when + ":00+08:00");
+/** widget：小工具不比價格，只有休市日誤傳舊價格時會和網頁不同，才需要另外給 */
+async function three(at, items, when, market = { date: DAY, stocks: STOCKS }, widget) {
+  const quotes = at ? { at: at.length > 10 ? at + ":00" : at, items } : null, now = Date.parse(when + ":00+08:00");
   const [ov, fam] = await Promise.all(["apps/stocks/overview.js", "family/stocks/family.js"].map((f) => pageText(f, { quotes, market, now })));
   const w = buildStocksWidget({ ...USER, quotes, now, market: market && pickMarket(JSON.stringify(market), STOCKS.map((s) => s.code)) }).label;
-  assert.deepEqual([ov, w], [fam, fam], when);
+  assert.deepEqual([ov, w], [fam, widget || fam], when);
   return fam;
 }
 
 const OFF = "12/24 收盤資料（今天休市或還沒公布）", WEEKEND = "12/24 收盤資料（週末休市）", PLAIN = "12/24 收盤資料";
-for (const [name, items] of [["清單沒有報價", { 8801: { p: 10, chg: 1, pct: 11 } }], ["全部相同", SAME], ["混一檔冷門股", COLD]]) {
+for (const [name, items, reupload] of [["清單沒有報價", { 8801: { p: 10, chg: 1, pct: 11 } }], ["全部相同", SAME, true], ["混一檔冷門股", COLD, true]]) {
   test("資料時間三處一致：" + name + "，休市日、週末、週一開盤前都寫收盤日", async () => {
-    const at = "2026-12-25T09:00";
+    const at = "2026-12-24T13:30";   // 休市日不上傳，報價停在上個交易日
     assert.equal(await three(at, items, "2026-12-25T10:00"), PLAIN);
     assert.equal(await three(at, items, "2026-12-25T15:59"), PLAIN);
     assert.equal(await three(at, items, "2026-12-25T16:00"), OFF);
@@ -92,7 +93,10 @@ for (const [name, items] of [["清單沒有報價", { 8801: { p: 10, chg: 1, pct
     assert.equal(await three(at, items, "2026-12-26T10:00"), WEEKEND);
     assert.equal(await three(at, items, "2026-12-27T21:00"), WEEKEND);
     assert.equal(await three(at, items, "2026-12-28T08:50"), PLAIN);
-    assert.equal(await three("2026-12-28T09:05", items, "2026-12-28T09:05"), PLAIN);
+    // 休市日誤傳舊價格：網頁比價格認得出來；小工具只看日期，會寫盤中（QA 方案 A 的已知差異）
+    const bad = "2026-12-25T09:00", w = reupload && "盤中 09:00 更新";
+    for (const [when, want] of [["2026-12-25T10:00", PLAIN], ["2026-12-25T21:00", OFF], ["2026-12-26T10:00", WEEKEND], ["2026-12-28T08:50", PLAIN]])
+      assert.equal(await three(bad, items, when, undefined, w), want);
   });
 }
 
@@ -110,5 +114,6 @@ test("資料時間三處一致：快照沒載入", async () => {
   assert.equal(await three("2026-12-28T13:30", NEW, "2026-12-28T13:30", null), "盤中 13:30 更新");
   assert.equal(await three("2026-12-26T10:00", SAME, "2026-12-26T10:00", null), "還沒有收盤資料");
   assert.equal(await three("2026-12-28T13:30", {}, "2026-12-28T13:30", null), "還沒有收盤資料");
+  assert.equal(await three("2026-12-28", NEW, "2026-12-28T13:30", null), "還沒有收盤資料", "報價沒有時間");
   assert.equal(await three("", null, "2026-12-28T13:30", null), "還沒有收盤資料");
 });

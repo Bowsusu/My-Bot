@@ -27,8 +27,8 @@ test("最多 10 檔、名稱從盤中價格或持股來、不含成本張數", (
 
 test("收盤後顯示「12/16 收盤資料」；沒有資料也不壞", () => {
   const q = { at: "2026-12-16T13:30:00", items: { 2330: { p: 1, t: "收盤" } } };
-  assert.equal(quoteLabel(q, { date: "2026-12-16", items: {} }, ["2330"], Date.parse("2026-12-16T18:00:00+08:00")), "12/16 收盤資料");
-  assert.equal(quoteLabel(null, null, []), "還沒有收盤資料");
+  assert.equal(quoteLabel(q, "2026-12-16", ["2330"], Date.parse("2026-12-16T18:00:00+08:00")), "12/16 收盤資料");
+  assert.equal(quoteLabel(null, "", []), "還沒有收盤資料");
   const w = buildStocksWidget({ watch: null, quotes: null, holdings: null, alerts: null });
   assert.deepEqual(w, { label: "還沒有收盤資料", at: "", items: [], fired: [] });
 });
@@ -62,22 +62,33 @@ test("大尺寸用的欄位：漲跌金額、今天高低；最多 10 檔", () =
   assert.equal(v.items[2412].h, undefined);   // 高比低還低＝資料怪，不放
 });
 
-test("3 MB 快照只在需要時才讀：報價比快照新、或有股票缺報價；欄位不變", async () => {
-  const run = async (at, items) => {
+test("3 MB 快照只在缺報價時才讀：盤中有報價、空清單都只讀日期；欄位不變", async () => {
+  const run = async (at, items, codes = ["9901"]) => {
     const reads = [], kv = {
-      "stocks:watch": { codes: ["9901"] }, "stocks:quotes": { at, items }, "stocks:meta": { date: "2026-12-24" },
+      "stocks:watch": { codes }, "stocks:quotes": { at, items }, "stocks:meta": { date: "2026-12-24" },
       "stocks:market": { date: "2026-12-24", stocks: [{ code: "9901", name: "測試甲", close: 88, chg: 1.5, chg_pct: 1.7 }] },
     };
     const w = await loadStocksWidget({ PUNCH_KV: { get: async (k) => { reads.push(k); return kv[k] ? JSON.stringify(kv[k]) : null; } } });
     assert.deepEqual(Object.keys(w), ["label", "at", "items", "fired"]);
-    assert.equal(w.items[0].p, 88);
+    if (codes.length) assert.equal(w.items[0].p, 88);
     return { label: w.label, big: reads.includes("stocks:market") };
   };
-  const same = { 9901: { p: 88, chg: 1.5, pct: 1.7 } };
-  assert.equal((await run("2026-12-24T13:30:00", same)).big, false, "同一天");
-  assert.equal((await run("2026-12-26T09:00:00", same)).big, false, "週末");
-  assert.equal((await run("2026-12-24T13:30:00", {})).big, true, "缺報價");
-  const off = await run("2026-12-25T09:00:00", same);
-  assert.equal(off.big, true);
-  assert.match(off.label, /^12\/24 收盤資料/);
+  const quote = { 9901: { p: 88, chg: 1.5, pct: 1.7 } };
+  assert.deepEqual(await run("2026-12-28T10:30:00", quote), { label: "盤中 10:30 更新", big: false });
+  for (const [at, items, codes, big, why] of [["2026-12-24T13:30:00", quote, ["9901"], false, "同一天"], ["2026-12-26T09:00:00", quote, ["9901"], false, "報價日期是週末"],
+    ["2026-12-28T10:30:00", quote, [], false, "空清單"], ["2026-12-28T10:30:00", {}, ["9901"], true, "缺報價"]]) {
+    const r = await run(at, items, codes);
+    assert.equal(r.big, big, why);
+    assert.match(r.label, /^12\/24 收盤資料/, why);
+  }
+});
+
+test("小工具字樣：週末、休市日、報價沒有時間", () => {
+  const items = { 9901: { p: 88 } }, f = (at, when) => quoteLabel({ at, items }, "2026-12-24", ["9901"], Date.parse(when + ":00+08:00"));
+  const old = "2026-12-24T13:30:00";   // 休市日私人電腦不上傳，報價停在上個交易日
+  assert.equal(f(old, "2026-12-25T10:00"), "12/24 收盤資料");
+  assert.equal(f(old, "2026-12-25T21:00"), "12/24 收盤資料（今天休市或還沒公布）");
+  assert.equal(f(old, "2026-12-26T10:00"), "12/24 收盤資料（週末休市）");
+  assert.equal(f("2026-12-26T09:00:00", "2026-12-26T10:00"), "12/24 收盤資料（週末休市）");
+  assert.equal(f("2026-12-28", "2026-12-28T10:00"), "12/24 收盤資料");
 });
