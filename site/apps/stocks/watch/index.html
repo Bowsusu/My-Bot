@@ -1,58 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-tab="stock">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="/apps/today/manifest.webmanifest" crossorigin="use-credentials">
-<meta name="theme-color" content="#0B1120">
-<link rel="apple-touch-icon" href="/icons/cockpit-180.png">
-<meta name="apple-mobile-web-app-title" content="工作艙">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>關注清單｜數位工作艙</title>
-<link rel="icon" href="/icons/cockpit-192.png" sizes="192x192">
-<link rel="stylesheet" href="/tabbar.css">
-<link rel="stylesheet" href="/cockpit.css">
-<link rel="stylesheet" href="/apps/stocks/common/stocks.css">
-<link rel="stylesheet" href="/apps/stocks/common/stocks-detail.css">
-<link rel="stylesheet" href="watch.css">
-<script src="/cockpit-nav.js"></script>
-<script src="/tabbar.js" defer></script>
+<script>location.replace("/apps/stocks/#watch");</script>
+<noscript><meta http-equiv="refresh" content="0;url=/apps/stocks/#watch"></noscript>
 </head>
-<body>
-<main class="st st-narrow">
- <div class="st-headbar">
-  <header class="st-head"><small id="when">股票 · 讀取中…</small><h1>關注清單</h1></header>
-  <nav class="st-sub" id="stSub" data-on="watch"></nav>
- </div>
- <div class="st-topbars">
-  <div id="stGiraffe" class="st-guard" hidden></div>
-  <div id="stDisc"></div>
- </div>
- <div id="stMkt"></div>
- <form class="st-wadd" id="addForm" autocomplete="off"><label><span class="st-sr">加入股票</span><input class="st-in" id="addIn" list="stCodes" placeholder="輸入代號或名稱，例如 2330"></label><button type="submit" class="st-btn2 p">加入</button></form>
- <datalist id="stCodes"></datalist>
- <p class="st-err" id="addErr" role="alert"></p>
- <section class="st-panel st-wbox" aria-label="關注的股票">
-  <div class="st-whead"><span id="wCount"></span><span>前 6 檔顯示在小工具</span></div>
-  <label class="st-freq"><span>盤中更新頻率</span><select class="st-in" id="freq"><option value="5">每 5 分鐘</option><option value="15">每 15 分鐘</option><option value="30">每 30 分鐘</option><option value="60">每 60 分鐘</option></select></label>
-  <div class="st-wtbl-hd" aria-hidden="true"><span>排序</span><span>股票／一句話</span><span>近 3 個月</span><span>現價／漲跌</span><span></span></div>
-  <ul class="st-wlist" id="list" aria-live="polite"></ul>
- </section>
- <p class="st-note st-wnote">盤中（週一到五 9:00–13:30）依上面的頻率更新，會比看盤軟體慢；收盤後再更新一次正式收盤價。用 ▲▼ 調整順序。</p>
-</main>
-<script src="/apps/stocks/common/nav.js"></script>
-<script src="/apps/stocks/common/stocks-core.js"></script>
-<script src="/apps/stocks/common/stocks-data.js"></script>
-<script src="/apps/stocks/common/stocks-market-bar.js"></script>
-<script src="/apps/stocks/common/stocks-advice.js"></script>
-<script src="/apps/stocks/common/stocks-ui.js"></script>
-<script src="/apps/stocks/common/stocks-exdiv.js"></script>
-<script src="/apps/stocks/common/stocks-divhist.js"></script>
-<script src="/apps/stocks/common/stocks-chips.js"></script>
-<script src="/apps/stocks/common/stocks-chart.js"></script>
-<script src="/apps/stocks/common/stocks-detail.js"></script>
-<script src="/apps/stocks/common/holdings-core.js"></script>
-<script src="watch.js"></script>
-</body>
+<body><p><a href="/apps/stocks/#watch">關注清單已經搬到「股票・總覽」，點這裡過去</a></p></body>
 </html>

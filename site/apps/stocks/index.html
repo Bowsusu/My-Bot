@@ -1,9 +1,69 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-tab="stock">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=/apps/stocks/long/">
-<title>股票｜數位工作艙</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/apps/today/manifest.webmanifest" crossorigin="use-credentials">
+<meta name="theme-color" content="#0B1120">
+<link rel="apple-touch-icon" href="/icons/cockpit-180.png">
+<meta name="apple-mobile-web-app-title" content="工作艙">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>股票總覽｜數位工作艙</title>
+<link rel="icon" href="/icons/cockpit-192.png" sizes="192x192">
+<link rel="stylesheet" href="/tabbar.css">
+<link rel="stylesheet" href="/cockpit.css">
+<link rel="stylesheet" href="/apps/stocks/common/stocks.css">
+<link rel="stylesheet" href="/apps/stocks/common/stocks-detail.css">
+<link rel="stylesheet" href="/apps/stocks/hold-sheet.css">
+<link rel="stylesheet" href="/apps/stocks/overview.css">
+<script src="/cockpit-nav.js"></script>
+<script src="/tabbar.js" defer></script>
 </head>
-<body><a href="/apps/stocks/long/">股票</a></body>
+<body>
+<main class="st ov">
+ <div class="ov-top">
+  <header class="st-head"><small id="when">讀取中…</small><h1>股票</h1></header>
+  <nav class="st-sub" id="stSub" data-on="overview"></nav>
+  <div class="ov-mkt" id="ovMkt" role="status" hidden></div>
+  <div id="stGiraffe" class="st-guard" hidden></div>
+  <section class="ov-stat ov-total" aria-label="目前總損益"><span class="st-k">目前總損益</span><b id="ovAmt" class="ov-num">—</b><small id="ovSub"></small></section>
+  <section class="ov-stat ov-wide" aria-label="投入成本"><span class="st-k">投入成本</span><b id="ovCost" class="ov-num">—</b></section>
+  <section class="ov-stat ov-wide" aria-label="現在市值"><span class="st-k">現在市值</span><b id="ovValue" class="ov-num">—</b></section>
+  <section class="ov-stat ov-attn" aria-label="今天要注意"><span class="st-k">今天要注意</span><div class="ov-pills" id="ovAttn"></div></section>
+ </div>
+
+ <section class="ov-panel" id="holdings" aria-labelledby="hTitle">
+  <div class="ov-head"><h2 id="hTitle">我的持股</h2><small id="hCount"></small><button type="button" class="st-btn2 p" id="addBtn">＋ 記錄<span class="ov-w">買進</span></button></div>
+  <div id="hBody" aria-live="polite"><div class="st-msg">讀取中…</div></div>
+ </section>
+
+ <section class="ov-panel" id="watch" aria-labelledby="wTitle">
+  <div class="ov-head"><h2 id="wTitle">關注清單</h2><small id="wCount"></small>
+   <button type="button" class="st-btn2 ov-addtg" id="wAddTg" aria-expanded="false" aria-controls="addForm">＋ 加入</button>
+   <form class="ov-add" id="addForm" autocomplete="off"><input class="st-in" id="addIn" list="ovCodes" aria-label="加入關注：代號或名稱" placeholder="輸入代號或名稱加入"><button type="submit" class="st-btn2">加入</button></form>
+  </div>
+  <datalist id="ovCodes"></datalist>
+  <p class="st-err" id="addErr" role="alert"></p>
+  <div id="wBody" aria-live="polite"><div class="st-msg">讀取中…</div></div>
+ </section>
+ <p class="st-note ov-foot">⚠ 只是篩選參考，不是買賣建議，也不保證賺錢。損益未扣手續費與稅，紅色＝漲、賺，綠色＝跌、賠。點任一列開個股詳細（K 線、籌碼、現在該怎麼辦、編輯／賣出都在裡面）。</p>
+</main>
+<div class="st-sheet-bg" id="sheetBg" hidden></div>
+<section class="st-sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden></section>
+<script src="/apps/stocks/common/nav.js"></script>
+<script src="/apps/stocks/common/stocks-core.js"></script>
+<script src="/apps/stocks/common/stocks-data.js"></script>
+<script src="/apps/stocks/common/stocks-market-bar.js"></script>
+<script src="/apps/stocks/common/stocks-advice.js"></script>
+<script src="/apps/stocks/common/stocks-ui.js"></script>
+<script src="/apps/stocks/common/stocks-exdiv.js"></script>
+<script src="/apps/stocks/common/stocks-divhist.js"></script>
+<script src="/apps/stocks/common/stocks-chips.js"></script>
+<script src="/apps/stocks/common/stocks-chart.js"></script>
+<script src="/apps/stocks/common/stocks-detail.js"></script>
+<script src="/apps/stocks/common/holdings-core.js"></script>
+<script src="/apps/stocks/hold-sheet.js"></script>
+<script src="/apps/stocks/overview.js"></script>
+</body>
 </html>

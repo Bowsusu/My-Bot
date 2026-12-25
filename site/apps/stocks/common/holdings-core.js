@@ -75,6 +75,55 @@
     return "還沒觸發・" + parts.join("・") + "・盤中與收盤後都會檢查";
   }
 
-  root.HoldingsCore = { ruleSig: ruleSig, nowPrice: nowPrice, qtyText: qtyText, pl: pl, total: total, fired: fired,
+  /** 漲跌：跟 nowPrice 用同一個來源（盤中就用盤中的漲跌）。回傳 {chg, pct}，沒有就是 null */
+  function change(code, stock, quotes, marketDate) {
+    var np = nowPrice(code, stock, quotes, marketDate);
+    if (!np) return { chg: null, pct: null };
+    var q = np.src === "intraday" ? quotes.items[code] : null;
+    if (!q) return { chg: n(stock.chg), pct: n(stock.chg_pct) };
+    var chg = n(q.chg), pct = n(q.pct);
+    if (chg == null && pct != null) chg = r2(q.p - q.p / (1 + pct / 100));
+    return { chg: chg, pct: pct };
+  }
+
+  /** 配息欄：30 天內要除權息的優先（soon），沒有就用上次配息（last）；都沒有回 null。today 是 YYYY-MM-DD */
+  function dividend(stock, today) {
+    if (!stock) return null;
+    var e = stock.exdiv, h = stock.divh;
+    if (e && e.d && root.StocksExdiv) {
+      var days = Math.round((Date.parse(e.d) - Date.parse(today)) / 864e5);
+      if (days >= 0 && days <= 30) return { kind: "soon", text: root.StocksExdiv.tag(e) };
+    }
+    if (h && h.d && root.StocksDivhist) {
+      var a = String(h.d).split("-");
+      return { kind: "last", text: "上次 " + (+a[1]) + "/" + (+a[2]) + (h.k === "權" ? " 配股" : " 配 " + root.StocksDivhist.what(h)) };
+    }
+    return null;
+  }
+
+  /** 已觸發的短標籤：「已觸發停利 90」「已觸發跌破季線」 */
+  function firedText(h, a) {
+    var r = h.rules || {};
+    if (a.kind === "ma") return "已觸發跌破" + (MA_NAME[r.ma] || "均線");
+    return "已觸發" + (KIND[a.kind] || "提醒") + (n(r[a.kind]) ? " " + r[a.kind] : "");
+  }
+
+  /** 「今天要注意」：各種已觸發幾筆＋持股與關注裡 30 天內要除權息幾檔（同一檔只算一次） */
+  function attention(holds, alerts, codes, byCode, today) {
+    var out = [], cnt = {}, seen = {}, div = 0;
+    holds.forEach(function (h) { var a = fired(h, alerts); if (a) cnt[a.kind] = (cnt[a.kind] || 0) + 1; });
+    ["tp", "sl", "ma"].forEach(function (k) { if (cnt[k]) out.push({ kind: "fired", text: "已觸發" + KIND[k] + " " + cnt[k] }); });
+    holds.map(function (h) { return h.code; }).concat(codes).forEach(function (c) {
+      if (seen[c]) return;
+      seen[c] = true;
+      var d = dividend(byCode[c], today);
+      if (d && d.kind === "soon") div++;
+    });
+    if (div) out.push({ kind: "div", text: "30 天內除息 " + div });
+    return out;
+  }
+
+  root.HoldingsCore = { change: change, dividend: dividend, firedText: firedText, attention: attention,
+    ruleSig: ruleSig, nowPrice: nowPrice, qtyText: qtyText, pl: pl, total: total, fired: fired,
     ruleChips: ruleChips, statusText: statusText, fmtPct: fmtPct, MA_NAME: MA_NAME, KIND: KIND };
 })(typeof window !== "undefined" ? window : globalThis);
