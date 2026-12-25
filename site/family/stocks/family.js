@@ -17,6 +17,8 @@
   }
   function numTrim(v) { return String(Math.round(v * 10000) / 10000); }
 
+  function taiwanToday() { return new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); }
+
   function headerTimeText(quotes, marketDate) {
     var live = quotes && quotes.at && (!marketDate || String(quotes.at).slice(0, 10) > marketDate);
     if (live) return "盤中 " + String(quotes.at).slice(11, 16) + " 更新";
@@ -24,24 +26,63 @@
     return "家人版";
   }
 
-  /** 合併持股與關注清單成同一份清單（去重、保有順序，有買的附帶 hold） */
+  /** 合併持股與關注清單成同一份清單（去重、保有順序，同一代號多筆買進全收進 holds） */
   function mergeStocks(holdingsItems, watchCodes) {
-    var holdByCode = {};
+    var holdsByCode = {};
     (holdingsItems || []).forEach(function (h) {
-      if (h && h.code && !holdByCode[h.code]) holdByCode[h.code] = h;
+      if (!h || !h.code) return;
+      if (!holdsByCode[h.code]) holdsByCode[h.code] = [];
+      holdsByCode[h.code].push(h);
     });
     var seen = {}, out = [];
     (watchCodes || []).forEach(function (c) {
       if (!c || seen[c]) return;
       seen[c] = true;
-      out.push({ code: c, hold: holdByCode[c] || null });
+      var list = holdsByCode[c] || [];
+      out.push({ code: c, hold: list[0] || null, holds: list });
     });
     (holdingsItems || []).forEach(function (h) {
       if (!h || !h.code || seen[h.code]) return;
       seen[h.code] = true;
-      out.push({ code: h.code, hold: h });
+      var list = holdsByCode[h.code] || [h];
+      out.push({ code: h.code, hold: list[0] || null, holds: list });
     });
     return out;
+  }
+
+  /** 將同代號多筆持股合併成一筆總計（總股數與加權平均成本，供個股頁一次算出總張數與總損益） */
+  function combineHoldings(holds) {
+    var list = (holds || []).filter(function (h) { return h && h.shares > 0; });
+    if (!list.length) return (holds && holds[0]) || null;
+    if (list.length === 1) return list[0];
+    var totalShares = 0, totalCost = 0;
+    list.forEach(function (h) {
+      totalShares += h.shares;
+      totalCost += (numVal(h.price) || 0) * h.shares;
+    });
+    var first = list[0];
+    return {
+      id: first.id,
+      code: first.code,
+      name: first.name,
+      date: first.date,
+      horizon: first.horizon,
+      shares: totalShares,
+      price: totalShares > 0 ? totalCost / totalShares : first.price,
+      rules: {},
+      count: list.length
+    };
+  }
+
+  /** 單列漲跌：盤中報價優先交給 HoldingsCore.change()（只有 pct 時會反推漲跌元） */
+  function rowChange(code, stock, quotes, marketDate, H) {
+    if (H && typeof H.change === "function") return H.change(code, stock, quotes, marketDate);
+    var np = H && typeof H.nowPrice === "function" ? H.nowPrice(code, stock, quotes, marketDate) : null;
+    if (!np) return { chg: null, pct: null };
+    var q = np.src === "intraday" ? quotes && quotes.items && quotes.items[code] : null;
+    return q
+      ? { chg: numVal(q.chg), pct: numVal(q.pct) }
+      : { chg: numVal(stock && stock.chg), pct: numVal(stock && stock.chg_pct) };
   }
 
   /** 合併到價提醒與止跌／轉強訊號，全部輸出統一格式的純白話項目（不含成本／賺賠） */
@@ -104,13 +145,16 @@
     return out;
   }
 
-  /** 從關注清單取出 30 天內即將除權息項目，依日期由近到遠排序 */
-  function buildExdivItems(mergedList, byCode, Exdiv) {
+  /** 從關注清單取出今天起 0～30 天內即將除權息項目，依日期由近到遠排序 */
+  function buildExdivItems(mergedList, byCode, Exdiv, todayIso) {
     var out = [];
+    var todayMs = Date.parse(todayIso || taiwanToday());
     (mergedList || []).forEach(function (row) {
       var s = byCode && byCode[row.code];
       if (!s || !s.exdiv || !s.exdiv.d) return;
       var e = s.exdiv;
+      var days = Math.round((Date.parse(e.d) - todayMs) / 864e5);
+      if (!isFinite(days) || days < 0 || days > 30) return;
       var title = e.k === "權" ? "除權" : e.k === "權息" ? "除權息" : "配息";
       var amt = numVal(e.cash) != null
         ? "，每股 " + numTrim(e.cash) + " 元"
@@ -132,6 +176,8 @@
   root.FamilyStockCore = {
     headerTimeText: headerTimeText,
     mergeStocks: mergeStocks,
+    combineHoldings: combineHoldings,
+    rowChange: rowChange,
     buildStatusItems: buildStatusItems,
     buildExdivItems: buildExdivItems
   };
@@ -190,7 +236,7 @@
     var limit = 6;
     var visible = (!S.showAllStocks && merged.length > limit) ? merged.slice(0, limit) : merged;
     var list = el("div", "fam-list");
-    visible.forEach(function (entry) { list.appendChild(stockRow(entry.code, entry.hold)); });
+    visible.forEach(function (entry) { list.appendChild(stockRow(entry.code, entry.hold, entry.holds)); });
     box.appendChild(list);
     if (merged.length > limit) {
       var toggle = el("button", "fam-more fam-more-list", S.showAllStocks ? "收合清單" : "看全部 " + merged.length + " 檔 ›");
@@ -200,33 +246,36 @@
     }
   }
 
-  function stockRow(code, h) {
+  function stockRow(code, h, holds) {
+    var list = holds && holds.length ? holds : (h ? [h] : []);
     var s = S.byCode[code];
     var np = H.nowPrice(code, s, S.user.quotes, md());
-    var q = S.user.quotes && S.user.quotes.items && S.user.quotes.items[code];
-    var intra = np && np.src === "intraday" && q;
-    var chg = intra ? q.chg : s ? s.chg : null;
-    var pct = intra ? q.pct : s ? s.chg_pct : null;
-    var cls = chg > 0 ? "up" : chg < 0 ? "down" : "flat";
-    var name = (s && s.name) || (h && h.name) || (q && q.n) || code;
+    var c = rowChange(code, s, S.user.quotes, md(), H);
+    var chg = c.chg, pct = c.pct;
+    var ref = chg != null ? chg : pct;
+    var cls = ref > 0 ? "up" : ref < 0 ? "down" : "flat";
+    var name = (s && s.name) || (h && h.name) || (S.user.quotes && S.user.quotes.items && S.user.quotes.items[code] && S.user.quotes.items[code].n) || code;
 
     var row = el("button", "fam-row");
     row.type = "button";
     var left = el("div", "fam-row-l");
     left.appendChild(el("span", "fam-row-name", name));
     left.appendChild(el("span", "fam-row-code fam-hide-m", code));
-    if (h) left.appendChild(el("span", "fam-tag", "我有買"));
+    if (list.length) left.appendChild(el("span", "fam-tag", list.length > 1 ? "我有買 " + list.length + " 筆" : "我有買"));
 
     var right = el("div", "fam-row-r");
     right.appendChild(el("span", "fam-row-px", np ? fmt(np.p) : "—"));
-    var chgTxt = chg == null
+    var chgTxt = chg == null && pct == null
       ? "—"
-      : (chg > 0 ? "▲ " : chg < 0 ? "▼ " : "") + fmt(Math.abs(chg)) + (pct != null ? "（" + fmt(Math.abs(pct), 1) + "%）" : "");
+      : chg == null
+        ? (pct > 0 ? "▲ " : pct < 0 ? "▼ " : "") + fmt(Math.abs(pct), 1) + "%"
+        : (chg > 0 ? "▲ " : chg < 0 ? "▼ " : "") + fmt(Math.abs(chg)) + (pct != null ? "（" + fmt(Math.abs(pct), 1) + "%）" : "");
     right.appendChild(el("span", "fam-row-chg " + cls, chgTxt));
 
     add(row, left, right, el("span", "fam-row-go", "›"));
     row.addEventListener("click", function () {
-      if (s) openStock(code, h);
+      if (s) openStock(code, list);
+      else if (list.length > 1) openLotPickerSheet(list);
       else if (h) openSheet({ hold: h });
       else openMissingWatchSheet(code, name);
     });
@@ -268,7 +317,7 @@
   function renderDividends(merged) {
     var box = $("divCard");
     box.textContent = "";
-    var list = buildExdivItems(merged, S.byCode, root.StocksExdiv);
+    var list = buildExdivItems(merged, S.byCode, root.StocksExdiv, taiwanToday());
     $("divMeta").textContent = list.length > 1 ? list.length + " 檔" : "";
     if (!list.length) {
       var empty = el("div", "fam-div-card is-empty");
@@ -301,12 +350,13 @@
     return D.save("holdings", { items: list }).then(function (j) { S.user.holdings = j.holdings; });
   }
 
-  // ---- 個股詳細頁（沿用共用 StocksDetail，傳入 onEdit 讓「你的持股」可開家人修改抽屜）----
-  function openStock(code, holdArg) {
+  // ---- 個股詳細頁（沿用共用 StocksDetail，傳入 onEdit；同代號多筆持股在頁內列出各筆編輯）----
+  function openStock(code, holdsArg) {
     var s = S.byCode[code];
     if (!s) return;
-    var hold = holdArg || null;
-    if (!hold) items().forEach(function (h) { if (h.code === code && !hold) hold = h; });
+    var holds = Array.isArray(holdsArg) ? holdsArg.slice() : (holdsArg ? [holdsArg] : []);
+    if (!holds.length) items().forEach(function (h) { if (h.code === code) holds.push(h); });
+    var hold = combineHoldings(holds);
     var side = hold && hold.horizon === "short" ? "short" : "long";
     var np = H.nowPrice(code, s, S.user.quotes, md());
     root.StocksDetail.open({
@@ -340,9 +390,61 @@
           }).catch(function (e) { btn.textContent = "沒加成功：" + e.message; btn.disabled = false; });
         },
         buyHref: function () { return "/family/stocks/?add=" + encodeURIComponent(code) + "&h=" + side; },
-        onEdit: hold ? function (h) { setTimeout(function () { openSheet({ hold: h }); }, 40); } : null
+        onEdit: holds.length > 1
+          ? function () { setTimeout(function () { openLotPickerSheet(holds); }, 40); }
+          : (holds.length === 1 ? function (h) { setTimeout(function () { openSheet({ hold: h }); }, 40); } : null)
       }
     });
+
+    if (holds.length > 1) {
+      var mineSec = document.querySelector(".sd-wrap .sd-mine");
+      if (mineSec) {
+        Array.prototype.slice.call(mineSec.querySelectorAll("p, button.st-btn2")).forEach(function (n) { n.remove(); });
+        var lotsBox = el("div", "fam-lots");
+        holds.forEach(function (lot, idx) {
+          var row = el("div", "fam-lot");
+          var info = el("div", "fam-lot-info");
+          var rules = H.ruleChips(lot, s);
+          var desc = "第 " + (idx + 1) + " 筆：" + H.qtyText(lot.shares) + "・買在 " + fmt(lot.price) + " 元";
+          info.appendChild(el("div", "fam-lot-main", desc));
+          if (rules.length) info.appendChild(el("div", "fam-lot-sub", "提醒：" + rules.join("、")));
+          var editBtn = el("button", "fam-lot-btn", "編輯／刪除");
+          editBtn.type = "button";
+          editBtn.addEventListener("click", function () {
+            root.StocksDetail.close();
+            setTimeout(function () { openSheet({ hold: lot }); }, 40);
+          });
+          add(row, info, editBtn);
+          lotsBox.appendChild(row);
+        });
+        mineSec.appendChild(lotsBox);
+      }
+    }
+  }
+
+  function openLotPickerSheet(holds) {
+    closeSheet();
+    sheet = el("div");
+    var bg = el("div", "fam-sheet-bg");
+    bg.addEventListener("click", closeSheet);
+    var box = el("div", "fam-sheet");
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    var name = (holds[0] && (holds[0].name || holds[0].code)) || "";
+    add(box, el("h2", null, "要修改哪一筆？" + (name ? "（" + name + "）" : "")));
+    holds.forEach(function (lot, idx) {
+      var b = el("button", "fam-btn", "第 " + (idx + 1) + " 筆：" + H.qtyText(lot.shares) + "・買在 " + fmt(lot.price) + " 元");
+      b.type = "button";
+      b.addEventListener("click", function () { openSheet({ hold: lot }); });
+      box.appendChild(b);
+    });
+    var cancel = el("button", "fam-btn s", "取消");
+    cancel.type = "button";
+    cancel.addEventListener("click", closeSheet);
+    box.appendChild(cancel);
+    add(sheet, bg, box);
+    document.body.appendChild(sheet);
+    cancel.focus();
   }
 
   // ---- 加一檔／修改（底部彈出）----

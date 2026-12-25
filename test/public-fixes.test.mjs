@@ -5,20 +5,21 @@ import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
-const KEY = "portal.tiles.v1", SEEN = "portal.tiles.seen";
-const tile = (id) => ({ id, name: id, desc: "", url: "https://example.com/", grp: "測試", icon: "link", c: "#2563eb" });
+const KEY = "portal.tiles.v1", SEEN = "portal.tiles.seen", MIG = "portal.tiles.migrated";
+const tile = (id, url = "https://example.com/") => ({ id, name: id, desc: "", url, grp: "測試", icon: "link", c: "#2563eb" });
 
 // 只跑 portal.js 從開頭到「讀取磚塊」為止（後面是畫面互動，需要瀏覽器）
 const src = read("site/portal.js");
-const head = src.slice(0, src.indexOf("function save()")) + "\nglobalThis.out=tiles.map(t=>t.id)}";
-function open(store, defaults) {
+const head = src.slice(0, src.indexOf("function save()")) + "\nglobalThis.out=tiles}";
+function openTiles(store, defaults) {
   const sb = {
-    window: { PORTAL_TILES: defaults.map(tile) },
+    window: { PORTAL_TILES: defaults.map((d) => (typeof d === "string" ? tile(d) : d)) },
     localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } },
   };
   vm.runInNewContext(head, sb);
-  return [...sb.out];
+  return JSON.parse(JSON.stringify(sb.out));
 }
+const open = (store, defaults) => openTiles(store, defaults).map((t) => t.id);
 
 test("磚塊：舊清單第一次補記時不補回已刪的，之後重新整理也不補回，順序保留", () => {
   const store = { [KEY]: JSON.stringify(["c", "a"].map(tile)) };
@@ -55,8 +56,49 @@ test("今天頁離線：會用到的角色圖都在快取清單裡，檔案也�
   for (const u of used) assert.ok(existsSync(new URL("../site" + u, import.meta.url)), u);
 });
 
-test("頂欄：行程、報帳等連到同網域的 /diary，不再跳到 workers.dev", () => {
+test("頂欄：行程、報帳等連到同網域的 /diary，不再跳到 workers.dev；股票入口改連總覽", () => {
   const nav = read("site/cockpit-nav.js");
   assert.doesNotMatch(nav, /workers\.dev/);
   assert.match(nav, /HOME = "https:\/\/bowsuuse\.com", DIARY = HOME \+ "\/diary"/);
+  assert.match(nav, /\["股票",\s*HOME \+ "\/apps\/stocks\/"\]/);
+  const tiles = read("site/tiles.js");
+  assert.match(tiles, /id:'stocks'[^}]*url:'https:\/\/bowsuuse\.com\/apps\/stocks\/'/);
+});
+
+test("磚塊升級：舊存檔股票磚塊從 /apps/stocks/long/ 改為總覽，順序與其他/已刪磚塊不變", () => {
+  const defaults = [tile("a"), tile("b"), tile("stocks", "https://bowsuuse.com/apps/stocks/")];
+  const saved = [
+    tile("stocks", "https://bowsuuse.com/apps/stocks/long/"),
+    tile("custom", "https://bowsuuse.com/apps/stocks/long/"),
+    tile("a", "https://example.com/a"),
+  ];
+  const store = { [KEY]: JSON.stringify(saved) };
+  const got = openTiles(store, defaults);
+  assert.deepEqual(got.map((t) => t.id), ["stocks", "custom", "a"]);
+  assert.equal(got[0].url, "https://bowsuuse.com/apps/stocks/");
+  assert.equal(got[1].url, "https://bowsuuse.com/apps/stocks/long/");
+  assert.equal(JSON.parse(store[KEY])[0].url, "https://bowsuuse.com/apps/stocks/");
+  assert.ok(JSON.parse(store[MIG]).includes("stocks-overview"));
+  // 重新載入仍保留原樣，已刪除的 b 不會被補回
+  assert.deepEqual(open(store, defaults), ["stocks", "custom", "a"]);
+});
+
+test("磚塊升級：只改一次，使用者之後自訂或改回的連結不會再被覆寫", () => {
+  const defaults = [tile("stocks", "https://bowsuuse.com/apps/stocks/")];
+  const store = {
+    [KEY]: JSON.stringify([tile("stocks", "https://bowsuuse.com/apps/stocks/long/")]),
+    [SEEN]: JSON.stringify(["stocks"]),
+  };
+  assert.equal(openTiles(store, defaults)[0].url, "https://bowsuuse.com/apps/stocks/");
+  // 模擬使用者在編輯版面改回長線或自訂連結
+  store[KEY] = JSON.stringify([tile("stocks", "https://bowsuuse.com/apps/stocks/long/")]);
+  assert.equal(openTiles(store, defaults)[0].url, "https://bowsuuse.com/apps/stocks/long/");
+  assert.equal(JSON.parse(store[KEY])[0].url, "https://bowsuuse.com/apps/stocks/long/");
+});
+
+test("磚塊升級：已刪除股票磚塊的舊裝置不會被補回", () => {
+  const defaults = [tile("a"), tile("stocks", "https://bowsuuse.com/apps/stocks/")];
+  const store = { [KEY]: JSON.stringify([tile("a")]), [SEEN]: JSON.stringify(["a", "stocks"]) };
+  assert.deepEqual(open(store, defaults), ["a"]);
+  assert.deepEqual(open(store, defaults), ["a"]);
 });
