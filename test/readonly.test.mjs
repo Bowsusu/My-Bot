@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { UPLOAD_TOKEN, makeToken, makeEnv, fakeKV, req } from "./helpers.mjs";
 import worker from "../src/worker.js";
+import { checkRoute } from "../src/lib/owner.js";
 
 const RO = "readonly-id.access";
 const WIDGET = "widget-id.access";
@@ -86,6 +87,40 @@ test("名單沒設、空的、或不在名單：和沒有這個功能時一樣",
   assert.equal((await call("/api/health", { token: await service("someone.access") })).status, 403);
   assert.equal((await call("/api/health", { token: await service(RO + "x") })).status, 403);
   assert.equal((await call("/api/health", { token: await makeToken({ email: undefined }) })).status, 403);
+});
+
+test("設了本人名單：唯讀權杖照樣能讀，寫入和行程頁仍是 403，其他人的結果不變", async () => {
+  const { call, writes, diary } = setup({ OWNER_EMAILS: "owner@example.com" });
+  const token = await service(RO);
+  for (const p of READ) assert.equal((await call(p, { token })).status, 200, p);
+  for (const method of ["POST", "PUT", "PATCH", "DELETE"])
+    for (const p of ["/api/health", "/api/stocks/holdings"])
+      assert.equal((await call(p, { method, token, upload: UPLOAD_TOKEN, body: {} })).status, 403, method + " " + p);
+  assert.equal((await call("/diary/", { token })).status, 403);
+  assert.equal((await call("/api/health", { token: await makeToken() })).status, 200);
+  assert.equal((await call("/api/health", { token: await makeToken({ email: "x@example.com" }) })).status, 403);
+  assert.deepEqual([writes, diary], [[], []]);
+});
+
+test("不在名單的服務權杖：有沒有設唯讀名單、本人名單，結果都一樣", async () => {
+  const token = await service(PC);
+  const cases = [...READ, "/api/new", "/diary/", "/api/widget"].map((p) => [p, "GET"]).concat([["/api/health", "PUT"], ["/api/stocks/watch", "PUT"]]);
+  const run = async (extra) => {
+    const { call } = setup(extra), out = [];
+    for (const [p, method] of cases)
+      out.push((await call(p, { method, token, ...(method === "PUT" ? { upload: UPLOAD_TOKEN, body: { checks: [] } } : {}) })).status);
+    return out;
+  };
+  const before = await run({ READONLY_CLIENT_IDS: undefined });
+  assert.deepEqual(before, [403, 403, 403, 403, 403, 403, 403, 200, 403, 200, 403, 200, 403]);
+  assert.deepEqual(await run(), before);
+  assert.deepEqual(await run({ OWNER_EMAILS: "owner@example.com" }), before);
+});
+
+test("路由檢查自己也會擋唯讀身分的寫入和沒列到的路徑（第二道）", () => {
+  assert.doesNotThrow(() => checkRoute("readonly", {}, "GET", "/api/health"));
+  assert.throws(() => checkRoute("readonly", {}, "PUT", "/api/health"), /唯讀權杖不能寫入/);
+  assert.throws(() => checkRoute("readonly", {}, "GET", "/api/new"), /唯讀權杖不能使用/);
 });
 
 test("本人、小工具、私人電腦的行為不變", async () => {
