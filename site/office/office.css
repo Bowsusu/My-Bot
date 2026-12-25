@@ -1,108 +1,137 @@
-/* 虛擬辦公室（首頁的「辦公室模式」）：科技風，固定深色，不跟隨全站風格。只管 #office 區塊。
-   body.office-on：辦公室模式，收起原本的首頁（磚塊、儀表板）；列表模式時這整塊隱藏。 */
-body.office-on{background:#060a13}
+/* 虛擬辦公室（風格 B：午夜藍綠精密駕駛艙，雙層表面與 1px 結構邊框，深淺雙主題支援，角色原圖無濾鏡變色） */
+body.office-on,html.office-pre body{background:var(--c-bg,#0B1120)}
 body.office-on>header.band,body.office-on>main.band,html.office-pre body>header.band,html.office-pre body>main.band{display:none}
-html.office-pre body{background:#060a13}
-#office{--cy:#22d3ee;--ink:#e2e8f0;--mute:#94a3b8;--gold:#fbbf24;font-family:"Space Grotesk","Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:#060a13;padding:20px max(3vw,14px) 32px}
+#office{font-family:var(--font-sans,system-ui,sans-serif);color:var(--c-text,#F1F5F9);background:var(--c-bg,#0B1120);padding:18px max(3vw,18px) 32px}
 #office[hidden]{display:none}
 #office *{box-sizing:border-box}
 #office .ow{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-#office .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
-#office .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-#office h1{margin:0;font-size:26px;letter-spacing:.04em;color:#f8fafc}
-#office h1 small{font-size:13px;color:var(--cy);letter-spacing:0;font-family:"JetBrains Mono",ui-monospace,monospace;margin-left:8px}
-#office .sum{display:flex;align-items:center;gap:6px;font-size:13px}
+#office .mono{font-family:var(--font-mono,ui-monospace,monospace);font-variant-numeric:tabular-nums}
+#office .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+#office h1{margin:0;font-size:clamp(22px,2.8vw,28px);font-weight:600;letter-spacing:-.01em;color:var(--c-text,#F1F5F9)}
+#office h1 small{font-size:12px;color:var(--c-accent,#22D3EE);letter-spacing:.06em;font-family:var(--font-mono,ui-monospace,monospace);margin-left:10px;padding:2px 8px;border-radius:999px;background:var(--c-accent-soft,rgba(34,211,238,.14));vertical-align:middle}
+#office .sum{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--c-surface,#111A2E);border:1px solid var(--c-border,#24324D)}
 #office .sp{flex:1}
-#office .btn{min-height:40px;padding:0 14px;border-radius:8px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
-#office .glass{background:rgba(15,23,42,.72);border:1px solid rgba(34,211,238,.35);box-shadow:0 0 18px rgba(34,211,238,.12),inset 0 0 12px rgba(34,211,238,.06)}
-#office .dot{flex:none;width:8px;height:8px;border-radius:50%;background:#64748b}
-#office .dot.ok,#office .dot.work{background:#4ade80;box-shadow:0 0 8px #4ade80}
-#office .dot.warn{background:#fbbf24;box-shadow:0 0 8px #fbbf24}
-#office .dot.bad{background:#ef4444;box-shadow:0 0 8px #ef4444;animation:ofPulse 1.6s ease-in-out infinite}
-#office .dot.sleep{background:#a78bfa}
-#office .alert{padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.5;border:1px solid rgba(239,68,68,.5);background:rgba(127,29,29,.35);color:#fecaca}
-#office .alert.off{border-color:#475569;background:rgba(51,65,85,.4);color:#e2e8f0}
-#office .room{border-radius:18px;overflow:hidden;border:1px solid rgba(34,211,238,.3);box-shadow:0 0 40px rgba(34,211,238,.08)}
-#office .wall{padding:18px 18px 0;background-color:#0a1222;background-image:linear-gradient(rgba(34,211,238,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.05) 1px,transparent 1px);background-size:32px 32px;border-bottom:2px solid var(--cy);box-shadow:0 2px 16px rgba(34,211,238,.5)}
-#office .wrow{display:flex;flex-wrap:wrap;gap:12px}
-#office .win{position:relative;flex:1 1 260px;min-height:120px;border-radius:12px;border:1px solid rgba(34,211,238,.35)}
+#office .btn{min-height:40px;padding:0 14px;border-radius:var(--radius-md,10px);font:inherit;font-size:14px;font-weight:500;color:var(--c-text,#F1F5F9);cursor:pointer;transition:border-color .15s,background-color .15s}
+#office .btn.pri{background:var(--c-accent,#22D3EE);border:1px solid var(--c-accent,#22D3EE);color:var(--c-text-inverse,#04131B);font-weight:600}
+#office .btn.pri:hover{background:var(--c-accent-hover,#67E8F9);border-color:var(--c-accent-hover,#67E8F9)}
+#office .glass{background:var(--c-surface,#111A2E);border:1px solid var(--c-border,#24324D);box-shadow:var(--shadow-1,0 2px 8px rgba(0,0,0,.28))}
+#office .dot{flex:none;width:8px;height:8px;border-radius:50%;background:#64748B}
+#office .dot.ok,#office .dot.work{background:var(--c-ok,#34D399)}
+#office .dot.warn{background:var(--c-warn,#FBBF24)}
+#office .dot.bad{background:var(--c-danger,#F87171);animation:ofPulse 1.6s ease-in-out infinite}
+#office .dot.sleep{background:var(--c-alt,#A78BFA)}
+#office .alert{padding:10px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;border:1px solid var(--c-warn-line,rgba(251,191,36,.38));background:var(--c-warn-soft,rgba(251,191,36,.14));color:var(--c-warn,#FBBF24)}
+#office .alert.off{border-color:var(--c-border,#24324D);background:var(--c-surface,#111A2E);color:var(--c-text-muted,#94A3B8)}
+/* 主駕駛艙外框 */
+#office .room{border-radius:16px;overflow:hidden;border:1px solid var(--c-border,#24324D);background:var(--c-surface,#111A2E);box-shadow:var(--shadow-1)}
+#office .wall{padding:16px 18px 18px;background:var(--c-surface,#111A2E);border-bottom:1px solid var(--c-border,#24324D)}
+#office .wrow{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:stretch}
+#office .win{position:relative;min-height:112px;border-radius:12px;border:1px solid var(--c-border,#24324D);overflow:visible}
 #office .win .sky{position:absolute;inset:0;border-radius:11px;overflow:hidden}
-#office .win .sky svg{display:block}
-#office .wlbl{position:absolute;left:8px;top:8px;border:0;cursor:pointer;font-size:12px;color:#e0f2fe;background:rgba(2,6,23,.45);padding:4px 8px;border-radius:6px;min-height:28px}
-#office .wlbl:hover{background:rgba(2,6,23,.7)}
-#office .cities{position:absolute;left:8px;top:40px;z-index:5;width:min(320px,calc(100% - 16px));max-height:220px;overflow:auto;padding:10px;border-radius:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:rgba(2,6,23,.95)}
-#office .cities button{min-height:36px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
-#office .cities button[aria-pressed=true]{background:var(--cy);color:#06202a;border-color:var(--cy)}
-#office .cities .home{grid-column:1/-1;border-color:var(--gold);color:#fde68a}
-#office .obj{position:relative;flex:0 1 112px;min-height:120px;border-radius:12px;padding:10px 8px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;transition:transform .15s,box-shadow .15s}
-#office .obj:hover{transform:translateY(-3px);box-shadow:0 0 26px rgba(34,211,238,.45)}
+#office .win .sky svg{display:block;width:100%;height:100%}
+#office .wlbl{position:absolute;left:8px;top:8px;border:1px solid rgba(255,255,255,.22);cursor:pointer;font-size:12px;color:#F8FAFC;background:rgba(7,12,23,.72);padding:5px 10px;border-radius:8px;min-height:32px}
+#office .wlbl:hover{background:rgba(7,12,23,.9)}
+#office .cities{position:absolute;left:8px;top:44px;z-index:15;width:min(320px,calc(100vw - 40px));max-height:220px;overflow:auto;padding:10px;border-radius:12px;border:1px solid var(--c-border,#24324D);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--c-surface,#111A2E);box-shadow:var(--shadow-2)}
+#office .cities button{min-height:38px;border-radius:8px;border:1px solid var(--c-border,#24324D);background:var(--c-surface-2,#17223B);color:var(--c-text,#F1F5F9);font:inherit;font-size:13px;cursor:pointer}
+#office .cities button[aria-pressed=true]{background:var(--c-accent,#22D3EE);color:var(--c-text-inverse,#04131B);border-color:var(--c-accent,#22D3EE);font-weight:700}
+#office .cities .home{grid-column:1/-1;border-color:var(--c-warn,#FBBF24);color:var(--c-warn,#FBBF24)}
+#office .wall-panels{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:10px}
+#office .obj{position:relative;min-height:112px;border-radius:12px;padding:10px 8px;text-decoration:none;color:var(--c-text,#F1F5F9);background:var(--c-surface-2,#17223B);border:1px solid var(--c-border,#24324D);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:transform .15s,border-color .15s,background-color .15s}
+#office .obj:hover{transform:translateY(-2px);border-color:var(--c-accent,#22D3EE);background:color-mix(in srgb,var(--c-accent,#22D3EE) 8%,var(--c-surface-2,#17223B))}
 #office .obj .dot{position:absolute;right:8px;top:8px;width:7px;height:7px}
-#office .obj svg{filter:drop-shadow(0 0 6px var(--oc))}
-#office .obj .emo{font-size:34px;line-height:44px}
-#office .obj b{font-size:13px;text-align:center}
-#office .obj .mono{font-size:10px;color:var(--mute);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#office .desks{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
-#office .desk{flex:1 1 140px;position:relative;height:136px;display:block;text-decoration:none;color:inherit;border-radius:12px;transition:transform .15s;--g:rgba(34,211,238,.7)}
-#office .desk:hover{transform:translateY(-3px)}
-#office .desk.bad{--g:rgba(239,68,68,.85)}
-#office .desk.unknown,#office .desk.sleep{--g:rgba(148,163,184,.35)}
-#office .desk .ring{position:absolute;left:50%;bottom:22px;width:110px;height:20px;margin-left:-55px;border-radius:50%;background:color-mix(in srgb,var(--g) 30%,transparent);box-shadow:0 0 22px var(--g)}
-#office .desk .who{position:absolute;left:50%;bottom:28px;width:104px;height:104px;margin-left:-52px}
-#office .desk .scr{position:absolute;left:8px;bottom:34px;width:42px;height:30px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--g) 35%,transparent);border:1px solid var(--g);box-shadow:0 0 12px var(--g)}
-#office .desk .scr i{display:block;height:5px;background:rgba(255,255,255,.35);animation:ofScan 2.4s linear infinite}
-#office .desk.sleep .scr i,#office .desk.unknown .scr i{display:none}
-#office .desk .top2{position:absolute;left:0;right:0;bottom:0;height:30px;border-radius:6px 6px 0 0;background:rgba(30,41,59,.9);border-top:2px solid var(--g);box-shadow:0 -2px 14px var(--g)}
-#office .floor{padding:12px 18px 16px;display:flex;flex-wrap:wrap;gap:12px;background-color:#070d1a;background-image:linear-gradient(90deg,rgba(167,139,250,.1) 1px,transparent 1px);background-size:48px 100%}
-#office .plate{flex:1 1 140px;min-width:0;border-radius:10px;padding:8px 10px}
-#office .plate b{display:block;font-size:14px}
-#office .plate .st{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-top:2px}
-#office .plate .st.bad{color:#fca5a5}#office .plate .st.warn{color:#fde68a}#office .plate .st.work,#office .plate .st.rest{color:#86efac}#office .plate .st.sleep{color:#c4b5fd}#office .plate .st.unknown{color:var(--mute)}
-#office .plate .go{font-size:11px;color:#67e8f9;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#office .mine{padding:16px 18px 20px;border-top:1px solid rgba(251,191,36,.35);background:linear-gradient(180deg,rgba(251,191,36,.06),transparent 60%);display:flex;flex-wrap:wrap;gap:16px;align-items:stretch}
-#office .me{flex:0 0 220px;display:flex;flex-direction:column;gap:8px}
-#office .me .desk{flex:none;--g:rgba(251,191,36,.8)}
-#office .me .chair{position:absolute;left:50%;bottom:36px;width:56px;height:70px;margin-left:-28px;border-radius:14px;background:#1e293b;border:1px solid #334155}
-#office .me .sign{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);padding:4px 8px;border:1px solid var(--gold);color:#fde68a;background:rgba(15,23,42,.9);border-radius:4px;font-size:12px;white-space:nowrap}
-#office .me .plate{flex:none;border-color:rgba(251,191,36,.6)}
-#office .me .plate b{color:#fde68a;font-size:15px}
-#office .tp{flex:1 1 420px;min-width:0;border-radius:14px;padding:14px 18px;border-color:rgba(251,191,36,.45);box-shadow:0 0 22px rgba(251,191,36,.12);display:flex;flex-direction:column;gap:10px}
+#office .obj .emo{font-size:28px;line-height:32px}
+#office .obj b{font-size:13px;font-weight:600;text-align:center}
+#office .obj .mono{font-size:10.5px;color:var(--c-text-muted,#94A3B8);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 6 隻角色站位（桌機 6 欄指揮甲板：角色上方站位＋下方狀態卡配對） */
+#office .crew-deck{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:16px}
+#office .station{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;border-radius:12px;transition:transform .15s;--g:var(--c-accent,#22D3EE)}
+#office .station:hover{transform:translateY(-2px)}
+#office .station:hover .plate{border-color:var(--c-accent,#22D3EE)}
+#office .station.bad{--g:var(--c-danger,#F87171)}
+#office .station.warn{--g:var(--c-warn,#FBBF24)}
+#office .station.sleep{--g:var(--c-alt,#A78BFA)}
+#office .station.unknown{--g:var(--c-text-muted,#94A3B8)}
+#office .station .bay{position:relative;height:132px;border-radius:12px;background:var(--c-surface-2,#17223B);border:1px solid var(--c-border,#24324D);overflow:hidden}
+#office .station .ring{position:absolute;left:50%;bottom:12px;width:106px;height:16px;margin-left:-53px;border-radius:50%;background:color-mix(in srgb,var(--g) 20%,transparent);border:1px solid color-mix(in srgb,var(--g) 45%,transparent)}
+#office .station .who{position:absolute;left:50%;bottom:10px;width:116px;height:116px;margin-left:-58px}
+#office .station .top2{position:absolute;left:0;right:0;bottom:0;height:8px;background:color-mix(in srgb,var(--g) 24%,transparent);border-top:2px solid var(--g)}
+#office .plate{min-width:0;border-radius:10px;padding:9px 10px;background:var(--c-surface-2,#17223B);border:1px solid var(--c-border,#24324D);display:flex;flex-direction:column;gap:3px;transition:border-color .15s}
+#office .plate b{display:block;font-size:13.5px;font-weight:600;color:var(--c-text,#F1F5F9)}
+#office .plate .st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+#office .plate .st.bad{color:var(--c-danger,#F87171)}
+#office .plate .st.warn{color:var(--c-warn,#FBBF24)}
+#office .plate .st.work,#office .plate .st.rest{color:var(--c-ok,#34D399)}
+#office .plate .st.sleep{color:var(--c-alt,#A78BFA)}
+#office .plate .st.unknown{color:var(--c-text-muted,#94A3B8)}
+#office .plate .go{font-size:11px;color:var(--c-accent,#22D3EE);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 下段：我（Bow）＋ 今日行程遙測卡 */
+#office .mine{padding:16px 18px 18px;background:color-mix(in srgb,var(--c-warn,#FBBF24) 4%,var(--c-surface,#111A2E));display:flex;flex-wrap:wrap;gap:16px;align-items:stretch}
+#office .me{flex:0 0 210px;display:flex;flex-direction:column;gap:8px}
+#office .me .desk{position:relative;height:126px;display:block;text-decoration:none;color:inherit;border-radius:12px;background:var(--c-surface-2,#17223B);border:1px solid color-mix(in srgb,var(--c-warn,#FBBF24) 45%,var(--c-border,#24324D));overflow:hidden;transition:border-color .15s}
+#office .me .desk:hover{border-color:var(--c-warn,#FBBF24)}
+#office .me .ring{position:absolute;left:50%;bottom:12px;width:110px;height:16px;margin-left:-55px;border-radius:50%;background:color-mix(in srgb,var(--c-warn,#FBBF24) 22%,transparent);border:1px solid color-mix(in srgb,var(--c-warn,#FBBF24) 50%,transparent)}
+#office .me .who{position:absolute;left:50%;bottom:4px;width:118px;height:118px;margin-left:-59px}
+#office .me .chair{position:absolute;left:50%;bottom:24px;width:54px;height:66px;margin-left:-27px;border-radius:12px;background:var(--c-surface,#111A2E);border:1px solid var(--c-border,#24324D)}
+#office .me .sign{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);padding:4px 10px;border:1px solid var(--c-warn,#FBBF24);color:var(--c-warn,#FBBF24);background:var(--c-surface,#111A2E);border-radius:6px;font-size:12px;white-space:nowrap}
+#office .me .top2{position:absolute;left:0;right:0;bottom:0;height:6px;background:color-mix(in srgb,var(--c-warn,#FBBF24) 25%,transparent);border-top:2px solid var(--c-warn,#FBBF24)}
+#office .me .plate{border-color:color-mix(in srgb,var(--c-warn,#FBBF24) 48%,var(--c-border,#24324D))}
+#office .me .plate b{color:var(--c-warn,#FBBF24);font-size:14.5px}
+#office .tp{flex:1 1 420px;min-width:0;border-radius:12px;padding:14px 16px;border-color:color-mix(in srgb,var(--c-accent,#22D3EE) 32%,var(--c-border,#24324D));display:flex;flex-direction:column;gap:10px}
 #office .tp .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
-#office .tp .hd .mono{font-size:12px;color:var(--gold)}
-#office .tp .hd b{font-size:18px}
-#office .tp a{color:#67e8f9;text-decoration:none}
-#office .tp .pj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;font-size:14px;line-height:1.5}
-#office .tp .k{font-size:11px;color:var(--mute);font-family:"JetBrains Mono",ui-monospace,monospace}
-#office .tp .code{color:#fca5a5;font-weight:700}
-#office .tp .em{font-size:15px;color:#cbd5e1;margin:0}
-#office .chips{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid rgba(148,163,184,.2)}
-#office .chips span{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(148,163,184,.12);color:#cbd5e1}
-#office .chips .ok{background:rgba(74,222,128,.12);color:#86efac}
-#office .chips .wait{background:rgba(251,191,36,.14);color:#fde68a}
-#office .chips .ot{background:rgba(251,146,60,.14);color:#fdba74}
-#office .note{margin:0;font-size:13px;color:var(--mute)}
-#office a:focus-visible,#office button:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+#office .tp .hd .mono{font-size:12px;font-weight:600;color:var(--c-warn,#FBBF24);letter-spacing:.06em}
+#office .tp .hd b{font-size:17px;font-weight:600}
+#office .tp a{color:var(--c-accent,#22D3EE);text-decoration:none}
+#office .tp a:hover{text-decoration:underline;text-underline-offset:4px}
+#office .tp .pj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:14px;line-height:1.45}
+#office .tp .pj-cell{background:var(--c-surface-2,#17223B);border:1px solid var(--c-border,#24324D);border-radius:10px;padding:8px 12px}
+#office .tp .k{font-size:11px;color:var(--c-text-muted,#94A3B8);font-family:var(--font-mono,ui-monospace,monospace);margin-bottom:2px}
+#office .tp .code{color:var(--c-danger,#F87171);font-weight:700}
+#office .tp .role-hl{color:var(--c-warn,#FBBF24)}
+#office .tp .em{font-size:14.5px;color:var(--c-text-muted,#94A3B8);margin:0}
+#office .chips{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--c-border,#24324D)}
+#office .chips span{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--c-surface-2,#17223B);border:1px solid var(--c-border,#24324D);color:var(--c-text-muted,#94A3B8)}
+#office .chips .ok{background:var(--c-ok-soft,rgba(52,211,153,.14));border-color:color-mix(in srgb,var(--c-ok,#34D399) 35%,transparent);color:var(--c-ok,#34D399)}
+#office .chips .wait{background:var(--c-warn-soft,rgba(251,191,36,.14));border-color:color-mix(in srgb,var(--c-warn,#FBBF24) 35%,transparent);color:var(--c-warn,#FBBF24)}
+#office .chips .ot{background:var(--c-warn-soft,rgba(251,191,36,.14));border-color:color-mix(in srgb,var(--c-warn,#FBBF24) 35%,transparent);color:var(--c-warn,#FBBF24);font-weight:600}
+#office .note{margin:0;font-size:12.5px;color:var(--c-text-muted,#94A3B8)}
+#office a:focus-visible,#office button:focus-visible{outline:2px solid var(--c-accent,#22D3EE);outline-offset:2px}
+/* 角色原圖：保留原色與動畫，不用 filter 改變角色顏色 */
+#office .who .ob-img{position:relative;display:block;width:100%;height:100%}
+#office .who .ob-img picture{display:block;width:100%;height:100%}
+#office .who .ob-img img{display:block;width:100%;height:100%;object-fit:contain}
+#office .ob-img{animation:none!important}
+#office .ob-gray{opacity:.72}
+#office .ob-dim{opacity:.85}
+#office .ob-img .obb{position:absolute;right:-4px;top:-2px;width:36px;height:30px}
 #office .ob-work{animation:ofBob .9s ease-in-out infinite}
 #office .ob-warn{animation:ofBob .5s ease-in-out infinite}
 #office .ob-rest,#office .ob-sleep{animation:ofBob 3.5s ease-in-out infinite}
 #office .ob-bad{animation:ofShake .5s ease-in-out infinite}
 #office .rain{animation:ofFall .7s linear infinite}
 #office .bolt{animation:ofFlash 3s linear infinite}
-/* 角色圖（office/chars/*.webp）：圖裡自帶桌子筆電，所以藏起原本的螢幕和桌緣 */
-#office .who .ob-img{position:relative;display:block;width:100%;height:100%}
-#office .who .ob-img img{display:block;width:100%;height:100%;object-fit:contain}
-#office .ob-img{animation:none!important} /* 動畫圖自己會動，不再加上下晃 */
-#office .who .ob-img picture{display:block;width:100%;height:100%}
-#office .desk .who:has(.ob-card){width:150px;height:150px;margin-left:-75px;bottom:0}
-#office .ob-gray img{filter:grayscale(1) brightness(.6)}
-#office .ob-dim img{filter:brightness(.75) saturate(.8)}
-#office .ob-img .obb{position:absolute;right:-4px;top:-2px;width:38px;height:32px}
-#office .desk:has(.ob-img) .top2,#office .desk:has(.ob-img) .scr{display:none}
-#office .desk .who:has(.ob-img){width:128px;height:128px;margin-left:-64px;bottom:4px}
 @keyframes ofBob{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
 @keyframes ofShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
 @keyframes ofPulse{0%,100%{opacity:.55}50%{opacity:1}}
-@keyframes ofScan{0%{transform:translateY(-100%)}100%{transform:translateY(600%)}}
 @keyframes ofFall{0%{transform:translateY(-20px)}100%{transform:translateY(130px)}}
 @keyframes ofFlash{0%,88%,100%{opacity:0}90%,94%{opacity:1}}
-@media (max-width:560px){#office .desk{flex-basis:calc(50% - 6px)}#office .plate{flex-basis:calc(50% - 6px)}#office .me{flex-basis:100%}#office .obj{flex-basis:calc(33.3% - 8px)}#office .tp .pj{grid-template-columns:1fr}}
+@media (max-width:1080px){
+#office .wrow{grid-template-columns:1fr}
+#office .crew-deck{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px){
+#office{padding:14px 12px 92px}
+#office .btn{min-height:44px;padding:0 14px}
+#office .wlbl{min-height:44px;padding:8px 12px;display:inline-flex;align-items:center}
+#office .cities button{min-height:44px}
+#office .wall{padding:12px}
+#office .wall-panels{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#office .obj{min-height:92px;padding:8px 6px}
+#office .crew-deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#office .station .bay{height:118px}
+#office .station .who{width:104px;height:104px;margin-left:-52px}
+#office .mine{padding:12px}
+#office .me{flex-basis:100%}
+#office .tp .hd a,#office .tp .pj a{display:inline-flex;align-items:center;min-height:44px}
+#office .tp .pj{grid-template-columns:1fr}
+}
 @media (prefers-reduced-motion:reduce){#office *{animation:none!important}}

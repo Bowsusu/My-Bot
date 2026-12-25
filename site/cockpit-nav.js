@@ -1,19 +1,18 @@
-// 數位工作艙共用導覽列＋風格切換 v2（公開 repo site/cockpit-nav.js；diary-bot 的 src/ui/cockpit.js 是同一份，改一邊要同步）
-// 放在 <head>（不要 defer）：先在 <html> 設 data-style 避免閃一下，頁面載入後把導覽列插在 <body> 最前面。
-// 風格存在這個網域的 localStorage（cockpit.style）；首頁與行程頁不同網域，連過去時網址帶 ?cs= 讓對方跟上。
-// <html data-nav="viewer">：家人唯讀，只留「行程」，不連回工作艙首頁。
-// v2 自訂顏色：風格選單「自訂顏色」可針對各區塊（背景、卡片、框線、文字、次要文字、主色、導覽列）用調色盤或 RGB／色碼改色，
-// 疊在目前風格上，存 localStorage（cockpit.colors）；跨網域連結帶 ?cc=（例 bg-ffffff.sky-2563eb，0＝沒有自訂）。
-// 只接受 #rrggbb，寫進頁面前一律重新驗證；沒自訂的部分自動配對比（例如只改背景，文字會自動變黑或白）。
+// 數位工作艙共用導覽列＋深淺主題＋風格切換（風格 B：午夜藍綠精密駕駛艙）
 (function () {
-  var KEY = "cockpit.style", STYLES = ["a", "b", "c"], CKEY = "cockpit.colors";
+  var KEY = "cockpit.style", STYLES = ["a", "b", "c"], CKEY = "cockpit.colors", TKEY = "cockpit.theme", THEMES = ["dark", "light"];
+  var svg = function (s) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + s + "</svg>"; };
+  var BRAND_SVG = svg('<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M9 4v16M9 11h12M13.5 15.5h3.5"/>');
+  var SUN_SVG = svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
+  var MOON_SVG = svg('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>');
+  var PALETTE_SVG = svg('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 3a9 9 0 0 1 0 18"/>');
   var PARTS = [["bg", "背景", "整頁底色"], ["bg2", "卡片／區塊", "卡片、輸入框、選單底色"], ["line", "框線", "卡片邊框、分隔線"],
     ["ink", "主要文字", ""], ["mute", "次要文字", "說明、日期等灰字"], ["sky", "主色", "按鈕、連結、重點"], ["nav", "導覽列", "最上面那一條"]];
   var PKEYS = PARTS.map(function (p) { return p[0]; });
-  var PRESETS = ["#ffffff", "#f4f4f5", "#e4e4e7", "#a1a1aa", "#62626b", "#18181b", "#0c0e12", "#1e293b",
-    "#fdf6e3", "#c2a15a", "#ea580c", "#e11d48", "#7c3aed", "#2563eb", "#0d9488", "#16a34a"];
+  var PRESETS = ["#0b1120", "#111a2e", "#1e293b", "#f3f6fa", "#ffffff", "#64748b", "#0f172a", "#070c17",
+    "#fdf6e3", "#c2a15a", "#ea580c", "#e11d48", "#7c3aed", "#2563eb", "#0e7490", "#22d3ee"];
   var HOME = "https://bowsuuse.com", DIARY = "https://diary-bot.n91207.workers.dev";
-  var NAMES = { a: ["白灰", "預設，跟隨手機的淺色／深色"], b: ["深色導覽列", "內容淺色，頂端一條深色"], c: ["深色駕駛艙", "整站固定深色"] };
+  var NAMES = { a: ["標準主題", "隨目前深／淺色設定切換"], b: ["深色頂欄", "內容淺色，頂端固定深石板色"], c: ["深色駕駛艙", "整站固定午夜深色"] };
   var root = document.documentElement;
   function read() {
     try {
@@ -28,12 +27,27 @@
       return STYLES.indexOf(s) >= 0 ? s : "a";
     } catch (e) { return "a"; }
   }
+  function readTheme(st) {
+    try {
+      var u = new URL(location.href), q = u.searchParams.get("ct");
+      if (THEMES.indexOf(q) >= 0) {
+        localStorage.setItem(TKEY, q);
+        u.searchParams.delete("ct");
+        history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+        return q;
+      }
+      var t = localStorage.getItem(TKEY);
+      if (THEMES.indexOf(t) >= 0) return t;
+      return st === "b" ? "light" : "dark";
+    } catch (e) { return st === "b" ? "light" : "dark"; }
+  }
   var style = read();
+  var theme = readTheme(style);
+  if (style === "c") theme = "dark";
   root.setAttribute("data-style", style);
+  root.setAttribute("data-theme", theme);
 
-  // ---- 自訂顏色 ----
   function hex2(n) { return ("0" + Math.round(+n).toString(16)).slice(-2); }
-  // 使用者輸入：#rrggbb、#rgb、「194, 161, 90」、rgb(194,161,90)、全形逗號或空白分隔；其他一律 null
   function norm(v) {
     v = String(v == null ? "" : v).trim();
     var m = /^#?([0-9a-f]{6})$/i.exec(v);
@@ -83,7 +97,6 @@
     if (ok6(c.bg)) {
       var dark = lum(c.bg) < 0.18;
       set("--bg", c.bg); set("color-scheme", dark ? "dark" : "light");
-      // 沒自訂的部分依背景自動配，避免深底深字
       if (!ok6(c.ink)) set("--ink", dark ? "#f4f4f5" : "#18181b");
       if (!ok6(c.mute)) set("--mute", dark ? "#a1a1aa" : "#62626b");
       if (!ok6(c.bg2)) { set("--bg2", "color-mix(in srgb, " + c.bg + " 92%, " + (dark ? "#ffffff" : "#18181b") + ")"); set("--card", "var(--bg2)"); }
@@ -108,37 +121,48 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function link(u) {
     try { if (new URL(u).origin === location.origin) return u; } catch (e) { return u; }
-    return u + (u.indexOf("?") >= 0 ? "&" : "?") + "cs=" + style + "&cc=" + enc(colors);
+    return u + (u.indexOf("?") >= 0 ? "&" : "?") + "cs=" + style + "&ct=" + theme + "&cc=" + enc(colors);
   }
   function same(u) {
     try {
+      if (root.getAttribute("data-tab") === "office" && u === HOME + "/") return true;
       var x = new URL(u), p = location.pathname === "/diary" ? "/" : location.pathname;
       return x.origin === location.origin && x.pathname === p;
     } catch (e) { return false; }
   }
-  var nav, menu, btn;
+  var nav, menu, btn, tbtn;
+  function paintThemeBtn() {
+    if (!tbtn) return;
+    var isLight = theme === "light";
+    tbtn.innerHTML = (isLight ? SUN_SVG : MOON_SVG) + "<span>" + (isLight ? "淺色" : "深色") + "</span>";
+    tbtn.setAttribute("aria-pressed", String(isLight));
+    tbtn.setAttribute("title", isLight ? "目前為淺色，點擊切換深色主題" : "目前為深色，點擊切換淺色主題");
+    tbtn.setAttribute("aria-label", isLight ? "目前淺色主題，切換為深色" : "目前深色主題，切換為淺色");
+  }
   function build() {
     var viewer = root.getAttribute("data-nav") === "viewer";
     var links = viewer ? [["行程", DIARY + "/"]] : [
       ["今天", HOME + "/apps/today/"], ["行程", DIARY + "/"], ["加班月報", DIARY + "/report"],
       ["報帳", DIARY + "/expense"], ["客戶", DIARY + "/clients"], ["派案表", DIARY + "/teams"],
       ["股票", HOME + "/apps/stocks/long/"], ["服務狀態", HOME + "/apps/health/"]];
-    var logo = '<i aria-hidden="true"></i><span>工作艙</span>';
+    var logo = '<i aria-hidden="true">' + BRAND_SVG + "</i><span>工作艙</span>";
     var h = '<div class="ck-links">' +
       (viewer ? '<span class="ck-logo">' + logo + "</span>"
               : '<a class="ck-logo" data-u="' + HOME + '/" href="' + esc(link(HOME + "/")) + '"' + (same(HOME + "/") ? ' aria-current="page"' : "") + ' aria-label="工作艙首頁">' + logo + "</a>") +
       links.map(function (l) {
         return '<a data-u="' + esc(l[1]) + '" href="' + esc(link(l[1])) + '"' + (same(l[1]) ? ' aria-current="page"' : "") + ">" + esc(l[0]) + "</a>";
       }).join("") + "</div>" +
+      '<div class="ck-ctrl">' +
+      '<button type="button" class="ck-theme-btn" aria-pressed="false" aria-label="切換深淺主題"></button>' +
       '<div class="ck-sw"><button type="button" aria-haspopup="true" aria-expanded="false" aria-label="切換風格">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 3a9 9 0 0 1 0 18"/></svg><span>風格</span></button>' +
+      PALETTE_SVG + "<span>風格</span></button>" +
       '<div class="ck-menu" role="menu" hidden><p>依心情切換，這台裝置會記住</p>' +
       STYLES.map(function (s) {
         return '<button type="button" role="menuitemradio" data-s="' + s + '" aria-checked="false"><span class="ck-chip ' + s + '" aria-hidden="true"></span><span>' +
           NAMES[s][0] + "<small>" + NAMES[s][1] + "</small></span></button>";
       }).join("") +
       '<button type="button" role="menuitem" data-x="colors" class="ck-cus"><span class="ck-chip x" aria-hidden="true"></span><span>自訂顏色<small>' +
-      '各區塊用調色盤或 RGB／色碼</small></span></button></div></div>';
+      "各區塊用調色盤或 RGB／色碼</small></span></button></div></div></div>";
     nav = document.createElement("nav");
     nav.className = "ck-nav";
     nav.setAttribute("aria-label", "工作艙導覽");
@@ -146,6 +170,8 @@
     document.body.insertBefore(nav, document.body.firstChild);
     menu = nav.querySelector(".ck-menu");
     btn = nav.querySelector(".ck-sw>button");
+    tbtn = nav.querySelector(".ck-theme-btn");
+    tbtn.addEventListener("click", function () { toggleTheme(); });
     btn.addEventListener("click", function () { open(menu.hidden); });
     menu.addEventListener("click", function (e) {
       var b = e.target.closest("[data-s]");
@@ -163,26 +189,45 @@
   }
   function sync() {
     if (!nav) return;
+    paintThemeBtn();
     nav.querySelectorAll("[data-s]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-s") === style)); });
     nav.querySelectorAll("a[data-u]").forEach(function (a) { a.href = link(a.getAttribute("data-u")); });
   }
+  function setTheme(t, save) {
+    if (THEMES.indexOf(t) < 0) return;
+    theme = t;
+    if (t === "light" && style === "c") {
+      style = "a";
+      root.setAttribute("data-style", style);
+      if (save) { try { localStorage.setItem(KEY, style); } catch (e) {} }
+    }
+    root.setAttribute("data-theme", theme);
+    if (save) { try { localStorage.setItem(TKEY, theme); } catch (e) {} }
+    paintColors(colors);
+    sync();
+    if (dlg && dlg.open) paintDlg();
+  }
+  function toggleTheme() { setTheme(theme === "light" ? "dark" : "light", true); }
   function apply(s, save) {
     if (STYLES.indexOf(s) < 0) return;
     style = s;
     root.setAttribute("data-style", s);
-    if (save) { try { localStorage.setItem(KEY, s); } catch (e) {} }
+    if (save) {
+      try { localStorage.setItem(KEY, s); } catch (e) {}
+      if (s === "c") setTheme("dark", true);
+      else if (s === "b" || s === "a") setTheme("light", true);
+    }
     paintColors(colors);
     sync();
     if (dlg && dlg.open) paintDlg();
   }
   window.addEventListener("storage", function (e) {
     if (e.key === KEY) apply(e.newValue, false);
+    if (e.key === TKEY) setTheme(e.newValue, false);
     if (e.key === CKEY) { try { colors = clean(JSON.parse(e.newValue || "{}")); } catch (err) { colors = {}; } paintColors(colors); sync(); }
   });
 
-  // ---- 自訂顏色對話框 ----
   var dlg, draft = {}, saved = {}, sel = "bg";
-  // 目前實際顯示的顏色（含風格與明暗），用來預先填入
   function shown(k) {
     var v = { bg: "--bg", bg2: "--bg2", line: "--line", ink: "--ink", mute: "--mute", sky: "--sky", nav: "--nav-bg" }[k];
     var p = document.createElement("span");
@@ -251,7 +296,6 @@
       if (document.activeElement !== t) { t.value = v + "　RGB " + rgb.join(", "); t.removeAttribute("aria-invalid"); }
     });
     Array.prototype.forEach.call(dlg.querySelectorAll("[data-p]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-p") === now[sel])); });
-    // 只在有自訂到相關區塊時提醒（風格原本的配色不囉嗦）
     var w = [], d = function () { return Array.prototype.some.call(arguments, function (k) { return !!draft[k]; }); };
     if (d("ink", "bg") && contrast(now.ink, now.bg) < 4.5) w.push("主要文字和背景太接近，字會看不清楚");
     else if (d("ink", "bg", "bg2") && contrast(now.ink, now.bg2) < 4.5) w.push("主要文字和卡片底色太接近");

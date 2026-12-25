@@ -1,27 +1,25 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-tab="office">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="/apps/today/manifest.webmanifest" crossorigin="use-credentials">
-<meta name="theme-color" content="#060a13">
+<meta name="theme-color" content="#0B1120">
 <link rel="apple-touch-icon" href="/icons/cockpit-180.png">
 <meta name="apple-mobile-web-app-title" content="工作艙">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>數位工作艙 Digital Cockpit</title>
 <meta name="claude:search" content="A portal homepage for a digital cockpit (automation workstation): a today dashboard at the top (today's project, punch-in status, pending overtime, service health, the next seven days) and below it a board of tiles that each open an app or feature, grouped by category, with search and a clock. Tiles can be added, edited, reordered by group and removed in an edit mode, and the layout can be copied out or pasted back as JSON. Clean white or near-black neutral ground where colour lives only in the icons, which light up strongly on hover, like a start page or launcher dashboard.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+TC:wght@300;500;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="portal.css">
 <link rel="stylesheet" href="punch-status.css">
 <link rel="stylesheet" href="health-badge.css">
 <link rel="stylesheet" href="home-dash.css">
 <link rel="stylesheet" href="tile-badges.css">
-<link rel="stylesheet" href="/cockpit.css">
 <link rel="stylesheet" href="/tabbar.css">
+<link rel="stylesheet" href="/cockpit.css">
 <link rel="stylesheet" href="office/office.css">
-<!-- 虛擬辦公室：預設辦公室模式，先藏起列表避免閃一下（site/office/） -->
+<!-- 虛擬辦公室（預設辦公室模式；先加隱藏避免閃一下，site/office/） -->
 <script>try{if(localStorage.getItem('office.view')!=='list')document.documentElement.classList.add('office-pre')}catch(e){}</script>
 <script src="/cockpit-nav.js"></script>
 <script src="/tabbar.js" defer></script>
@@ -33,7 +31,7 @@
   <div class="top">
    <div>
     <h1>數位工作艙</h1>
-    <p class="sub">Digital Cockpit・所有應用程式與功能的入口</p>
+    <p class="sub">Digital Cockpit・常用程式與功能的入口</p>
    </div>
    <div class="clock"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div>
   </div>
@@ -46,7 +44,7 @@
    <button id="editBtn" type="button">編輯版面</button>
    <button id="addBtn" type="button" hidden>新增磚塊</button>
    <button id="ioBtn" type="button" hidden>匯出／匯入</button>
-   <button id="resetBtn" type="button" hidden>還原範例</button>
+   <button id="resetBtn" type="button" hidden>恢復範例</button>
   </div>
   <div class="punch" id="punch" hidden aria-live="polite"></div>
   <a class="health" id="health" href="/apps/health/" hidden></a>
@@ -55,7 +53,7 @@
  </div>
 </header>
 <main class="band"><div class="wrap" id="board"></div>
- <div class="wrap"><p class="note">目前的磚塊都是範例，名稱與連結請換成你自己的應用程式。修改內容只會存在這台裝置的瀏覽器裡；要搬到別的裝置，用「匯出／匯入」複製設定。</p></div>
+ <div class="wrap"><p class="note">目前的磚塊都是範例；名稱與連結請換成自己的常用程式。修改內容只會存在這台裝置的瀏覽器裡；要帶到別的裝置，用「匯出／匯入」複製設定。</p></div>
 </main>
 
 <dialog id="dlg">
@@ -64,8 +62,8 @@
   <label>名稱<input id="fName" required maxlength="40"></label>
   <label>說明<input id="fDesc" maxlength="80"></label>
   <label>連結網址<input id="fUrl" type="url" placeholder="https://"></label>
-  <label class="chk"><input id="fNt" type="checkbox" checked><span>點磚塊時另開新分頁<small>取消勾選＝在目前分頁開啟</small></span></label>
-  <label class="chk"><input id="fHide" type="checkbox"><span>在首頁隱藏<small>資料、顏色與排序都保留，只有「編輯版面」時看得到</small></span></label>
+  <label class="chk"><input id="fNt" type="checkbox" checked><span>點磚塊時另開新分頁<small>取消勾選：在目前分頁開啟</small></span></label>
+  <label class="chk"><input id="fHide" type="checkbox"><span>在首頁隱藏<small>資料與排序都保留，只在「編輯版面」看得到</small></span></label>
   <div class="row2">
    <label>分類<input id="fGrp" list="grpList" required maxlength="20"></label>
    <label>狀態<select id="fSt"><option value="ok">可使用</option><option value="build">建置中</option></select></label>
@@ -74,13 +72,13 @@
   <div class="ich"><label>圖示</label><span class="seg" id="fMode" role="group" aria-label="圖示種類"><button type="button" data-mode="line">線條圖示</button><button type="button" data-mode="emo">Emoji</button></span><span class="pv" id="fPv" aria-label="預覽"></span></div>
   <div class="icons" id="fIcons"></div>
   <div class="emobox" id="fEmoBox" hidden>
-   <label>輸入或貼上一個 emoji<input id="fEmo" autocomplete="off" spellcheck="false" maxlength="16" placeholder="例如 🚀"></label>
+   <label>輸入或貼上一個 emoji<input id="fEmo" autocomplete="off" spellcheck="false" maxlength="16" placeholder="例如 ☕"></label>
    <p class="hint">Windows 按 Win + .（句點）、Mac 按 Control + Command + 空白鍵、手機用表情鍵盤。也可以點下面常用的：</p>
    <div class="emos" id="fEmos"></div>
   </div>
   <div><label>顏色</label><div class="sw" id="fSw"></div>
    <div class="cus"><input id="fPick" type="color" aria-label="調色盤"><input id="fHex" autocomplete="off" spellcheck="false" maxlength="24" placeholder="#2563eb 或 37, 99, 235" aria-label="RGB 或色碼"></div>
-   <p class="hint">點調色盤挑色，或輸入色碼（#2563eb、#abc）或 RGB（37, 99, 235）。圖示顏色會自動調整深淺維持清楚。</p></div>
+   <p class="hint">點調色盤選色，或輸入色碼（#2563eb、#abc）或 RGB（37, 99, 235）。圖示對比會自動調整深淺維持清楚。</p></div>
   <div class="acts">
    <button type="button" class="del" id="fDel">刪除</button>
    <button type="button" id="fCancel">取消</button>
