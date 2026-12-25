@@ -152,3 +152,46 @@ test("行程抓取：上次成功不是今天時加註原因", () => {
   assert.equal(run("2026-12-24T12:00:00Z", OLD), OLD); // 今天抓過
   assert.equal(run("2026-12-25T06:00:00Z", OLD, null, "bad"), OLD); // 真的異常不加註
 });
+
+test("首頁破圖防呆：載圖失敗時設置 hidden 且 CSS 隱藏規則不被蓋過", () => {
+  const css = read("site/office/office.css");
+  const showIdx = css.indexOf("#office .who .ob-img{");
+  const hideIdx = css.indexOf("#office .who .ob-img[hidden]{display:none}");
+  assert.ok(showIdx >= 0, "應有 #office .who .ob-img 樣式");
+  assert.ok(hideIdx > showIdx, "應在 display:block 之後定義 #office .who .ob-img[hidden]{display:none}");
+
+  const listeners = [];
+  const box = {
+    hidden: false,
+    innerHTML: "",
+    addEventListener(ev, fn, cap) { listeners.push({ ev, fn, cap }); },
+    querySelectorAll() { return []; },
+  };
+  const noop = () => {};
+  const sb = {
+    window: {
+      OfficeState: S,
+      OfficeArt: A,
+      OfficeWeather: { city: () => ["台北", 25, 121], CITIES: [["台北"]], current: async () => null },
+    },
+    document: {
+      getElementById: (id) => (id === "office" ? box : null),
+      querySelector: () => null,
+      body: { classList: { toggle: noop } },
+      documentElement: { classList: { remove: noop } },
+    },
+    localStorage: { getItem: () => "list", setItem: noop },
+    location: { hash: "", origin: "https://bowsuuse.com", pathname: "/", search: "" },
+    fetch: async () => ({ json: async () => ({ ok: false }) }),
+    setInterval: () => 0,
+    Intl, Date,
+  };
+  vm.runInNewContext(read("site/office/office.js"), sb);
+  const errHandler = listeners.find((l) => l.ev === "error");
+  assert.ok(errHandler, "應註冊 error 事件監聽");
+  assert.equal(errHandler.cap, true, "img error 不冒泡，須用 capture 階段監聽");
+
+  const ob = { hidden: false };
+  errHandler.fn({ target: { closest: (sel) => (sel === ".ob-img" ? ob : null) } });
+  assert.equal(ob.hidden, true, "載圖失敗應將 .ob-img 設為 hidden");
+});
