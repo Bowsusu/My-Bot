@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { ruleSig } from "../src/features/stocks-user.js";
-import { buildStocksWidget, pickMarket } from "../src/features/stocks-widget.js";
+import { closeLite } from "../src/features/stocks-data.js";
+import { buildStocksWidget } from "../src/features/stocks-widget.js";
 
 const ctx = {};
 vm.runInNewContext(readFileSync(new URL("../site/apps/stocks/common/holdings-core.js", import.meta.url), "utf8"), ctx);
@@ -77,7 +78,7 @@ async function pageText(file, { quotes, market, now }) {
 async function three(at, items, when, market = { date: DAY, stocks: STOCKS }, widget) {
   const quotes = at ? { at: at.length > 10 ? at + ":00" : at, items } : null, now = Date.parse(when + ":00+08:00");
   const [ov, fam] = await Promise.all(["apps/stocks/overview.js", "family/stocks/family.js"].map((f) => pageText(f, { quotes, market, now })));
-  const w = buildStocksWidget({ ...USER, quotes, now, market: market && pickMarket(JSON.stringify(market), STOCKS.map((s) => s.code)) }).label;
+  const w = buildStocksWidget({ ...USER, quotes, now, market: market && closeLite(market, STOCKS.map((s) => s.code)) }).label;
   assert.deepEqual([ov, w], [fam, widget || fam], when);
   return fam;
 }

@@ -1,10 +1,13 @@
 // 台股：私人電腦上傳的資料（全市場快照、盤中價格、持股提醒狀態）。
 // 只有私人電腦（Access 服務權杖＋上傳權杖）能寫；頁面只讀。只是篩選參考資料，不是買賣建議。
 // KV 用量：快照每天 1～2 次寫入；盤中價格與提醒狀態「內容沒變就不寫」。
-const K = { market: "stocks:market", meta: "stocks:meta", quotes: "stocks:quotes", alerts: "stocks:alerts", signals: "stocks:signals" };
+import { loadUser } from "./stocks-user.js";
+
+const K = { market: "stocks:market", meta: "stocks:meta", quotes: "stocks:quotes", alerts: "stocks:alerts", signals: "stocks:signals", closeLite: "stocks:close-lite" };
 const CODE = /^[0-9A-Z]{4,6}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_MARKET_BYTES = 8_000_000;
+const MAX_LITE = 40;
 const str = (v, n) => String(v ?? "").slice(0, n);
 const numOrNull = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
@@ -41,7 +44,38 @@ export async function saveMarket(env, text) {
   const meta = { ...validateMarket(body), received_at: new Date().toISOString() };
   await env.PUNCH_KV.put(K.market, text);
   await env.PUNCH_KV.put(K.meta, JSON.stringify(meta));
+  await saveCloseLite(env, body);
   return meta;
+}
+
+// ---- 精簡收盤價（手機小工具用）：只有 Bow 自己的關注＋持股，不到 5 KB，小工具不必解析 3 MB 快照 ----
+/** 純函式：快照裡挑出指定代號，關注在前、最多 40 檔。欄位名稱和 stocks:quotes 相同 */
+export function closeLite(market, codes) {
+  const want = new Set([...new Set(codes)].slice(0, MAX_LITE)), items = {};
+  for (const s of market.stocks) {
+    if (want.has(s.code)) items[s.code] = { n: str(s.name, 20), p: s.close, chg: numOrNull(s.chg), pct: numOrNull(s.chg_pct) };
+  }
+  return { date: market.date, items };
+}
+
+/** 附帶工作：失敗只記 log，不影響快照上傳。log 只寫錯誤種類，錯誤內容可能帶到清單 */
+async function saveCloseLite(env, market) {
+  try {
+    const { watch, holdings } = await loadUser(env);
+    const codes = [...(watch.codes || []), ...(holdings.items || []).map((h) => h.code)];
+    await env.PUNCH_KV.put(K.closeLite, JSON.stringify(closeLite(market, codes)));
+  } catch (e) {
+    console.log("stocks:close-lite 寫入失敗（快照已存好）：" + ((e && e.name) || "Error"));
+  }
+}
+
+/** 精簡收盤價 {date, items:{code:{n,p,chg,pct}}}；沒有或壞掉回 null */
+export async function loadCloseLite(env) {
+  try {
+    return JSON.parse(await env.PUNCH_KV.get(K.closeLite));
+  } catch {
+    return null;
+  }
 }
 
 // ---- 盤中價格（只有關注＋持股，私人電腦每 30 分鐘左右上傳一次）----
