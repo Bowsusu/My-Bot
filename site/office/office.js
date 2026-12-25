@@ -46,16 +46,28 @@
     const sun = grey || kind === 'cloudy' ? 0 : T[3], moon = grey ? 0 : T[4], cloud = kind === 'clear' ? 0 : 1;
     const win = grey && !dark ? 0.5 : T[6], cc = dark ? '#334155' : grey ? '#64748b' : '#f1f5f9';
     const rain = 'M10 -10l-4 14M40 -4l-4 14M70 -12l-4 14M100 -6l-4 14M130 -10l-4 14M160 -2l-4 14M190 -9l-4 14M220 -5l-4 14M250 -11l-4 14M280 -3l-4 14M25 30l-4 14M85 36l-4 14M145 28l-4 14M205 34l-4 14M265 30l-4 14M55 70l-4 14M115 76l-4 14M175 68l-4 14M235 74l-4 14M290 66l-4 14';
-    return '<svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden="true">' +
+    const clouds = '<ellipse cx="80" cy="24" rx="34" ry="12"/><ellipse cx="104" cy="18" rx="22" ry="12"/><ellipse cx="200" cy="30" rx="40" ry="13"/><ellipse cx="228" cy="22" rx="24" ry="12"/><ellipse cx="20" cy="34" rx="30" ry="10"/>' +
+      '<ellipse cx="360" cy="22" rx="36" ry="12"/><ellipse cx="388" cy="16" rx="24" ry="11"/><ellipse cx="500" cy="30" rx="42" ry="13"/><ellipse cx="530" cy="22" rx="24" ry="12"/><ellipse cx="640" cy="20" rx="34" ry="11"/><ellipse cx="668" cy="26" rx="26" ry="10"/><ellipse cx="790" cy="28" rx="38" ry="12"/><ellipse cx="820" cy="20" rx="24" ry="11"/><ellipse cx="950" cy="24" rx="36" ry="12"/><ellipse cx="1090" cy="28" rx="34" ry="11"/>';
+    const bld = 'M0 120V70h22V52h18v68h14V40h20v80h10V62h26v58h12V30h16l6-10 6 10v90h10V58h24v62h14V46h22v74h12V66h20v54z' +
+      'M306 120V64h20V48h22v72h12V58h24v62h16V44h22v76h14V34h16l6-10 6 10v86h12V56h26v64h14V44h22v76h12V66h20V50h18v70h14V42h24v78h16V60h22v60h14V46h20v74h16V56h24v64h14V44h22v76h16V62h22v58h16V48h24v72h14V58h22v62h16V44h24v76h16V64h24v56h18V50h22v70h20V62h24v58h18V46h24v74h20V60h24v60h18V52h24v68h18V66h24v54z';
+    const bldWin = 'M4 120V76h14v44h22V56h12v64h6V46h12v74h18V66h18v54h20V36h18v84h16V62h18v58h20V52h16v68h20V70h14v50z' +
+      'M310 120V70h12v50h18V54h14v66h20V62h16v58h18V50h14v70h24V40h18v80h18V62h16v58h20V50h14v70h18V68h14v52h18V56h14v64h20V48h16v72h20V64h14v56h18V52h16v68h20V60h16v60h18V50h16v70h18V66h16v54h20V54h16v66h20V62h16v58h20V50h16v70h20V68h16v52h20V56h16v64h20V66h16v54h20V52h16v68h20V64h16v56h20V58h16v62h20V70h14v50z';
+    const rainLayer = grey ? '<g class="rain" stroke="#93c5fd" stroke-width="1.3" stroke-linecap="round" opacity=".55"><path d="' + rain + '"/><path d="' + rain + '" transform="translate(300 0)"/><path d="' + rain + '" transform="translate(600 0)"/><path d="' + rain + '" transform="translate(900 0)"/></g>' : '';
+    const boltLayer = kind === 'storm' ? '<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 300 120" preserveAspectRatio="xMidYMid meet"><path class="bolt" d="M170 8l-14 26h10l-8 22 22-30h-11l9-18z" fill="#fde047"/></svg>' : '';
+    return '<svg width="100%" height="100%" aria-hidden="true">' +
       '<defs><linearGradient id="ofSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky[0] + '"/><stop offset=".7" stop-color="' + sky[1] + '"/><stop offset="1" stop-color="' + sky[2] + '"/></linearGradient>' +
-      '<pattern id="ofWin" width="8" height="10" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="3" height="4" fill="#fde68a"/></pattern></defs>' +
-      '<rect width="300" height="120" fill="url(#ofSky)"/>' +
-      '<circle cx="250" cy="26" r="12" fill="#fde047" opacity="' + sun + '"/><circle cx="250" cy="26" r="10" fill="#e0f2fe" opacity="' + moon + '"/>' +
-      '<g opacity="' + cloud + '" fill="' + cc + '"><ellipse cx="80" cy="24" rx="34" ry="12"/><ellipse cx="104" cy="18" rx="22" ry="12"/><ellipse cx="200" cy="30" rx="40" ry="13"/><ellipse cx="228" cy="22" rx="24" ry="12"/><ellipse cx="20" cy="34" rx="30" ry="10"/></g>' +
-      '<path d="M0 120V70h22V52h18v68h14V40h20v80h10V62h26v58h12V30h16l6-10 6 10v90h10V58h24v62h14V46h22v74h12V66h20v54z" fill="' + T[5] + '"/>' +
-      '<path d="M4 120V76h14v44h22V56h12v64h6V46h12v74h18V66h18v54h20V36h18v84h16V62h18v58h20V52h16v68h20V70h14v50z" fill="url(#ofWin)" opacity="' + win + '"/>' +
-      (grey ? '<path class="rain" d="' + rain + '" stroke="#93c5fd" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>' : '') +
-      (kind === 'storm' ? '<path class="bolt" d="M170 8l-14 26h10l-8 22 22-30h-11l9-18z" fill="#fde047"/>' : '') + '</svg>';
+      '<pattern id="ofWinPat" width="8" height="10" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="3" height="4" fill="#fde68a"/></pattern></defs>' +
+      '<rect width="100%" height="100%" fill="url(#ofSky)"/>' +
+      '<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 1200 120" preserveAspectRatio="xMinYMax slice">' +
+        '<g opacity="' + cloud + '" fill="' + cc + '">' + clouds + '</g>' +
+        '<path d="' + bld + '" fill="' + T[5] + '"/>' +
+        '<path d="' + bldWin + '" fill="url(#ofWinPat)" opacity="' + win + '"/>' +
+        rainLayer +
+      '</svg>' +
+      '<svg x="0" y="0" width="100%" height="100%" viewBox="0 0 120 120" preserveAspectRatio="xMaxYMid meet">' +
+        '<circle cx="70" cy="26" r="12" fill="#fde047" opacity="' + sun + '"/><circle cx="70" cy="26" r="10" fill="#e0f2fe" opacity="' + moon + '"/>' +
+      '</svg>' +
+      boltLayer + '</svg>';
   }
   function hm(now) { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }).format(now); }
   function windowHtml() {
@@ -63,12 +75,12 @@
     const kind = wx && wx.code !== null ? S.weatherKind(wx.code) : 'clear';
     const t = wx && wx.temp !== null ? '・' + wx.temp + '°C ' + S.WEATHER_ZH[kind] : '';
     let h = '<div class="win" id="ofWin"><div class="sky">' + windowSvg(S.dayPart(S.taipeiMinutes(now)), kind) + '</div>' +
-      '<button type="button" class="wlbl mono" id="ofCity" aria-expanded="' + cityOpen + '" title="換城市">' + esc(c) + ' ' + hm(now) + esc(t) + ' ▾</button>';
+      '<div class="wctrl"><button type="button" class="wlbl mono" id="ofCity" aria-expanded="' + cityOpen + '" title="換城市">' + esc(c) + ' ' + hm(now) + esc(t) + ' ▾</button>';
     if (cityOpen) {
       h += '<div class="cities" role="group" aria-label="選擇城市">' + (c !== '台北' ? '<button type="button" class="home" data-ci="0">回台北</button>' : '') +
         W.CITIES.map((x, i) => '<button type="button" data-ci="' + i + '" aria-pressed="' + (x[0] === c) + '">' + esc(x[0]) + '</button>').join('') + '</div>';
     }
-    return h + '</div>';
+    return h + '</div></div>';
   }
 
   function panels(all, d) {
