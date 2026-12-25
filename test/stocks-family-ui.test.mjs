@@ -174,17 +174,10 @@ test("S-小修：只有漲跌幅時由 HoldingsCore.change 補算漲跌元，兩
   assert.equal(pl.amt, 25000);
 });
 
-test("資料時間：休市日抓到的還是上個交易日的價格，要寫收盤日不寫盤中", () => {
-  const f = loadFamilyCore().FamilyStockCore.headerTimeText;
-  const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-  const by = { 9901: { close: 88, chg: 1.5 }, 9902: { close: 42, chg: 0 } };
-  const same = { 9901: { p: 88, chg: 1.5 }, 9902: { p: 42, chg: 0 } };
-  assert.equal(f({ at: today + "T13:30:00", items: same }, "2020-12-24", by), "12/24 收盤（今天休市）");
-  assert.equal(f({ at: today + "T09:05:00", items: same }, "2020-12-24", by), "12/24 收盤");
-  assert.equal(f({ at: "2020-12-25T13:30:00", items: same }, "2020-12-24", by), "12/24 收盤"); // 不是今天就不說今天
-  assert.equal(f({ at: today + "T10:15:00", items: { ...same, 9901: { p: 90, chg: 2 } } }, "2020-12-24", by), "盤中 10:15 更新");
-  assert.equal(f({ at: today + "T10:15:00", items: { 9902: { p: 42, chg: 0 } } }, "2020-12-24", by), "盤中 10:15 更新");
-  assert.equal(f({ at: "2020-12-24T13:30:00", items: same }, "2020-12-24", by), "12/24 收盤");
+test("資料時間：用共用的 timeText，家人首頁不再有自己的判斷（情境在 holdings-core.test.mjs）", () => {
+  const js = read("site/family/stocks/family.js");
+  assert.match(js, /\$\("when"\)\.textContent = H\.timeText\(S\.user\.quotes, md\(\), S\.byCode, merged\.map/);
+  assert.doesNotMatch(js, /noNewTrade|headerTimeText|盤中 "/);
 });
 
 test("家人版開個股詳細頁時傳入 dayChg，與盤中漲跌一致", () => {

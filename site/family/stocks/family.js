@@ -19,29 +19,6 @@
 
   function taiwanToday() { return new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); }
 
-  /** 休市日電腦照樣會抓價，但抓到的是上一個交易日的價格：每一檔的價格與漲跌都和收盤快照一樣，就是沒有新成交 */
-  function noNewTrade(quotes, byCode) {
-    var items = (quotes && quotes.items) || {}, moved = false;
-    var codes = Object.keys(items).filter(function (c) { return byCode && byCode[c]; });
-    var same = codes.every(function (c) {
-      var q = items[c], s = byCode[c];
-      if (s.chg) moved = true;
-      return q.p === s.close && q.chg === s.chg;
-    });
-    return same && moved;   // 全部平盤時分不出來，照舊當盤中
-  }
-
-  function headerTimeText(quotes, marketDate, byCode) {
-    var live = quotes && quotes.at && (!marketDate || String(quotes.at).slice(0, 10) > marketDate);
-    if (live && marketDate && noNewTrade(quotes, byCode)) {
-      var off = String(quotes.at).slice(0, 10) === taiwanToday() && String(quotes.at).slice(11, 16) >= "09:30";
-      return String(marketDate).slice(5).replace("-", "/") + " 收盤" + (off ? "（今天休市）" : "");
-    }
-    if (live) return "盤中 " + String(quotes.at).slice(11, 16) + " 更新";
-    if (marketDate) return String(marketDate).slice(5).replace("-", "/") + " 收盤";
-    return "家人版";
-  }
-
   /** 合併持股與關注清單成同一份清單（去重、保有順序，同一代號多筆買進全收進 holds） */
   function mergeStocks(holdingsItems, watchCodes) {
     var holdsByCode = {};
@@ -190,7 +167,6 @@
   }
 
   root.FamilyStockCore = {
-    headerTimeText: headerTimeText,
     mergeStocks: mergeStocks,
     combineHoldings: combineHoldings,
     rowChange: rowChange,
@@ -225,12 +201,11 @@
   }
 
   function render() {
-    var d = md();
-    $("when").textContent = headerTimeText(S.user.quotes, d, S.byCode);
     var every = (S.user.watch && S.user.watch.quote_every) || 15;
     if ($("freq")) $("freq").value = String(every);
 
     var merged = mergeStocks(items(), codes());
+    $("when").textContent = H.timeText(S.user.quotes, md(), S.byCode, merged.map(function (x) { return x.code; }));
     renderWatchList(merged);
     renderStatus();
     renderDividends(merged);

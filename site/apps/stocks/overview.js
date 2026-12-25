@@ -47,10 +47,9 @@
 
   // ---------- 上方 ----------
   function renderWhen() {
-    var q = S.quotes, md = mdate();
-    var live = q && q.at && (!md || String(q.at).slice(0, 10) > md);
-    var t = live ? "盤中 " + String(q.at).slice(11, 16) + " 更新" : md ? md.slice(5).replace("-", "/") + " 收盤資料" : "還沒有收盤資料";
-    $("when").textContent = t + "・盤中每 " + S.every + " 分鐘更新";
+    var own = S.items.map(function (h) { return h.code; }).concat(S.codes);
+    $("when").textContent = H.timeText(S.quotes, mdate(), S.byCode, own);
+    add($("when"), el("br"), document.createTextNode("交易日盤中每 " + S.every + " 分鐘更新"));   // 分兩行，才不會壓到旁邊的分頁
   }
 
   function renderMarket() {
