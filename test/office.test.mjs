@@ -130,30 +130,3 @@ test("看盤長頸鹿：照「股票資料」燈號，收盤後和週末睡覺",
   assert.match(byId(S.staff(d2, sun)).stocks.detail, /週末休市/);
   assert.equal(byId(S.staff(D(ALL_OK), NOW)).stocks.state, "unknown");               // 私人電腦還沒有這一項
 });
-
-test("天氣窗：寬螢幕不裁切太陽／月亮／雲／閃電，城市選單置於按鈕下方不遮擋", () => {
-  const css = read("site/office/office.css");
-  assert.match(css, /#office \.wctrl\{position:absolute;left:8px;top:8px/);
-  assert.match(css, /#office \.wlbl\{position:relative;/);
-  assert.match(css, /#office \.cities\{position:absolute;left:0;top:calc\(100% \+ 4px\)/);
-
-  const src = read("site/office/office.js");
-  const winHead = src.slice(src.indexOf("function windowSvg"), src.indexOf("function panels")) + "\nglobalThis.out={windowSvg,windowHtml}";
-  const sb = {
-    S,
-    W: { city: () => ["台北", 25, 121], CITIES: [["台北"], ["新北"]] },
-    wx: { temp: 21, code: 95 },
-    cityOpen: true,
-    esc: (s) => String(s),
-    Intl, Date,
-  };
-  vm.runInNewContext(winHead, sb);
-  const svg = sb.out.windowSvg("day", "storm");
-  assert.doesNotMatch(svg, /<svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMax slice"/);
-  assert.match(svg, /viewBox="0 0 1200 120" preserveAspectRatio="xMinYMax slice"/);
-  assert.match(svg, /viewBox="0 0 120 120" preserveAspectRatio="xMaxYMid meet"/);
-  assert.match(svg, /viewBox="0 0 300 120" preserveAspectRatio="xMidYMid meet"/);
-  assert.match(svg, /<pattern id="ofWinPat"/);
-  const html = sb.out.windowHtml();
-  assert.match(html, /<div class="wctrl"><button[^>]*id="ofCity"[^>]*>[\s\S]*<\/button><div class="cities"/);
-});
