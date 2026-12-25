@@ -67,10 +67,48 @@ export function isWidgetClient(payload, env) {
   return !payload.email && !!payload.common_name && widgetClientIds(env).includes(String(payload.common_name));
 }
 
-/** 一般路由：回傳登入者 email；不通過時丟出例外。小工具權杖只能讀 /api/widget，其他一律拒絕。 */
+// 上線後檢查網站用的唯讀服務權杖（Client ID，逗號分隔，Workers 秘密 READONLY_CLIENT_IDS）；沒設就沒有唯讀身分
+export const READONLY = "readonly";
+
+export function readonlyClientIds(env) {
+  return String(env.READONLY_CLIENT_IDS || "").split(/[,;\s]+/).map((s) => s.trim()).filter(Boolean);
+}
+
+/** 這個 JWT 是不是唯讀服務權杖（沒有 email，common_name 在名單內） */
+export function isReadonlyClient(payload, env) {
+  return !payload.email && !!payload.common_name && readonlyClientIds(env).includes(String(payload.common_name));
+}
+
+// 唯讀權杖能讀的 API：只列確認過「只讀資料、沒有副作用」的。沒列到的一律擋，新增 API 時預設也是擋。
+// /diary/*（行程、加班、報帳）整段不開放：那邊的 Worker 會把它當成私人電腦的權杖，權限比唯讀大。
+const READONLY_PATHS = new Set([
+  "/api/punch-status",
+  "/api/health",
+  "/api/tasks",
+  "/api/today",
+  "/api/stocks/market/meta",
+  "/api/stocks/market",
+  "/api/stocks/user",
+]);
+const READONLY_CHART = /^\/api\/stocks\/chart\/\d{1,2}$/;
+
+/** 唯讀權杖不能用這個請求就丟出例外 */
+export function checkReadonly(method, pathname) {
+  if (method !== "GET" && method !== "HEAD") throw new Error("唯讀權杖不能寫入");
+  if (!READONLY_PATHS.has(pathname) && !READONLY_CHART.test(pathname)) throw new Error("唯讀權杖不能使用這個路徑");
+}
+
+/**
+ * 一般路由：回傳登入者 email；不通過時丟出例外。小工具權杖只能讀 /api/widget，其他一律拒絕。
+ * 唯讀權杖回傳 "readonly"（不能回空字串：空字串＝私人電腦的權杖，會多拿到家人的持股）。
+ */
 export async function verifyAccess(request, env) {
   const payload = await verifyClaims(request, env);
   if (isWidgetClient(payload, env)) throw new Error("小工具權杖只能讀 /api/widget");
+  if (isReadonlyClient(payload, env)) {
+    checkReadonly(request.method, new URL(request.url).pathname);
+    return READONLY;
+  }
   return payload.email || "";
 }
 
