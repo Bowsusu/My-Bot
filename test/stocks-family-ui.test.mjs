@@ -118,3 +118,29 @@ test("F5：buildExdivItems 依日期排序並算出最後買進持有日", () =>
   assert.equal(list[1].code, "9902");
   assert.match(list[1].sub, /1\/1 收盤時還持有才領得到/);
 });
+
+test("QA 修正：跳空觸發顯示設定的停利停損價、個股頁改傳 onEdit 不重插持股卡、頁尾 box-sizing 與 .fam-more 44px", () => {
+  const sb = loadFamilyCore();
+  const H = sb.HoldingsCore;
+  const h1 = { id: "h1", code: "9901", name: "範例半導體", price: 80, shares: 2000, rules: { tp: 90, sl: 75, ma: null } };
+  const h2 = { id: "h2", code: "9902", name: "範例金融", price: 45, shares: 1000, rules: { tp: 50, sl: 40, ma: null } };
+  const alerts = {
+    items: {
+      h1: { kind: "tp", sig: H.ruleSig(h1), at: "2026-12-24T10:12:00", price: 90.5 },
+      h2: { kind: "sl", sig: H.ruleSig(h2), at: "2026-12-24T10:15:00", price: 39.4 },
+    },
+  };
+  const list = sb.FamilyStockCore.buildStatusItems([h1, h2], ["9901", "9902"], alerts, { items: [] }, {}, H, sb.StocksCore.fmt);
+  assert.match(list[0].title, /漲到 90\.5 元了（已達停利價 90 元）/);
+  assert.match(list[1].title, /跌到 39\.4 元了（已達停損價 40 元）/);
+
+  const js = read("site/family/stocks/family.js");
+  assert.match(js, /onEdit:\s*hold\s*\?/);
+  assert.doesNotMatch(js, /fam-detail-hold/);
+  assert.doesNotMatch(js, /\balert:\s*H\.fired/);
+
+  const css = read("site/family/stocks/family.css");
+  assert.match(css, /\.fam-disc\s*\{[^}]*box-sizing:\s*border-box/);
+  assert.doesNotMatch(css, /\.fam-detail-hold/);
+  assert.doesNotMatch(css, /\.fam-more\s*\{[^}]*min-height:\s*36px/);
+});

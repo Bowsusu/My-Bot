@@ -177,6 +177,7 @@ body.fam-home {
   gap: 22px;
 }
 .fam-disc {
+  box-sizing: border-box;
   grid-column: 1 / -1;
   padding: 12px 16px;
   border-radius: 14px;
@@ -557,9 +558,6 @@ button.fam-div-card:hover { background: var(--hi); }
 }
 .fam-wakebox small { font-size: 14px; color: var(--mute); }
 
-/* 個股詳細頁裡家人持股小卡 */
-.fam-detail-hold p { margin: 4px 0; font-size: 16px; line-height: 1.55; color: var(--sub); }
-
 /* 手機（< 900px）：一屏看完 ① ② ③，把「＋ 加一檔股票」排在 ③ 後面 */
 @media (max-width: 899px) {
   .fam-hide-m { display: none; }
@@ -600,7 +598,7 @@ button.fam-div-card:hover { background: var(--hi); }
   .fam-sig-lb { font-size: 15px; }
   .fam-sig-m { font-size: 19px; margin: 3px 0 2px; }
   .fam-sig-s { font-size: 14px; }
-  .fam-more { min-height: 36px; font-size: 15px; padding: 2px 4px; }
+  .fam-more { min-height: 44px; font-size: 15px; padding: 6px 4px; }
 
   .fam-div-card, .fam-empty-card { border-radius: 16px; padding: 10px 14px; }
   .fam-div-m, .fam-empty-m { font-size: 18px; }

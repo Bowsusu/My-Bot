@@ -56,11 +56,17 @@
       var s = byCode && byCode[h.code];
       var name = h.name || (s && s.name) || h.code;
       var tSuffix = a.at ? "・" + String(a.at).slice(11, 16) : "";
+      var rules = h.rules || {};
+      var target = a.kind === "sl" ? rules.sl : a.kind === "tp" ? rules.tp : null;
       var title = a.kind === "sl"
-        ? name + "跌到你設的 " + fmtFn(a.price) + " 元了"
+        ? (numVal(target) != null && a.price != null && a.price !== target
+          ? name + "跌到 " + fmtFn(a.price) + " 元了（已達停損價 " + fmtFn(target) + " 元）"
+          : name + "跌到你設的 " + fmtFn(numVal(target) != null ? target : a.price) + " 元了")
         : a.kind === "ma"
           ? name + "跌破你設的均線（" + fmtFn(a.price) + " 元）"
-          : name + "漲到你設的 " + fmtFn(a.price) + " 元了";
+          : (numVal(target) != null && a.price != null && a.price !== target
+            ? name + "漲到 " + fmtFn(a.price) + " 元了（已達停利價 " + fmtFn(target) + " 元）"
+            : name + "漲到你設的 " + fmtFn(numVal(target) != null ? target : a.price) + " 元了");
       out.push({
         type: "alert",
         code: h.code,
@@ -138,7 +144,6 @@
   var $ = function (id) { return document.getElementById(id); };
 
   function fmt(v, d) { return C.fmt(v, d); }
-  function money(v) { return Math.abs(Math.round(v)).toLocaleString("zh-TW"); }
 
   function items() { return (S.user.holdings && S.user.holdings.items) || []; }
   function codes() { return (S.user.watch && S.user.watch.codes) || []; }
@@ -296,7 +301,7 @@
     return D.save("holdings", { items: list }).then(function (j) { S.user.holdings = j.holdings; });
   }
 
-  // ---- 個股詳細頁（沿用共用 StocksDetail，另在頁內補家人自己的持股明細與修改／移除操作）----
+  // ---- 個股詳細頁（沿用共用 StocksDetail，傳入 onEdit 讓「你的持股」可開家人修改抽屜）----
   function openStock(code, holdArg) {
     var s = S.byCode[code];
     if (!s) return;
@@ -334,34 +339,10 @@
             render();
           }).catch(function (e) { btn.textContent = "沒加成功：" + e.message; btn.disabled = false; });
         },
-        buyHref: function () { return "/family/stocks/?add=" + encodeURIComponent(code) + "&h=" + side; }
+        buyHref: function () { return "/family/stocks/?add=" + encodeURIComponent(code) + "&h=" + side; },
+        onEdit: hold ? function (h) { setTimeout(function () { openSheet({ hold: h }); }, 40); } : null
       }
     });
-
-    // 在剛開啟的個股詳細頁補上家人自己的完整成本／張數／賺賠與「修改這筆持股」按鈕（不動共用檔）
-    var body = document.querySelector(".sd-wrap .sd-body");
-    var btns = body && body.querySelector(".sd-btns");
-    if (body && hold) {
-      var pl = H.pl(hold, np && np.p);
-      var holdBox = el("section", "sd-sec fam-detail-hold");
-      var h4 = el("h4", "sd-h", "你的持股記錄");
-      var line1 = el("p", null, "你有 " + H.qtyText(hold.shares) + "，買在 " + fmt(hold.price) + " 元"
-        + (pl.amt != null ? "（目前" + (pl.amt > 0 ? "賺 " : pl.amt < 0 ? "賠 " : "持平 ") + money(pl.amt) + " 元）" : "") + "。");
-      var rules = H.ruleChips(hold, s);
-      var line2 = el("p", null, rules.length ? "你設的提醒：" + rules.join("・") : "還沒設停利停損，按下面「修改這筆持股」可以設定。");
-      add(holdBox, h4, line1, line2);
-      body.insertBefore(holdBox, btns || body.lastChild);
-
-      if (btns) {
-        var editBtn = el("button", "st-btn fam-detail-edit", "修改 / 刪除這筆持股");
-        editBtn.type = "button";
-        editBtn.addEventListener("click", function () {
-          root.StocksDetail.close();
-          setTimeout(function () { openSheet({ hold: hold }); }, 40);
-        });
-        btns.appendChild(editBtn);
-      }
-    }
   }
 
   // ---- 加一檔／修改（底部彈出）----
