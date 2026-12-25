@@ -129,6 +129,7 @@ node --test "test/*.test.mjs"
 - 此儲存庫為公開，任何帳號、密碼、Token、公司內部網址、客戶資料都不可提交（`.gitignore` 已排除 `.env`；CI 敏感內容掃描會擋）。
 - 機密（`ACCESS_TEAM_DOMAIN`、`ACCESS_AUD`、`PUNCH_UPLOAD_TOKEN`、小工具用的 `ACCESS_AUD_WIDGET`、`WIDGET_CLIENT_IDS`、家人版的 `FAMILY_HOST`、`ACCESS_AUD_FAMILY`、`FAMILY_EMAILS`）用 `npx wrangler secret put` 設定，不寫在檔案裡（見 `wrangler.jsonc` 註解）。
 - 整個網站由 Cloudflare Access 保護；`/api/*` 另外驗證 Access JWT（只收 RS256、簽發者完全相符、必須有 exp），沒設定或驗證失敗一律拒絕；寫入再多一道上傳權杖。
+- 通過 Access 之後再核對一次身分（`src/lib/owner.js`）：設了密碼 `OWNER_EMAILS`（本人 email，逗號分隔）就只有名單裡的人能用 `/api/*`、`/diary/*`；沒設時只靠 Access 政策。私人電腦的服務權杖只能用小幫手需要的路由，小幫手要呼叫新的路由時，要同時加進 `SERVICE_ALLOWED`。家人網址有自己的名單，不受影響。
 - 安全標頭在 `site/_headers`（靜態頁）與 `src/worker.js`（API 回應）。
 
 ## 行程頁掛在 /diary/

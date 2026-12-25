@@ -1,6 +1,7 @@
 // 首頁 Worker：靜態網站照舊由 site/ 提供；/api/* 由這裡處理，/diary/* 轉給行程頁 Worker（features/diary-proxy.js）。
 // 每個功能獨立：features/punch-status.js 打卡狀態、features/health.js 服務狀態、features/today.js 今天儀表板、features/tasks.js 排程任務清單、features/widget.js 手機小工具、features/stocks-*.js 台股、lib/ 驗證。
 import { verifyAccess, verifyWidget } from "./lib/access.js";
+import { checkOwner, checkRoute } from "./lib/owner.js";  // 本人名單、服務權杖能用的路由
 import { checkUploadToken } from "./lib/upload-auth.js";
 import { loadPunchStatus, savePunchStatus } from "./features/punch-status.js";
 import { loadHealth, saveHealth } from "./features/health.js";
@@ -27,7 +28,9 @@ export default {
     // 行程頁（diary-bot）掛在 /diary/*：先驗證 Access，再轉過去（features/diary-proxy.js）
     if (isDiaryPath(url.pathname)) {
       try {
-        await verifyAccess(request, env);
+        // 服務權杖（沒有 email）照舊轉過去，能用哪些路由由 diary-bot 自己判斷
+        const email = await verifyAccess(request, env);
+        if (email) checkOwner(email, env);
       } catch (e) {
         return json({ ok: false, error: "未授權：" + e.message }, 403);
       }
@@ -38,7 +41,8 @@ export default {
     if (url.pathname === "/api/widget" || url.pathname === "/api/widget/stocks") {
       if (request.method !== "GET") return json({ ok: false, error: "小工具只能讀取" }, 405);
       try {
-        await verifyWidget(request, env);
+        const { email } = await verifyWidget(request, env);
+        if (email) checkOwner(email, env);
       } catch (e) {
         return json({ ok: false, error: "未授權：" + e.message }, 403);
       }
@@ -53,6 +57,7 @@ export default {
     let who;
     try {
       who = await verifyAccess(request, env);
+      checkRoute(who, env, request.method, url.pathname);
     } catch (e) {
       return json({ ok: false, error: "未授權：" + e.message }, 403);
     }

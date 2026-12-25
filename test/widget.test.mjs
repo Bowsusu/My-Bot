@@ -84,8 +84,8 @@ test("小工具權杖不能用在其他路由（就算 Access 放行、AUD 是�
   assert.equal(res.status, 403);
 });
 
-test("私人電腦等其他服務權杖照舊可以用一般路由", async () => {
-  const res = await worker.fetch(req("/api/health", { token: await makeToken({ email: undefined, common_name: "pc.access" }) }), env());
+test("私人電腦的服務權杖照舊可以讀持股與關注（其他路由見 owner.test.mjs）", async () => {
+  const res = await worker.fetch(req("/api/stocks/user", { token: await makeToken({ email: undefined, common_name: "pc.access" }) }), env());
   assert.equal(res.status, 200);
 });
 

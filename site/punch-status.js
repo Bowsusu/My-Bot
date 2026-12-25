@@ -6,7 +6,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const slot = (name, t, need) =>
     '<span><span class="lbl">' + name + '</span> ' +
-    (t ? '<span class="t ok">' + t + '</span>' : '<span class="t ' + (need ? 'wait' : 'off') + '">' + (need ? '尚未打卡' : '—') + '</span>') + '</span>';
+    (t ? '<span class="t ok">' + esc(t) + '</span>' : '<span class="t ' + (need ? 'wait' : 'off') + '">' + (need ? '尚未打卡' : '—') + '</span>') + '</span>';
 
   async function load() {
     try {
