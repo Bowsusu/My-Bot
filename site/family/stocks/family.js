@@ -375,11 +375,13 @@
     var hold = combineHoldings(holds);
     var side = hold && hold.horizon === "short" ? "short" : "long";
     var np = H.nowPrice(code, s, S.user.quotes, md());
+    var c = rowChange(code, s, S.user.quotes, md(), H);
     root.StocksDetail.open({
       r: { s: s },
       side: side,
       hold: hold,
       px: np && np.p,
+      dayChg: c && (c.pct != null ? c.pct : c.chg),
       cardOpts: {
         watched: function () { return codes().indexOf(code) >= 0; },
         onWatch: function (x, btn) {

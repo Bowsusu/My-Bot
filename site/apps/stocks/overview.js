@@ -119,7 +119,8 @@
 
   function openDetail(s, hold, px) {
     var side = hold && hold.horizon === "short" ? "short" : "long";
-    window.StocksDetail.open({ r: { s: s }, side: side, hold: hold, px: px, alert: hold ? H.fired(hold, S.alerts) : null, cardOpts: {
+    var c = H.change(s.code, s, S.quotes, mdate());
+    window.StocksDetail.open({ r: { s: s }, side: side, hold: hold, px: px, dayChg: c && (c.pct != null ? c.pct : c.chg), alert: hold ? H.fired(hold, S.alerts) : null, cardOpts: {
       buyHref: function (x) { return "/apps/stocks/?add=" + encodeURIComponent(x.code) + "&h=" + side; },
       onEdit: hold ? function (h) { window.StocksHoldSheet.open(h); } : null
     } });
