@@ -1,39 +1,40 @@
-/* 我的持股頁專用樣式（設計稿 Holdings、AddHolding）。共用的在 common/stocks.css。 */
-.st-sum{gap:8px}
-.st-big{font:700 30px Inter,sans-serif}
+/* 我的持股頁專用樣式（風格 B 配色骨架與按鈕大小、C 式結構化數據表）。共用的在 common/stocks.css。 */
+.st-sum{gap:10px}
+.st-big{font:700 30px var(--st-font-num);font-variant-numeric:tabular-nums}
 .st-big small{font-size:16px}
-.st-sum2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.st-add{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:14px;border:0;background:var(--sky);color:#04131a;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
-.st-add:focus-visible,.st-sw:focus-visible,.st-seg button:focus-visible,.st-lvbtn:focus-visible,.st-link:focus-visible{outline:2px solid var(--sky2);outline-offset:2px}
+.st-sum2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--st-r-btn,10px);overflow:hidden}
+.st-add{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--st-btn-h,44px);padding:0 16px;border-radius:var(--st-r-btn,10px);border:1px solid var(--sky);background:var(--sky);color:var(--sky-ink);font:700 15px var(--st-font-sans);cursor:pointer;transition:background-color .15s,border-color .15s}
+.st-add:hover{background:var(--sky2);border-color:var(--sky2)}
+.st-add:focus-visible,.st-sw:focus-visible,.st-seg button:focus-visible,.st-lvbtn:focus-visible,.st-link:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .st-hlist{display:flex;flex-direction:column;gap:12px}
-.st-hold.fired{border-color:#7f2d2d}
-.st-sub2{font-size:12px;color:var(--mute);margin-top:3px}
-.st-pl{text-align:right;font:700 17px Inter,sans-serif;white-space:nowrap}
+.st-hold.fired{border-color:var(--st-risk-line)}
+.st-sub2{font-size:12.5px;color:var(--mute);margin-top:3px;font-variant-numeric:tabular-nums}
+.st-pl{text-align:right;font:700 17px var(--st-font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
 .st-pl small{display:block;font-size:13px}
-.st-fired{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#2a1010;font-size:13px;color:#fecaca;line-height:1.5}
-.st-fired b{flex:none;color:#fca5a5}
+.st-fired{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--st-r-btn,10px);background:var(--st-risk-bg);border:1px solid var(--st-risk-line);font-size:13px;color:var(--st-risk-text);line-height:1.5}
+.st-fired b{flex:none;color:var(--st-risk-b)}
 .st-rules{display:flex;flex-wrap:wrap;gap:6px}
-.st-rules span{padding:3px 9px;border-radius:8px;font-size:12px;background:#16213a;color:var(--sub)}
-.st-hold .st-btn2{align-self:flex-start;min-height:40px}
+.st-rules span{padding:3px 10px;border-radius:999px;font-size:12px;background:var(--st-surface-sub);border:1px solid var(--line);color:var(--sub)}
+.st-hold .st-btn2{align-self:flex-start;min-height:var(--st-btn2-h,40px)}
 /* 底部彈出：記錄買進／編輯 */
 html.st-lock,html.st-lock body{overflow:hidden}
-.st-sheet-bg{position:fixed;inset:0;z-index:60;background:rgba(2,5,12,.6)}
+.st-sheet-bg{position:fixed;inset:0;z-index:60;background:var(--c-overlay,rgba(4,10,20,.72))}
 .st-sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;box-sizing:border-box;max-width:640px;max-height:92vh;margin:0 auto;overflow:auto;
- padding:10px 16px calc(24px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid #2a3650;border-radius:22px 22px 0 0;display:flex;flex-direction:column;gap:12px}
+ padding:12px 18px calc(24px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:var(--shadow-2);display:flex;flex-direction:column;gap:12px}
 .st-sheet[hidden],.st-sheet-bg[hidden]{display:none}
-.st-grab{align-self:center;flex:none;width:40px;height:5px;border-radius:3px;background:#2a3650}
+.st-grab{align-self:center;flex:none;width:40px;height:5px;border-radius:3px;background:var(--line)}
 .st-sh-top{display:flex;justify-content:space-between;align-items:center}
 .st-sh-top h2{margin:0;font-size:19px}
-.st-link{min-height:44px;padding:0 4px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}
+.st-link{min-height:40px;padding:0 8px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}
 .st-sh2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .st-sheet .st-in{width:100%}
 .st-qty{display:flex;gap:8px}
 .st-qty .st-in{flex:1}
-.st-seg{display:flex;padding:3px;border-radius:10px;background:var(--bg2);border:1px solid var(--line2)}
-.st-seg button{flex:1;min-width:52px;min-height:38px;border-radius:8px;border:0;background:transparent;color:var(--sub);font:inherit;font-size:14px;cursor:pointer}
-.st-seg button[aria-pressed=true]{background:var(--sky);color:#04131a;font-weight:700}
+.st-seg{display:flex;padding:3px;border-radius:var(--st-r-btn,10px);background:var(--bg2);border:1px solid var(--line2)}
+.st-seg button{flex:1;min-width:52px;min-height:36px;border-radius:var(--radius-sm,8px);border:0;background:transparent;color:var(--sub);font:inherit;font-size:14px;cursor:pointer}
+.st-seg button[aria-pressed=true]{background:var(--sky);color:var(--sky-ink);font-weight:700}
 .st-qty .st-seg{flex:none}
-.st-lvbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:6px 12px;border-radius:12px;border:1px dashed var(--sky);background:rgba(34,211,238,.06);color:#67e8f9;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.st-lvbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:8px 12px;border-radius:var(--st-r-btn,10px);border:1px dashed var(--sky);background:var(--c-accent-soft,rgba(34,211,238,.08));color:var(--sky);font:inherit;font-size:14px;text-align:left;cursor:pointer}
 .st-lvbtn[hidden]{display:none}
 .st-lvbtn small{display:block;font-size:12px;color:var(--mute)}
 .st-tg{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;border-top:1px solid var(--line)}
@@ -41,13 +42,13 @@ html.st-lock,html.st-lock body{overflow:hidden}
 .st-tg .st-in{width:112px;min-height:40px}
 .st-tg select.st-in{width:150px}
 .st-tg .st-in:disabled{opacity:.4}
-.st-sw{flex:none;width:46px;height:28px;padding:3px;border-radius:14px;border:0;background:#243049;display:flex;justify-content:flex-start;cursor:pointer}
-.st-sw::after{content:"";width:22px;height:22px;border-radius:11px;background:var(--mute)}
-.st-sw[aria-checked=true]{background:var(--sky);justify-content:flex-end}
-.st-sw[aria-checked=true]::after{background:#04131a}
-.st-err{margin:0;min-height:1em;font-size:13px;color:#fca5a5}
-.st-save{min-height:50px;border-radius:14px;font-size:16px}
-.st-del{color:#fca5a5;border-color:#7f2d2d}
+.st-sw{flex:none;width:46px;height:28px;padding:3px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);display:flex;justify-content:flex-start;cursor:pointer}
+.st-sw::after{content:"";width:20px;height:20px;border-radius:10px;background:var(--mute)}
+.st-sw[aria-checked=true]{background:var(--sky);border-color:var(--sky);justify-content:flex-end}
+.st-sw[aria-checked=true]::after{background:var(--sky-ink)}
+.st-err{margin:0;min-height:1em;font-size:13px;color:var(--up)}
+.st-save{min-height:46px;border-radius:var(--st-r-btn,10px);font-size:15px}
+.st-del{color:var(--up);border-color:var(--st-risk-line);background:var(--st-risk-bg)}
 /* 一句話總結＋「現在該怎麼辦」（Bow 12-17） */
 .st-hold .st-btns .st-btn2{width:100%}
 .st-exline{font-size:13px;color:var(--gold)}
