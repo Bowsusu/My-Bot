@@ -77,3 +77,23 @@ test("每個「?」名詞都有生活化例子；導覽 3 步", () => {
   for (const k of Object.keys(A.EXTRA_GLOSSARY)) assert.ok(A.EXAMPLES[k], "缺例子：" + k);
   assert.equal(A.TOUR.length, 3);
 });
+
+test("S13 短線漲／長線弱白話銜接：當日上漲但趨勢偏弱時說清楚不矛盾", () => {
+  const upWeak = mk({ trend: "下跌", chg_pct: 2.7 });
+  assert.equal(A.summary(upWeak, "long").text, "今天有漲，但長線趨勢還沒轉強");
+  assert.equal(A.summary(upWeak, "short").text, "今天有漲，但短線趨勢還沒轉強");
+  assert.equal(A.summary(mk({ trend: "剛轉弱", chg_pct: 1.5 }), "long").text, "今天有漲，但剛跌破季線，長線趨勢還沒轉強");
+  // 盤中反彈（第 4 參數）優先於昨日收盤漲跌
+  assert.equal(A.summary(mk({ trend: "下跌", chg_pct: -1 }), "long", null, 2.7).text, "今天有漲，但長線趨勢還沒轉強");
+  assert.doesNotMatch(A.summary(upWeak, "long").text, BANNED);
+  const sc = A.scenarios(upWeak, "long", null);
+  assert.match(sc.hold.lines[0], /今天雖然有漲.*長線趨勢還沒轉強/);
+  assert.doesNotMatch(allText(sc), BANNED);
+});
+
+test("S14 家人版新手導覽改用頁面內提示，不建遮罩蓋住清單", () => {
+  const tourSrc = read("site/apps/stocks/common/stocks-tour.js");
+  assert.match(tourSrc, /hasAttribute\("data-tech"\)/);
+  assert.match(tourSrc, /showInline/);
+  assert.match(tourSrc, /stocksTourInline/);
+});

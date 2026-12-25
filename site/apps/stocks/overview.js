@@ -134,8 +134,12 @@
     });
     renderStats(rows);
     $("hCount").textContent = S.items.length + " 筆";
-    if (!rows.length) fill($("hBody"), el("div", "st-msg", "還沒有持股。買了之後按「記錄買進」，就能看損益、設停利停損提醒。"));
-    else {
+    if (!rows.length) {
+      var empty = el("div", "st-msg ov-empty");
+      add(empty, el("p", null, "還沒有持股。持股需手動記錄，不會自動同步券商；點下方按鈕記錄買進，就能看損益、設停利停損提醒。"),
+        button("＋ 記錄持股", "st-btn2 p ov-empty-cta", function () { window.StocksHoldSheet.open(null); }));
+      fill($("hBody"), empty);
+    } else {
       var show = S.allH ? rows : rows.slice(0, FOLD), m = moreBtn(rows.length, S.allH, function () { S.allH = !S.allH; render(); });
       fill($("hBody"), table("我的持股", [["股票", "", "股票／提醒"], ["現價", "r"], ["漲跌", "r ov-w"], ["數量", "r ov-w"], ["成本", "r ov-w"], ["損益", "r"],
         ["提醒", "ov-w"], ["停利／停損", "ov-w"], ["配息", "ov-w"]], show.map(holdRow)), m ? add(el("div", "ov-bar"), m) : null);
@@ -184,7 +188,7 @@
     var s = S.byCode[code], np = H.nowPrice(code, s, S.quotes, mdate()), c = H.change(code, s, S.quotes, mdate()), d = H.dividend(s, today());
     var o = rowOf(nameOf(code), code, "", s ? function () { openDetail(s, hold, np && np.p); } : null);
     if (hold) o.name.appendChild(pill("持有中"));
-    var sm = s ? A.summary(s, "long", np && np.p) : null, sp = null;
+    var sm = s ? A.summary(s, "long", np && np.p, c && (c.pct != null ? c.pct : c.chg)) : null, sp = null;
     if (s) {
       sp = U.spark(s.spark, null, U.TONE_COLOR[cls(c.pct)], s.name + " 近 3 個月收盤價");
       sp.setAttribute("class", "ov-spark");

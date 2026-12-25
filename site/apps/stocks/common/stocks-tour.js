@@ -7,7 +7,50 @@
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
+  function showInline() {
+    var existing = document.getElementById("stocksTourInline");
+    if (existing) { existing.scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+    var steps = A.TOUR, i = 0;
+    var card = el("section", "tour tour-inline");
+    card.id = "stocksTourInline";
+    card.setAttribute("role", "region");
+    card.setAttribute("aria-label", "新手導覽");
+    card.style.cssText = "max-width:none;width:auto;box-sizing:border-box;margin:0;box-shadow:var(--st-shadow,none);";
+    var dots = el("div", "tour-dots"), title = el("b", "tour-t"), text = el("p", "tour-p");
+    var skip = el("button", "st-btn2", "知道了"), prev = el("button", "st-btn2", "上一步"), next = el("button", "st-btn2 p", "下一步");
+    [skip, prev, next].forEach(function (b) { b.type = "button"; });
+    var btns = el("div", "tour-btns");
+    btns.appendChild(skip); btns.appendChild(prev); btns.appendChild(next);
+    card.appendChild(dots); card.appendChild(title); card.appendChild(text); card.appendChild(btns);
+    var anchor = document.querySelector(".st-cols") || document.querySelector(".st-main") || document.body;
+    if (anchor.parentNode && anchor.classList && anchor.classList.contains("st-cols")) {
+      anchor.parentNode.insertBefore(card, anchor);
+    } else if (anchor.firstChild) {
+      anchor.insertBefore(card, anchor.firstChild);
+    } else {
+      anchor.appendChild(card);
+    }
+    function draw() {
+      var s = steps[i];
+      dots.textContent = "";
+      steps.forEach(function (_, j) { dots.appendChild(el("i", j === i ? "on" : null)); });
+      title.textContent = s.title;
+      text.textContent = s.text;
+      prev.hidden = i === 0;
+      next.textContent = i === steps.length - 1 ? "完成" : "下一步";
+    }
+    function done() {
+      try { localStorage.setItem(KEY, "1"); } catch (e) { /* 無痕模式存不了就算了 */ }
+      card.remove();
+    }
+    skip.addEventListener("click", done);
+    prev.addEventListener("click", function () { if (i > 0) { i--; draw(); } });
+    next.addEventListener("click", function () { if (i < steps.length - 1) { i++; draw(); } else done(); });
+    draw();
+  }
+
   function show() {
+    if (document.documentElement.hasAttribute("data-tech")) { showInline(); return; }
     var steps = A.TOUR, i = 0, lit = null;
     var wrap = el("div", "tour-wrap");
     var card = el("div", "tour");

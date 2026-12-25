@@ -40,12 +40,12 @@ main{padding-top:16px;padding-bottom:48px}
 .chip.bad{color:var(--bad);background:var(--c-danger-soft)}
 .chip.info{color:var(--c-info);background:var(--c-info-soft)}
 /* 角色：原圖直接放，只加外框；圖讀不到時整個框拿掉 */
-.td-char{display:grid;place-items:center;flex:none;padding:4px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg2)}
+.td-char{display:grid;place-items:center;flex:none;width:calc(var(--char,56px) + 10px);height:calc(var(--char,56px) + 10px);padding:4px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg2)}
 .td-char picture{display:contents}
 .td-char img{display:block;width:var(--char,56px);height:var(--char,56px);object-fit:contain}
 .td-mate{display:inline-flex;align-items:center;gap:8px;padding:3px 10px 3px 5px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg2)}
 .td-mate:empty{display:none}
-.td-mate .td-char{--char:38px;padding:0;border:0;background:none}
+.td-mate .td-char{--char:38px;width:var(--char);height:var(--char);padding:0;border:0;background:none}
 /* 今天行程 */
 .proj{display:grid;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg2)}
 .proj+.proj,.other+.proj,.proj+.other{margin-top:10px}
@@ -77,13 +77,13 @@ main{padding-top:16px;padding-bottom:48px}
 .checks{list-style:none;margin:0;padding:0}
 .checks li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:var(--fs-sm)}
 .checks li:first-child{border-top:0}
-.checks .d{color:var(--mute);font-size:13px;margin-left:auto;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.checks .d{color:var(--mute);font-size:13px;margin-left:auto;text-align:right;overflow-wrap:anywhere;max-width:60%}
 /* 加班、接下來 */
 .rows{list-style:none;margin:0;padding:0}
 .rows li{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:var(--fs-sm)}
 .rows li:first-child{border-top:0}
 .rows .dt{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
-.rows .tx{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows .tx{font-weight:600;overflow-wrap:anywhere}
 .rows .sm{grid-column:2/4;color:var(--mute);font-size:13px}
 .sec{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 2px}
 .sec:first-child{margin-top:0}

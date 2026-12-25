@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/apps/stocks/common/stocks-detail.css">
 <script src="/cockpit-nav.js"></script>
 <script src="/tabbar.js" defer></script>
+<script>(function(){try{var d=new Date(),wd=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",weekday:"short"}).format(d),hm=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit",hour12:false}).format(d).split(":"),m=(+hm[0]%24)*60+ +hm[1],k=(wd!=="Sat"&&wd!=="Sun"&&m>=510&&m<1080)?"work":"sleep",l=document.createElement("link");l.rel="preload";l.as="image";l.href="/office/chars/gf-"+k+".webp";document.head.appendChild(l)}catch(e){}})()</script>
 </head>
 <body>
 <main class="st">

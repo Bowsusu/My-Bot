@@ -49,11 +49,13 @@
   // tone：up＝偏強（紅）、down＝偏弱（綠）、flat＝中性、warn＝要留意（黃）
   function lvOf(s, side) { return side === "short" ? s.lv_short : s.lv_long; }
 
-  function summary(s, side, px) {
+  function summary(s, side, px, dayChg) {
     var p = n(px) !== null ? px : s.close, lv = lvOf(s, side), t = s.trend;
-    if (lv && n(lv.sl) !== null && p < lv.sl) return { text: "已跌破參考停損，留意風險", tone: "warn" };
-    if (t === "下跌") return { text: "目前偏弱，先觀察", tone: "down" };
-    if (t === "剛轉弱") return { text: "剛跌破季線轉弱，先觀察", tone: "down" };
+    var dc = n(dayChg) !== null ? dayChg : (n(s.chg_pct) !== null ? s.chg_pct : s.chg);
+    var dayUp = n(dc) !== null && dc > 0;
+    if (lv && n(lv.sl) !== null && p < lv.sl) return { text: dayUp ? "今天有漲，但仍在參考停損之下，留意風險" : "已跌破參考停損，留意風險", tone: "warn" };
+    if (t === "下跌") return { text: dayUp ? (side === "short" ? "今天有漲，但短線趨勢還沒轉強" : "今天有漲，但長線趨勢還沒轉強") : "目前偏弱，先觀察", tone: "down" };
+    if (t === "剛轉弱") return { text: dayUp ? (side === "short" ? "今天有漲，但剛跌破月線，短線還沒轉強" : "今天有漲，但剛跌破季線，長線趨勢還沒轉強") : "剛跌破季線轉弱，先觀察", tone: "down" };
     if (n(s.r5) !== null && s.r5 >= 8) return { text: "5 天漲了 " + f(s.r5, 0) + "%，小心追高", tone: "warn" };
     if (lv && n(lv.tp) !== null && p >= lv.tp) return { text: "已到參考停利附近", tone: "warn" };
     if (lv && lv.gap > 5) return { text: (t === "上升" || t === "剛轉強" ? "走勢偏強，但" : "") + "離參考區間偏遠，別追高", tone: "warn" };
@@ -71,8 +73,10 @@
    * 三種情境的白話說明。hold（可省略）＝這檔的持股 {price, shares, rules:{tp, sl, ma}}；有設自己的停利停損就用自己的。
    * 回傳 { hold:{title,lines}, enter:{…}, exit:{…}, held:bool, ref:{entry,tp,sl,ma20,ma60} }，每段 2～4 句。
    */
-  function scenarios(s, side, hold, px) {
+  function scenarios(s, side, hold, px, dayChg) {
     var p = n(px) !== null ? px : s.close, lv = lvOf(s, side) || null, t = s.trend;
+    var dc = n(dayChg) !== null ? dayChg : (n(s.chg_pct) !== null ? s.chg_pct : s.chg);
+    var dayUp = n(dc) !== null && dc > 0;
     var r = (hold && hold.rules) || {};
     var sl = n(r.sl) !== null ? r.sl : lv && lv.sl, slMine = n(r.sl) !== null;
     var tp = n(r.tp) !== null ? r.tp : lv && lv.tp, tpMine = n(r.tp) !== null;
@@ -88,7 +92,7 @@
     } else if (n(tp) !== null && p >= tp) {
       h.push("已到" + tpTxt + "附近。常見做法是先減碼一部分（例如 1/3 或一半）把獲利收回，剩下的看會不會跌破" + lineName + "再決定。");
     } else if (weak) {
-      h.push("股價在" + lineName + "下方，走勢偏弱。先確認" + (slTxt ? slTxt : "停損價") + " 還記得；收盤跌破就照計畫處理。");
+      h.push((dayUp ? "今天雖然有漲，但股價還在" : "股價在") + lineName + "下方，" + (dayUp ? (side === "short" ? "短線" : "長線") + "趨勢還沒轉強。" : "走勢偏弱。") + "先確認" + (slTxt ? slTxt : "停損價") + " 還記得；收盤跌破就照計畫處理。");
       var gain = hold && n(hold.price) !== null ? p > hold.price : null;
       if (gain !== false) h.push((gain ? "你現在有賺，" : "如果現在有賺，") + "常見做法是先減碼一部分，降低風險。");
     } else if (strong) {

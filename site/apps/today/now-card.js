@@ -53,7 +53,7 @@
   function charImg(code, pose, alt) {
     const f = code + '-' + pose + '.webp';
     return '<span class="td-char"><picture><source media="(prefers-reduced-motion: reduce)" srcset="' + CHARS + f + '">' +
-      '<img src="' + CHARS + 'anim/' + f + '" alt="' + esc(alt) + '" decoding="async"></picture></span>';
+      '<img src="' + CHARS + 'anim/' + f + '" alt="' + esc(alt) + '" width="56" height="56" decoding="sync" fetchpriority="high" draggable="false"></picture></span>';
   }
   // 船長企鵝：服務有異常時是出錯的樣子，其他時候工作中；檸檬芽：有待申請加班時工作中，沒有時打瞌睡
   const captain = (d) => charImg('pa', ((d.health && d.health.checks) || []).some((c) => c.level === 'bad') ? 'bad' : 'work', '打卡小幫手（船長企鵝）');

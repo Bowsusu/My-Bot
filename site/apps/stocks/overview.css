@@ -36,6 +36,9 @@
 .ov .st-err{margin:0 16px 8px;font-size:13px;color:var(--up)}
 .ov .st-err:empty{display:none}
 .ov-panel .st-msg{margin:0 16px 16px}
+.ov-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 18px}
+.ov-empty p{margin:0;max-width:44ch}
+.ov-empty-cta{min-height:48px;padding:0 22px;font-size:15px}
 .ov-tbl{width:100%;border-collapse:collapse;font-size:14px}
 .ov-tbl th{padding:6px 12px;text-align:left;font-size:12px;font-weight:600;color:var(--mute);background:var(--bg2);border-block:1px solid var(--line);white-space:nowrap}
 .ov-tbl td{padding:0 12px;height:46px;border-top:1px solid var(--line);white-space:nowrap}
