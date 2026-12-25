@@ -14,7 +14,7 @@ html[data-tech] .st-pill{color:var(--sky2)}
 .st-pill.w{background:var(--st-warn-bg);color:var(--warn)}
 .st-go{margin-left:auto;font-size:13px;font-weight:600;color:var(--sky)}
 .st-ex{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--sub);font-size:12.5px}
-.st-howto{margin-left:10px;vertical-align:middle;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--st-btn-line);background:var(--st-btn-bg);color:var(--sky);font:600 12.5px var(--st-font-sans);cursor:pointer}
+.st-howto{margin-left:10px;vertical-align:middle;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--st-btn-line);background:var(--st-btn-bg);color:var(--sky);font:600 12.5px var(--st-font-sans);cursor:pointer}
 .st-howto:hover{border-color:var(--sky)}
 
 /* ---- 詳細頁：手機整頁 ---- */
@@ -24,7 +24,7 @@ html.st-lock,html.st-lock body{overflow:hidden}
 .sd{position:absolute;inset:0;display:flex;flex-direction:column;background-color:var(--bg)}
 html[data-tech] .sd{background-image:linear-gradient(rgba(34,211,238,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.04) 1px,transparent 1px);background-size:32px 32px}
 .sd-topbar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:var(--c-nav-bg,rgba(6,10,19,.92));color:var(--c-nav-text,var(--ink));border-bottom:1px solid var(--line)}
-.sd-back{min-height:40px;padding:0 12px;border-radius:var(--st-r-btn,10px);border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:transparent;color:var(--nav-accent,var(--sky));font:600 14px var(--st-font-sans);cursor:pointer}
+.sd-back{min-height:44px;padding:0 12px;border-radius:var(--st-r-btn,10px);border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:transparent;color:var(--nav-accent,var(--sky));font:600 14px var(--st-font-sans);cursor:pointer}
 .sd-tt{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sd-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .sd-head{padding:2px 2px 0}
@@ -43,7 +43,7 @@ html[data-tech] .sd{background-image:linear-gradient(rgba(34,211,238,.04) 1px,tr
 .sd-labs{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;margin-top:12px}
 .sd-labs span{display:flex;flex-direction:column;gap:1px}
 .sd-labs span.e{text-align:center}.sd-labs span.tp{text-align:right}
-.sd-labs small{font-size:11px;color:var(--mute)}
+.sd-labs small{font-size:12px;color:var(--mute)}
 .sd-labs b{font:700 14px var(--st-font-num);font-variant-numeric:tabular-nums}
 .sd-labs .sl b{color:var(--down)}.sd-labs .e b{color:var(--sky)}.sd-labs .tp b{color:var(--up)}
 html[data-tech] .sd-labs .e b{color:var(--sky2)}
@@ -54,7 +54,7 @@ html[data-tech] .sd-labs .e b{color:var(--sky2)}
 .sd-sch i{flex:none;width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;font:700 12px var(--st-font-num);font-style:normal;background:var(--card);border:1px solid var(--line);color:var(--sky)}
 html[data-tech] .sd-sch i{color:var(--sky2)}
 .sd-sc.exit .sd-sch i{color:var(--warn)}
-.sd-badge{margin-left:auto;padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:11px}
+.sd-badge{margin-left:auto;padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:12px}
 .sd-sc.on .sd-badge{background:var(--c-accent-soft,rgba(34,211,238,.14));border-color:transparent;color:var(--sky);font-weight:600}
 html[data-tech] .sd-sc.on .sd-badge{color:var(--sky2)}
 .sd-sc p{margin:0;font-size:13.5px;line-height:1.65;color:var(--sub)}
@@ -103,7 +103,7 @@ html[data-tech] .sd-sc.on .sd-badge{color:var(--sky2)}
 .st-mkt-tip{flex-basis:100%;margin:2px 0 0;font-size:12.5px;color:var(--sub)}
 /* 籌碼（D 項） */
 .st-chip1{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:1.45;color:var(--sub)}
-.st-chip1 small{flex:none;padding:1px 7px;border-radius:6px;background:var(--st-surface-sub);border:1px solid var(--line);color:var(--mute);font-size:11px}
+.st-chip1 small{flex:none;padding:1px 7px;border-radius:6px;background:var(--st-surface-sub);border:1px solid var(--line);color:var(--mute);font-size:12px}
 .st-chip1.up span{color:var(--up)}.st-chip1.down span{color:var(--down)}
 .sd-chip p{margin:0;font-size:13.5px;line-height:1.65;color:var(--sub)}
 .sd-chip .sd-gl{font-size:12px;color:var(--mute)}
@@ -111,32 +111,39 @@ html[data-tech] .sd-sc.on .sd-badge{color:var(--sky2)}
 .sd-chart.sd-sec{gap:8px;padding:14px 12px}
 .sc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sc-tg{display:flex;gap:6px}
-.sc-chip{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--st-btn-line);background:var(--bg2);color:var(--mute);font:500 12px var(--st-font-sans);cursor:pointer}
+.sc-chip{min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--st-btn-line);background:var(--bg2);color:var(--mute);font:500 12px var(--st-font-sans);cursor:pointer}
 .sc-chip[aria-pressed=true]{border-color:var(--sky);color:var(--sky);background:var(--c-accent-soft,rgba(34,211,238,.12));font-weight:600}
 html[data-tech] .sc-chip[aria-pressed=true]{color:var(--sky2)}
-.sc-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--mute)}
+.sc-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute)}
 .sc-legend .m5,.sc-ma .m5{color:#fbbf24}.sc-legend .m20,.sc-ma .m20{color:#22d3ee}.sc-legend .m60,.sc-ma .m60{color:#c084fc}
 .sc-legend span.m5::before,.sc-legend span.m20::before,.sc-legend span.m60::before{content:"━ "}
 .sc-info{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-height:40px;padding:6px 10px;border-radius:var(--st-r-btn,10px);background:var(--bg2);border:1px solid var(--line);font:600 12.5px var(--st-font-num);font-variant-numeric:tabular-nums;color:var(--ink)}
-.sc-info small{font-weight:500;color:var(--mute)}
+.sc-info small{font-size:12px;font-weight:500;color:var(--mute)}
 .sc-info .d{color:var(--sky)}
 html[data-tech] .sc-info .d{color:var(--sky2)}
-.sc-ma{flex-basis:100%;display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;font-weight:500}
+.sc-ma{flex-basis:100%;display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;font-weight:500}
 .sc-ma .mb{color:var(--mute)}
 .sc-ma .mk{color:#f472b6}.sc-ma .md{color:#60a5fa}.sc-ma .up{color:var(--up)}.sc-ma .down{color:var(--down)}
 .sc-box{width:100%;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .sc-box svg{display:block}
 .sc-box:focus-visible{outline:2px solid var(--sky);outline-offset:2px;border-radius:6px}
-.sc-ax{font:500 10.5px var(--st-font-num);fill:var(--mute)}
-.sc-last{font:700 10.5px var(--st-font-num);fill:var(--sky-ink)}
+.sc-ax{font:500 12px var(--st-font-num);fill:var(--mute)}
+.sc-last{font:700 12px var(--st-font-num);fill:var(--sky-ink)}
 .sc-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.sc-nav .st-btn2{min-height:36px}
+.sc-nav .st-btn2{min-height:44px}
 .sc-range{font:500 12px var(--st-font-num);color:var(--mute)}
 .sc-zoom{display:flex;align-items:center;gap:4px}
-.sc-nav .sc-z{min-width:40px;min-height:40px;padding:0;font-size:18px;font-weight:700}
+.sc-nav .sc-z{min-width:44px;min-height:44px;padding:0;font-size:18px;font-weight:700}
 .sc-zl{font:600 12px var(--st-font-num);color:var(--ink);min-width:44px;text-align:center}
 @media (max-width:420px){.sc-range{display:none}}
 
 /* 過去配息紀錄（Bow 12-19）：卡片一小行 */
 .st-divline{display:block;font-size:12.5px;line-height:1.45;color:var(--sub)}
 .sd-dh p+p{margin-top:4px}
+/* 你的持股（詳細頁）＋家人版「看更多」 */
+.sd-mine .st-stat b.up{color:var(--up)}.sd-mine .st-stat b.down{color:var(--down)}
+.sd-mine p{margin:0;font-size:13.5px;line-height:1.65;color:var(--sub)}
+.sd-mine p.f{color:var(--gold);font-weight:600}
+.sd-morebtn{align-self:stretch;min-height:48px}
+.sd-extra{display:flex;flex-direction:column;gap:12px}
+.sd-extra[hidden]{display:none}

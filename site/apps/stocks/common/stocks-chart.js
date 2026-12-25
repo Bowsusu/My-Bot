@@ -5,6 +5,7 @@
 // 詳細頁有 #sdChart 時呼叫 StocksChart.mount(slot, s)；拿掉這支檔案，詳細頁其他部分照常。
 (function (root) {
   "use strict";
+  var AX = 56;                    // 右邊價格刻度寬度（12px 字放得下 1,234.5）
   var NS = "http://www.w3.org/2000/svg";
   var UP = "#f87171", DOWN = "#4ade80", MA_C = { 5: "#fbbf24", 20: "#22d3ee", 60: "#c084fc" }, BOLL = "#64748b", KD_C = { k: "#f472b6", d: "#60a5fa" };
   var SHOW = 60;          // 預設一次看 60 根（約 3 個月）
@@ -102,7 +103,7 @@
   function savePref(p) { try { localStorage.setItem(PREF, JSON.stringify(p)); } catch (e) { /* 不存也沒關係 */ } }
 
   function draw(box, data, st) {
-    var W = box.clientWidth || 340, AX = 46, PW = W - AX;            // 右邊 46px 放價格刻度
+    var W = box.clientWidth || 340, PW = W - AX;            // 右邊 AX 放價格刻度
     var PH = 190, VH = st.pref.vol ? 54 : 0, GAP = st.pref.vol ? 10 : 0, XH = 18;
     var KG = st.pref.kd ? 12 : 0, KH = st.pref.kd ? 70 : 0, KT = PH + GAP + VH + KG, H = KT + KH + XH;   // KD 那格在成交量下面
     var n = data.c.length, end = Math.min(n, Math.max(st.end, Math.min(st.show, n))), start = Math.max(0, end - st.show);
@@ -348,7 +349,7 @@
       delete pts[e.pointerId];
       if (pinch) { if (!Object.keys(pts).length) pinch = null; sx = null; return; }
       if (e.type === "pointerup" && sx != null && !moved) {
-        var r = box.getBoundingClientRect(), px = (e.clientX - r.left) * (st.geo.PW + 46) / r.width;
+        var r = box.getBoundingClientRect(), px = (e.clientX - r.left) * (st.geo.PW + AX) / r.width;
         if (px <= st.geo.PW) {
           var i = st.geo.start + Math.floor(px / st.geo.bw) - (st.show - st.geo.cnt);
           if (i >= st.geo.start && i < st.geo.end) { st.sel = i; draw(box, data, st); info(row, data, i, st); }

@@ -1,59 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-tab="stock">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="/apps/today/manifest.webmanifest" crossorigin="use-credentials">
-<meta name="theme-color" content="#0B1120">
-<link rel="apple-touch-icon" href="/icons/cockpit-180.png">
-<meta name="apple-mobile-web-app-title" content="工作艙">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>我的持股｜數位工作艙</title>
-<link rel="icon" href="/icons/cockpit-192.png" sizes="192x192">
-<link rel="stylesheet" href="/tabbar.css">
-<link rel="stylesheet" href="/cockpit.css">
-<link rel="stylesheet" href="/apps/stocks/common/stocks.css">
-<link rel="stylesheet" href="/apps/stocks/common/stocks-detail.css">
-<link rel="stylesheet" href="holdings.css">
-<script src="/cockpit-nav.js"></script>
-<script src="/tabbar.js" defer></script>
+<script>location.replace("/apps/stocks/" + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0;url=/apps/stocks/"></noscript>
 </head>
-<body>
-<main class="st">
- <div class="st-headbar">
-  <header class="st-head"><small id="when">股票 · 讀取中…</small><h1>我的持股</h1></header>
-  <nav class="st-sub" id="stSub" data-on="holdings"></nav>
- </div>
- <div class="st-topbars">
-  <div id="stGiraffe" class="st-guard" hidden></div>
-  <div id="stDisc"></div>
- </div>
- <div id="stMkt"></div>
- <div class="st-cols">
- <aside class="st-side">
- <section class="st-panel st-sum" id="sum" aria-label="總損益" hidden></section>
- <button type="button" class="st-add" id="addBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>記錄買進</button>
- </aside>
- <div class="st-main">
- <div id="list" aria-live="polite"></div>
- </div>
- </div>
-</main>
-<div class="st-sheet-bg" id="sheetBg" hidden></div>
-<section class="st-sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden></section>
-<script src="/apps/stocks/common/nav.js"></script>
-<script src="/apps/stocks/common/stocks-core.js"></script>
-<script src="/apps/stocks/common/stocks-data.js"></script>
-<script src="/apps/stocks/common/stocks-market-bar.js"></script>
-<script src="/apps/stocks/common/stocks-advice.js"></script>
-<script src="/apps/stocks/common/stocks-ui.js"></script>
-<script src="/apps/stocks/common/stocks-exdiv.js"></script>
-<script src="/apps/stocks/common/stocks-divhist.js"></script>
-<script src="/apps/stocks/common/stocks-chips.js"></script>
-<script src="/apps/stocks/common/stocks-chart.js"></script>
-<script src="/apps/stocks/common/stocks-detail.js"></script>
-<script src="/apps/stocks/common/holdings-core.js"></script>
-<script src="holdings.js"></script>
-</body>
+<body><p><a href="/apps/stocks/">我的持股已經搬到「股票・總覽」，點這裡過去</a></p></body>
 </html>

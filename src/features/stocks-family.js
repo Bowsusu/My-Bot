@@ -8,6 +8,22 @@ import * as user from "./stocks-user.js";
 
 export const FAMILY_HOME = "/family/stocks/";
 
+// 家人網址只給得到家人版頁面和它用到的共用檔；Bow 的其他頁面、程式一律 404。
+// 家人頁多用一支共用檔時要加在這裡（test/stocks-family.test.mjs 會逐頁檢查，漏加會失敗）。
+const FAMILY_FILES = new Set([
+  "/icons/cockpit-180.png", "/icons/cockpit-192.png",
+  "/apps/stocks/long/long.js", "/apps/stocks/short/short.js",
+  ...["stocks.css", "stocks-detail.css", "holdings-core.js", "screen-page.js", "stocks-advice.js", "stocks-chart.js", "stocks-chips.js",
+    "stocks-core.js", "stocks-data.js", "stocks-detail.js", "stocks-divhist.js", "stocks-exdiv.js", "stocks-market-bar.js",
+    "stocks-tour.js", "stocks-ui.js"].map((f) => "/apps/stocks/common/" + f),
+]);
+
+/** 這個靜態路徑能不能給家人網址。家人檔名都是英數字，有 % 編碼的一律不給（避免繞路） */
+export function familyMayRead(path) {
+  if (path.includes("%") || path.includes("\\")) return false;
+  return path === "/family/stocks" || path.startsWith(FAMILY_HOME) || FAMILY_FILES.has(path);
+}
+
 /** 她自己的盤中價格：只留她關注＋持股的代號（共用的 stocks:quotes 也有 Bow 的股票） */
 export function pickQuotes(quotes, u) {
   if (!quotes || !quotes.items) return quotes;
@@ -21,7 +37,7 @@ export async function handleFamily(request, env, url, json) {
   const path = url.pathname;
   if (!path.startsWith("/api/")) {
     if (path === "/" || path === "") return Response.redirect(new URL(FAMILY_HOME, url).toString(), 302);
-    if (path === "/diary" || path.startsWith("/diary/")) return json({ ok: false, error: "找不到這個路徑" }, 404);
+    if (!familyMayRead(path)) return json({ ok: false, error: "找不到這個路徑" }, 404);
     return env.ASSETS.fetch(request);
   }
   let who;

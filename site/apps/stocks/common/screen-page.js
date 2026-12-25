@@ -6,8 +6,8 @@
   var PAGE = 15;
   // 「已在關注」「記錄買進」要去的頁面；家人版（/family/stocks/）會先設 window.StocksLinks 改成自己的頁面
   var LINKS = root.StocksLinks || {
-    watch: "/apps/stocks/watch/",
-    buy: function (code, side) { return "/apps/stocks/holdings/?add=" + encodeURIComponent(code) + "&h=" + side; }
+    watch: "/apps/stocks/#watch",
+    buy: function (code, side) { return "/apps/stocks/?add=" + encodeURIComponent(code) + "&h=" + side; }
   };
 
   function start(cfg) {
@@ -66,7 +66,7 @@
     if (look) {
       var form = el("form", "st-look"), inp = el("input", "st-in"), btn = el("button", "st-btn2 p", "查詢"), pick = el("div", "st-pick");
       form.setAttribute("role", "search");
-      inp.type = "search"; inp.placeholder = "查個股：代號或名稱，如 2330、台積電";
+      inp.type = "search"; inp.placeholder = document.documentElement.hasAttribute("data-tech") ? "查個股：代號或名稱，如 2330、台積電" : "代號或名稱";   // Bow 版縮短，手機才不會被截斷
       inp.setAttribute("aria-label", "查個股");
       btn.type = "submit";
       function go(code) {

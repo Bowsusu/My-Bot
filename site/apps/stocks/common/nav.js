@@ -1,9 +1,8 @@
-// 台股四頁共用的上方小分頁（長線存股／短線選股／我的持股／關注）、免責說明＋看盤長頸鹿狀態卡。
+// 台股三頁共用的上方小分頁（總覽／長線選股／短線選股）、免責說明＋看盤長頸鹿狀態卡。
 // 頁面放 <nav id="stSub" data-on="long"></nav>、<div id="stDisc"></div> 和 <div id="stGiraffe"></div> 就好；純連結，不影響其他頁。
 (function () {
   "use strict";
-  var PAGES = [["long", "長線存股", "/apps/stocks/long/"], ["short", "短線選股", "/apps/stocks/short/"],
-    ["holdings", "我的持股", "/apps/stocks/holdings/"], ["watch", "關注", "/apps/stocks/watch/"]];
+  var PAGES = [["overview", "總覽", "/apps/stocks/"], ["long", "長線", "/apps/stocks/long/"], ["short", "短線", "/apps/stocks/short/"]];
   var CHAR_BASE = "/office/chars/";
   var GIRAFFE_COPY = {
     work: ["看盤中", "交易日 08:30–18:00 守望大盤與個股快照，可搭配條件與參考價位檢視。"],
@@ -73,6 +72,7 @@
         var a = document.createElement("a");
         a.href = p[2];
         a.textContent = p[1];
+        if (p[0] !== "overview") a.appendChild(el("span", "st-sub-w", "選股"));     // 總覽手機版太窄時由 CSS 收起這兩個字
         if (p[0] === on) a.setAttribute("aria-current", "page");
         nav.appendChild(a);
       });

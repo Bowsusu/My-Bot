@@ -1,0 +1,121 @@
+/* 股票總覽專用樣式（C 表格）。共用的在 common/stocks.css。.ov-w＝只有電腦版顯示、.ov-m＝只有手機版顯示。 */
+.ov .num,.ov .ov-num{font-family:var(--st-font-num);font-variant-numeric:tabular-nums}
+.ov-m{display:none}
+.ov [hidden]{display:none}
+.ov-top{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ov-top>.st-head{grid-area:1/1/2/2;align-self:center}
+.ov-top>.st-sub{grid-area:1/1/2/3;justify-self:start;align-self:center;margin-left:236px}
+.ov-top>.ov-mkt{grid-area:1/3/2/4;justify-self:end;align-self:center}
+.ov-top>.st-guard{grid-area:1/4/2/5;align-self:center}
+.ov .st-guard{padding:6px 12px}
+.ov .st-guard-body p{display:none}
+.ov-stat,.ov-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--st-r-card);box-shadow:var(--st-shadow)}
+.ov-stat{padding:12px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.ov-num{font-size:21px;font-weight:700;white-space:nowrap}
+.ov-num small{font-size:14px;font-weight:600}
+#ovSub{display:none}
+.ov-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ov-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--sub);background:var(--st-surface-sub);font:600 12px/1.6 var(--st-font-sans);white-space:nowrap}
+.ov-pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.ov-pill.w{color:var(--gold);background:var(--st-warn-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.ov-none{font-size:13px;color:var(--mute)}
+.ov-mkt{position:relative}
+.ov-mktbtn{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px;border-radius:var(--st-r-btn);border:1px solid var(--line);background:var(--card);color:var(--sub);font:500 13px var(--st-font-sans);cursor:pointer;white-space:nowrap}
+.ov-mktbtn:hover{border-color:var(--sky)}
+.ov-mktbtn b{color:var(--ink)}
+.ov-mkt.down .ov-mktbtn{border-color:var(--c-warn-line,rgba(251,191,36,.38));background:var(--st-warn-bg)}
+.ov-mkttip{position:absolute;z-index:5;right:0;top:calc(100% + 6px);width:300px;box-sizing:border-box;margin:0;padding:10px 12px;border-radius:var(--st-r-btn);background:var(--st-tip-bg);border:1px solid var(--st-tip-line);font-size:13px;line-height:1.55;color:var(--ink)}
+.ov-panel{overflow:hidden}
+#watch{scroll-margin-top:12px}
+.ov-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:8px 16px}
+.ov-head h2{margin:0;font-size:17px}
+.ov-head small{font-size:13px;color:var(--mute);margin-right:auto}
+.ov-add{display:flex;gap:8px}
+.ov-add .st-in{width:220px;font-size:14px}
+.ov-addtg{display:none}
+.ov .st-err{margin:0 16px 8px;font-size:13px;color:var(--up)}
+.ov .st-err:empty{display:none}
+.ov-panel .st-msg{margin:0 16px 16px}
+.ov-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.ov-tbl th{padding:6px 12px;text-align:left;font-size:12px;font-weight:600;color:var(--mute);background:var(--bg2);border-block:1px solid var(--line);white-space:nowrap}
+.ov-tbl td{padding:0 12px;height:46px;border-top:1px solid var(--line);white-space:nowrap}
+.ov-tbl tbody tr:first-child td{border-top:0}
+.ov-tbl .r{text-align:right}
+.ov-tbl th:first-child,.ov-tbl td:first-child{padding-left:16px}
+.ov-tbl tr.go{cursor:pointer}
+.ov-tbl tr.go:hover{background:color-mix(in srgb,var(--sky) 6%,transparent)}
+.ov-tbl tr.go td:last-child{position:relative;padding-right:24px}
+.ov-tbl tr.go td:last-child::after{content:"›";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--sky);font-weight:700}
+.ov-tbl td.go.r{font-weight:600}
+.ov-name{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:inherit}
+.ov-name b{font-size:15px}
+.ov-name .code{font:500 13px var(--st-font-num);color:var(--mute)}
+.ov-name:focus-visible,.ov-mktbtn:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:6px}
+.ov-spark{display:block;width:96px;height:26px}
+.ov-say{color:var(--sub)}
+.ov-tbl .ov-say{white-space:normal;line-height:1.35}
+.ov-last{color:var(--mute);font-size:13px}
+.ov-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding:6px 16px;border-top:1px solid var(--line)}
+.ov-freq{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:14px}
+.ov-sort{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ov-sort li{display:flex;align-items:center;gap:6px;padding:4px 16px;border-top:1px solid var(--line)}
+.ov-sort li:first-child{border-top:0}
+.ov-sort .ov-name{margin-right:auto;min-width:0}
+.ov-sort .st-btn2{width:44px;padding:0;font-size:15px}
+.ov-sort .st-btn2:disabled{opacity:.3;cursor:default}
+.ov-foot{padding:0 4px}
+@media (min-width:900px){.st.ov{max-width:1400px}}
+/* 900–1179px：上面兩列，欄位少兩欄（成本、近 3 月收起，詳細頁看得到） */
+@media (min-width:900px) and (max-width:1179px){
+  .ov-top>.st-guard{display:flex}
+  .ov-top>.st-sub{grid-area:2/1/3/3;margin-left:0} .ov-top>.ov-stat{grid-row:3}
+  .ov-top>.st-head{grid-area:1/1/2/3}
+  #hBody .ov-tbl :is(th,td):nth-child(5),#wBody .ov-tbl :is(th,td):nth-child(4){display:none}
+  .ov-tbl td,.ov-tbl th{padding-inline:6px}
+}
+@media (max-width:899px){
+  .ov .ov-w,.ov-tbl .ov-w{display:none}
+  .ov span.ov-m{display:block}
+  .ov th .ov-m{display:inline}
+  .ov div.ov-m{display:flex}
+  .ov-top{grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
+  .ov-top>.st-head{grid-area:1/1/2/3}
+  .ov-top>.st-sub{grid-area:1/3/2/4;margin:0}
+  .ov .st-sub a{padding:0 11px}
+  .ov .st-sub-w{display:none}
+  .ov-top::before{content:"";grid-area:2/1/3/4;background:var(--card);border:1px solid var(--line);border-radius:var(--st-r-card);box-shadow:var(--st-shadow)}
+  .ov-top>.st-guard{grid-area:2/1/3/2;flex-direction:column;gap:3px;padding:8px 0 8px 10px;border:0;background:none;box-shadow:none}
+  .ov .st-guard-av{width:44px;height:44px}
+  .ov .st-guard-body b{display:none}
+  .ov .st-guard-tag{padding:0 6px}
+  .ov-top>.ov-total{grid-area:2/2/3/3;align-self:center;padding:8px 0;border:0;background:none;box-shadow:none;gap:1px}
+  .ov-total .ov-num{font-size:20px}
+  .ov-total .ov-num small{font-size:13px}
+  #ovSub{display:block;font-size:12px;color:var(--mute)}
+  .ov-top>.ov-wide{display:none}
+  .ov-top>.ov-mkt{grid-area:2/3/3/4;justify-self:end}
+  .ov .ov-mktbtn{flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;padding:4px 12px 4px 4px;border:0;background:none;font-size:12px}
+  .ov-mktt{max-width:7em;white-space:normal;text-align:right}
+  .ov-mkttip{right:8px;width:min(300px,80vw)}
+  .ov-top>.ov-attn{grid-area:3/1/4/4;padding:0;border:0;background:none;box-shadow:none}
+  .ov-attn .st-k{display:none}
+  .ov-head{padding:6px 14px}
+  .ov-head .st-btn2{padding:0 12px}
+  .ov-addtg{display:block}
+  .ov-add{display:none;flex-basis:100%}
+  .ov-add.on{display:flex;padding-bottom:6px}
+  .ov-add .st-in{flex:1;width:auto;min-width:0;font-size:16px}
+  .ov-tbl td{height:56px;padding:4px 6px}
+  .ov-tbl th{padding:6px}
+  .ov-tbl th:first-child,.ov-tbl td:first-child{padding-left:14px;white-space:normal}
+  .ov-tbl :is(th,td):nth-child(2){padding-left:2px}
+  .ov-tbl td.go,.ov-tbl th.r:not(:nth-child(2)){padding-right:12px}
+  .ov-name{flex-wrap:wrap;gap:0 6px}
+  .ov-tbl .ov-name:not(:last-child){position:relative;min-height:30px} .ov-tbl .ov-name:not(:last-child)::before{content:"";position:absolute;inset:-7px 0;min-width:44px}
+  .ov-name .code{font-size:12px}
+  .ov-sub{flex-wrap:wrap;gap:4px;align-items:center;padding-bottom:4px}
+  .ov-last{font-size:12px}
+  .ov-tbl td .ov-m .num{font-size:12px}
+  .ov-bar{padding:6px 14px}
+}
+@media (max-width:379px){.ov-total .ov-num{font-size:17px}.ov-total .ov-num small{font-size:12px}}

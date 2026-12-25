@@ -46,9 +46,33 @@
     return b;
   }
 
+  // 你的持股：數量、成本、損益、自己設的提醒規則（只有持有這檔才有）
+  function mineBox(o, s) {
+    var h = o.hold, H = root.HoldingsCore;
+    if (!h || !H || !(h.shares > 0)) return null;
+    var px = o.px != null ? o.px : s.close, p = H.pl(h, px), v = p.amt;
+    var sec = section("你的持股", null, "sd-mine");
+    var grid = el("div", "st-stats"), amt = U.stat("目前損益", v == null ? "—" : (v > 0 ? "▲ +" : v < 0 ? "▼ −" : "") + Math.abs(v).toLocaleString("en-US"), false);
+    amt.lastChild.className = v > 0 ? "up" : v < 0 ? "down" : "flat";
+    add(grid, U.stat("數量", H.qtyText(h.shares), false), U.stat("成本", C.fmt(h.price), false), amt);
+    var chips = H.ruleChips(h, s);
+    add(sec, grid, chips.length ? el("p", null, "提醒規則：" + chips.join("、")) : null,
+      o.alert ? el("p", "f", "已觸發" + (H.KIND[o.alert.kind] || "") + "：" + (o.alert.msg || "") + "・已傳 Telegram，這條不會再提醒；有新的買賣或改規則後會重新開始") : null);
+    var onEdit = o.cardOpts && o.cardOpts.onEdit;
+    if (onEdit) {
+      if (!o.alert) sec.appendChild(el("p", null, H.statusText(h, px, s)));
+      var b = el("button", "st-btn2", "編輯／賣出");
+      b.type = "button";
+      b.addEventListener("click", function () { close(); onEdit(h); });
+      sec.appendChild(b);
+    }
+    return sec;
+  }
+
   /**
    * 打開詳細頁。o = { r:{s, score?, checks?, buy?, outside?}, side:"long"|"short", hold?, px?, stats?(s), cardOpts? }
-   * cardOpts 可有 watched(s)/onWatch(s,btn)/buyHref(s)，沒有就不顯示那個按鈕。
+   * cardOpts 可有 watched(s)/onWatch(s,btn)/buyHref(s)/onEdit(hold)，沒有就不顯示那個按鈕。
+   * hold＋HoldingsCore 有載入時多一格「你的持股」；alert＝這筆已觸發的提醒（沒有就省略）。
    */
   function open(o) {
     close(true);
@@ -85,6 +109,9 @@
       body.appendChild(ow);
     }
 
+    var mine = mineBox(o, s);
+    if (mine) body.appendChild(mine);
+
     // 除權息（30 天內才有）
     if (s.exdiv && root.StocksExdiv) {
       var ex = section("近期" + root.StocksExdiv.tag(s.exdiv).replace(/^\S+ /, ""), null, "sd-ex");
@@ -117,6 +144,14 @@
     });
     body.appendChild(mk);
 
+    // 家人版（html data-tech）：籌碼、K 線、走勢與數字預設收起，按「看更多」才展開；Bow 版照舊直接顯示
+    var fold = document.documentElement.hasAttribute("data-tech"), rest = body;
+    if (fold) {
+      rest = el("div", "sd-extra");
+      rest.id = "sdExtra";
+      rest.hidden = true;
+    }
+
     // 籌碼（前一個交易日）
     if (s.chip && root.StocksChips) {
       var cd = o.chipDate || (root.StocksLastMarket && root.StocksLastMarket.chip_date) || "";
@@ -126,10 +161,10 @@
       gl2.setAttribute("data-help-host", "");
       add(gl2, document.createTextNode("看不懂的詞："), U.label("融資", "融資"), U.label("融券", "融券"));
       cs.appendChild(gl2);
-      body.appendChild(cs);
+      rest.appendChild(cs);
     }
 
-        // 走勢、參考價位明細、符合度
+    // 走勢、參考價位明細、符合度
     var more = section("走勢與數字", null, "sd-more");
     add(more, U.trendBox(s, side), U.levelBox(side === "short" ? s.lv_short : s.lv_long));
     if (r.checks) more.appendChild(U.scoreBox(r));
@@ -141,12 +176,26 @@
     if (r.buy !== undefined) more.appendChild(add(el("div", "st-buy"), el("b", null, "預算可買"), document.createTextNode("　" + C.buyText(r.buy))));
     if (r.checks) more.appendChild(add(el("p", "st-p"), el("b", null, r.outside ? "跟你的條件比：" : "為什麼列出來："), document.createTextNode(C.whyText(s, side, r.checks, r.outside))));
     more.appendChild(add(el("p", "st-p warn"), el("b", null, "要注意："), document.createTextNode(C.riskText(s, side))));
-    body.appendChild(more);
+    rest.appendChild(more);
     // E 項圖表之後放這裡
     var chartSlot = el("div", "sd-chart");
     chartSlot.id = "sdChart";
-    body.insertBefore(chartSlot, more);
-    if (root.StocksChart) root.StocksChart.mount(chartSlot, s, side);
+    rest.insertBefore(chartSlot, more);
+    var drawn = false;
+    function draw() { if (!drawn && root.StocksChart) { drawn = true; root.StocksChart.mount(chartSlot, s, side); } }
+    if (fold) {
+      var tg = el("button", "st-btn2 sd-morebtn", "看更多：籌碼、K 線圖、走勢與數字");
+      tg.type = "button";
+      tg.setAttribute("aria-expanded", "false");
+      tg.setAttribute("aria-controls", "sdExtra");
+      tg.addEventListener("click", function () {
+        rest.hidden = !rest.hidden;
+        tg.setAttribute("aria-expanded", rest.hidden ? "false" : "true");
+        tg.textContent = rest.hidden ? "看更多：籌碼、K 線圖、走勢與數字" : "收起";
+        if (!rest.hidden) draw();        // 展開後才有寬度可以畫，也省一次下載
+      });
+      add(body, tg, rest);
+    } else draw();
 
     var co = o.cardOpts || {};
     var btns = el("div", "st-btns sd-btns");
