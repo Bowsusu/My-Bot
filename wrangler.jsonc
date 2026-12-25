@@ -23,6 +23,7 @@
   // 以下用 `npx.cmd wrangler secret put 名稱` 設定，不要寫在這個檔案：
   //   ACCESS_TEAM_DOMAIN  Cloudflare Access 團隊網域
   //   ACCESS_AUD          my-bot 的 Access Application Audience (AUD) Tag
+  //   OWNER_EMAILS        本人的 email（逗號分隔）；設了之後，其他人就算通過 Access 也不能用（src/lib/owner.js）
   //   PUNCH_UPLOAD_TOKEN  私人電腦上傳用的長隨機字串（和私人電腦 .env 相同）
   //   ACCESS_AUD_WIDGET   （選填）手機小工具專用 Access 應用（路徑 /api/widget）的 AUD Tag
   //   WIDGET_CLIENT_IDS   手機小工具服務權杖的 Client ID（逗號分隔）；這些權杖只能讀 /api/widget
