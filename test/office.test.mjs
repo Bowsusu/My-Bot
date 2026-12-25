@@ -130,3 +130,17 @@ test("看盤長頸鹿：照「股票資料」燈號，收盤後和週末睡覺",
   assert.match(byId(S.staff(d2, sun)).stocks.detail, /週末休市/);
   assert.equal(byId(S.staff(D(ALL_OK), NOW)).stocks.state, "unknown");               // 私人電腦還沒有這一項
 });
+
+test("行程抓取：上次成功不是今天時加註原因", () => {
+  const run = (iso, detail, punch = null, level = "ok") => {
+    const now = new Date(iso), d = D([ck("diary", level, detail)], 3, { now: iso, punch });
+    d.health.received_at = iso;
+    return byId(S.staff(d, now)).diary.detail;
+  };
+  const OLD = "上次成功 12/24 19:33";
+  assert.equal(run("2026-12-25T06:00:00Z", OLD, { need: false, reason: "範例假日" }), OLD + "（今天放假，晚上 18:00～22:30 才會再抓，先用 12/24 的資料，不是過期）");
+  assert.equal(run("2026-12-25T06:00:00Z", OLD), OLD + "（晚上 18:00～22:30 才會再抓，先用 12/24 的資料，不是過期）");
+  assert.match(run("2026-12-26T06:00:00Z", "上次成功 12/25 19:33"), /今天週末不抓行程，先用 12\/25 的資料/);
+  assert.equal(run("2026-12-24T12:00:00Z", OLD), OLD); // 今天抓過
+  assert.equal(run("2026-12-25T06:00:00Z", OLD, null, "bad"), OLD); // 真的異常不加註
+});
