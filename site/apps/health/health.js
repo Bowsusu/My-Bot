@@ -17,9 +17,20 @@
       '</ul></details>';
   }
 
+  // 角色原圖（跟首頁辦公室同一位健康巡查員，不重畫不換色）：有異常或電腦沒回報＝出錯，還沒有資料＝打瞌睡，其他＝工作中
+  let shown = '';
+  function mate(pose) {
+    if (pose === shown) return;
+    shown = pose;
+    const f = 'wb-' + pose + '.webp';
+    $('mate').hidden = false;
+    $('mate').innerHTML = '<picture><source media="(prefers-reduced-motion: reduce)" srcset="/office/chars/' + f + '"><img src="/office/chars/anim/' + f + '" alt="健康巡查員（紫帽工程師）" decoding="async"></picture>';
+  }
+  $('mate').addEventListener('error', () => { $('mate').hidden = true; }, true); // 圖讀不到就收掉外框，不留破圖
+
   function render(d) {
     const h = d.health;
-    if (!h) { $('sum').textContent = '還沒有收到私人電腦的回報'; return; }
+    if (!h) { mate('sleep'); $('pills').innerHTML = ''; $('sum').textContent = '還沒有收到私人電腦的回報'; return; }
     const mins = Math.round((Date.parse(d.now) - Date.parse(h.received_at)) / 60000);
     const stale = mins > STALE_MIN;
     $('stale').hidden = !stale;
@@ -27,16 +38,19 @@
     const bad = h.checks.filter((c) => c.level === 'bad').length;
     const warn = h.checks.filter((c) => c.level === 'warn').length;
     $('sum').textContent = (bad ? bad + ' 項異常' : warn ? warn + ' 項需要注意' : '全部正常') + '・最後檢查 ' + short(h.updated_at);
+    mate(bad || stale ? 'bad' : 'work');
+    const ok = h.checks.filter((c) => c.level === 'ok').length;
+    $('pills').innerHTML = [['ok', ok, '正常'], ['warn', warn, '注意'], ['bad', bad, '異常']].filter((p) => p[1]).map((p) => '<span class="pill ' + p[0] + '">' + p[1] + ' 項' + p[2] + '</span>').join('');
     document.title = (bad ? '🔴 ' : '') + '服務狀態｜數位工作艙';
     $('list').innerHTML = h.checks.map((c) =>
-      '<li><span class="dot ' + esc(c.level) + '" title="' + LABEL[c.level] + '"></span>' +
+      '<li class="' + esc(c.level) + '"><span class="dot ' + esc(c.level) + '" title="' + LABEL[c.level] + '"></span>' +
       '<span class="name">' + esc(c.name) + '</span>' +
-      '<span class="when">' + (c.level === 'ok' ? '正常' : '最後正常 ' + short(c.last_ok)) + '</span>' +
+      '<span class="when"><span class="pill ' + esc(c.level) + '">' + (LABEL[c.level] || '') + '</span>' + (c.level === 'ok' ? '' : '最後正常 ' + short(c.last_ok)) + '</span>' +
       '<span class="detail">' + esc(c.detail) + (c.level !== 'ok' && c.since ? '（' + short(c.since) + ' 起）' : '') + '</span>' +
       items(c) + '</li>').join('');
     const hist = (h.history || []).slice().reverse();
     $('hist').innerHTML = hist.length ? hist.map((x) =>
-      '<li><span class="t">' + short(x.at) + '</span><span class="' + esc(x.level) + '">' + LABEL[x.level] + '</span><span>' + esc(x.name) +
+      '<li><span class="t">' + short(x.at) + '</span><span class="pill ' + esc(x.level) + '">' + LABEL[x.level] + '</span><span>' + esc(x.name) +
       (x.level === 'ok' ? '' : '：' + esc(x.detail)) + '</span></li>').join('') : '<li>沒有紀錄</li>';
   }
 
