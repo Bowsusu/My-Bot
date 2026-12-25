@@ -558,6 +558,39 @@ button.fam-div-card:hover { background: var(--hi); }
 }
 .fam-wakebox small { font-size: 14px; color: var(--mute); }
 
+/* 個股頁同代號多筆持股明細與個別編輯按鈕（嵌入共用 .sd-mine 內） */
+.fam-lots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.fam-lot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+}
+.fam-lot-info { min-width: 0; }
+.fam-lot-main { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+.fam-lot-sub { font-size: 14px; color: var(--sub); line-height: 1.4; margin-top: 2px; }
+.fam-lot-btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line2);
+  background: var(--card);
+  color: var(--ink);
+  font: 700 15px var(--st-font-sans);
+  cursor: pointer;
+}
+.fam-lot-btn:hover { border-color: var(--sky); }
+
 /* 手機（< 900px）：一屏看完 ① ② ③，把「＋ 加一檔股票」排在 ③ 後面 */
 @media (max-width: 899px) {
   .fam-hide-m { display: none; }

@@ -55,8 +55,11 @@ test("今天頁離線：會用到的角色圖都在快取清單裡，檔案也�
   for (const u of used) assert.ok(existsSync(new URL("../site" + u, import.meta.url)), u);
 });
 
-test("頂欄：行程、報帳等連到同網域的 /diary，不再跳到 workers.dev", () => {
+test("頂欄：行程、報帳等連到同網域的 /diary，不再跳到 workers.dev；股票入口改連總覽", () => {
   const nav = read("site/cockpit-nav.js");
   assert.doesNotMatch(nav, /workers\.dev/);
   assert.match(nav, /HOME = "https:\/\/bowsuuse\.com", DIARY = HOME \+ "\/diary"/);
+  assert.match(nav, /\["股票",\s*HOME \+ "\/apps\/stocks\/"\]/);
+  const tiles = read("site/tiles.js");
+  assert.match(tiles, /id:'stocks'[^}]*url:'https:\/\/bowsuuse\.com\/apps\/stocks\/'/);
 });

@@ -10,7 +10,7 @@
     { id: "diary", label: "行程", href: DIARY + "/", d: "M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3 10h18M8 3v4M16 3v4" },
     { id: "ot", label: "加班", href: DIARY + "/overtime", d: "M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9v4l2.5 2.5M9 2h6" },
     { id: "expense", label: "報帳", href: DIARY + "/expense", d: "M7 3h10a2 2 0 0 1 2 2v16l-3-2-3 2-3-2-3 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6M9 16h4" },
-    { id: "stock", label: "股票", href: HOME + "/apps/stocks/long/", d: "M3 17l6-6 4 4 8-8M15 7h6v6" },
+    { id: "stock", label: "股票", href: HOME + "/apps/stocks/", d: "M3 17l6-6 4 4 8-8M15 7h6v6" },
     { id: "office", label: "辦公室", href: HOME + "/", d: "M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4" },
     { id: "more", label: "更多", href: HOME + "/apps/more/", d: "M5 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM16 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM5 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zM16 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z" }
   ];

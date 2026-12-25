@@ -102,15 +102,17 @@ test("F4：buildStatusItems 合併到價提醒與訊號為統一白話項目，�
   assert.doesNotMatch(allText, /買在|成本|賺|賠|張/);
 });
 
-test("F5：buildExdivItems 依日期排序並算出最後買進持有日", () => {
+test("F5：buildExdivItems 依日期排序、算出最後買進持有日，並過濾已過期或超過 30 天的除息", () => {
   const sb = loadFamilyCore();
-  const merged = [{ code: "9902" }, { code: "9901" }, { code: "9903" }];
+  const merged = [{ code: "9902" }, { code: "9901" }, { code: "9903" }, { code: "9904" }, { code: "9905" }];
   const byCode = {
     9901: { name: "範例半導體", exdiv: { d: "2026-12-30", k: "息", cash: 1.9 } },
     9902: { name: "範例金融", exdiv: { d: "2027-01-04", k: "息", cash: 1.2 } }, // 1/4 週一 -> 前一個交易日 1/1 週五
     9903: { name: "範例食品" },
+    9904: { name: "已過期", exdiv: { d: "2026-12-10", k: "息", cash: 1.0 } },
+    9905: { name: "太遠", exdiv: { d: "2027-02-15", k: "息", cash: 2.0 } },
   };
-  const list = sb.FamilyStockCore.buildExdivItems(merged, byCode, sb.StocksExdiv);
+  const list = sb.FamilyStockCore.buildExdivItems(merged, byCode, sb.StocksExdiv, "2026-12-25");
   assert.equal(list.length, 2);
   assert.equal(list[0].code, "9901");
   assert.match(list[0].main, /範例半導體 12\/30 配息，每股 1\.9 元/);
@@ -135,7 +137,7 @@ test("QA 修正：跳空觸發顯示設定的停利停損價、個股頁改傳 o
   assert.match(list[1].title, /跌到 39\.4 元了（已達停損價 40 元）/);
 
   const js = read("site/family/stocks/family.js");
-  assert.match(js, /onEdit:\s*hold\s*\?/);
+  assert.match(js, /onEdit:\s*holds\.length\s*>\s*1/);
   assert.doesNotMatch(js, /fam-detail-hold/);
   assert.doesNotMatch(js, /\balert:\s*H\.fired/);
 
@@ -143,4 +145,31 @@ test("QA 修正：跳空觸發顯示設定的停利停損價、個股頁改傳 o
   assert.match(css, /\.fam-disc\s*\{[^}]*box-sizing:\s*border-box/);
   assert.doesNotMatch(css, /\.fam-detail-hold/);
   assert.doesNotMatch(css, /\.fam-more\s*\{[^}]*min-height:\s*36px/);
+});
+
+test("S-小修：只有漲跌幅時由 HoldingsCore.change 補算漲跌元，兩者都沒有才 null；同代號兩筆買進合併總張數與成本", () => {
+  const sb = loadFamilyCore();
+  const H = sb.HoldingsCore;
+  const quotes = { at: "2026-12-25T10:15:00", items: { 9901: { p: 90, pct: 2.27 } } };
+  const c1 = sb.FamilyStockCore.rowChange("9901", { close: 88, chg: 0, chg_pct: 0 }, quotes, "2026-12-24", H);
+  assert.equal(c1.pct, 2.27);
+  assert.equal(c1.chg, 2);
+  const c2 = sb.FamilyStockCore.rowChange("9903", { close: 76, chg: null, chg_pct: -1.5 }, quotes, "2026-12-24", H);
+  assert.equal(c2.chg, null);
+  assert.equal(c2.pct, -1.5);
+  const c3 = sb.FamilyStockCore.rowChange("9904", { close: 50, chg: null, chg_pct: null }, quotes, "2026-12-24", H);
+  assert.deepEqual({ chg: c3.chg, pct: c3.pct }, { chg: null, pct: null });
+
+  const lots = [
+    { id: "h1", code: "9901", price: 80, shares: 2000 },
+    { id: "h1b", code: "9901", price: 85, shares: 1000 },
+  ];
+  const merged = sb.FamilyStockCore.mergeStocks(lots, ["9901"]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].holds.length, 2);
+  const agg = sb.FamilyStockCore.combineHoldings(merged[0].holds);
+  assert.equal(agg.shares, 3000);
+  const pl = H.pl(agg, 90);
+  assert.equal(pl.cost, 245000);
+  assert.equal(pl.amt, 25000);
 });
