@@ -161,6 +161,11 @@
       '<p class="note">每個員工站位和牆上面板都是一塊磚，點擊開啟對應工作頁；「編輯磚塊」新增的項目會自動加入牆面。</p></div>';
   }
 
+  box.addEventListener('error', (e) => {
+    const ob = e.target && e.target.closest && e.target.closest('.ob-img');
+    if (ob) ob.hidden = true;
+  }, true);
+
   box.addEventListener('click', (e) => {
     const t = e.target.closest('button');
     if (!t || !box.contains(t)) return;

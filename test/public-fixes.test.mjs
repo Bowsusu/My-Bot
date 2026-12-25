@@ -103,11 +103,18 @@ test("磚塊升級：已刪除股票磚塊的舊裝置不會被補回", () => {
   assert.deepEqual(open(store, defaults), ["a"]);
 });
 
-test("角色小圖：熊貓與兔子為透明底 WebP；今天頁預載、固定尺寸與文字不截斷", () => {
+test("角色小圖：熊貓與兔子靜態與動畫版皆為透明底 WebP；今天頁預載、固定尺寸與文字不截斷", () => {
   for (const name of ["pd-work.webp", "pd-sleep.webp", "rb-work.webp"]) {
     const buf = readFileSync(new URL("../site/office/chars/" + name, import.meta.url));
     assert.equal(buf.slice(12, 16).toString(), "VP8X", name + " 應為 VP8X");
     assert.ok((buf[20] & 16) !== 0, name + " 應含透明通道");
+  }
+  for (const k of ["pd", "rb"]) for (const p of ["work", "sleep", "bad"]) {
+    const name = "anim/" + k + "-" + p + ".webp";
+    const buf = readFileSync(new URL("../site/office/chars/" + name, import.meta.url));
+    assert.equal(buf.slice(12, 16).toString(), "VP8X", name + " 應為 VP8X");
+    assert.ok((buf[20] & 16) !== 0, name + " 應含透明通道");
+    assert.ok((buf[20] & 2) !== 0, name + " 應為動畫 WebP");
   }
   const tdHtml = read("site/apps/today/index.html");
   assert.match(tdHtml, /rel="preload" as="image" href="\/office\/chars\/anim\/pa-work\.webp"/);

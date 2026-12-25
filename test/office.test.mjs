@@ -101,9 +101,17 @@ test("角色圖：沒對應圖的 kind 用豆子人，只收 #rrggbb、狀態對
   assert.match(A.bot("xx", "work", "#db2777"), /fill="#db2777"/);
 });
 
-test("角色圖：六個角色用圖片，狀態換對應的圖", async () => {
+test("角色圖：九個角色共 27 張透明動畫 WebP 齊備，狀態與減少動態切換正確", async () => {
   const { existsSync } = await import("node:fs");
   for (const k of Object.values(A.SPRITE)) for (const p of k === "me" ? ["work"] : ["work", "sleep", "bad"]) for (const d of ["", "anim/"]) assert.ok(existsSync(new URL("../site/office/chars/" + d + k + "-" + p + ".webp", import.meta.url)), d + k + "-" + p);
+  for (const k of ["pa", "pb", "wa", "wb", "sa", "sb", "rb", "pd", "gf"]) {
+    for (const p of ["work", "sleep", "bad"]) {
+      const buf = readFileSync(new URL("../site/office/chars/anim/" + k + "-" + p + ".webp", import.meta.url));
+      assert.equal(buf.slice(12, 16).toString(), "VP8X", "anim/" + k + "-" + p + " 應為 VP8X");
+      assert.ok((buf[20] & 16) !== 0, "anim/" + k + "-" + p + " 應含透明通道");
+      assert.ok((buf[20] & 2) !== 0, "anim/" + k + "-" + p + " 應為動畫 WebP");
+    }
+  }
   assert.match(A.bot("punch", "work", "#2563eb"), /prefers-reduced-motion[\s\S]*src="office\/chars\/anim\/pa-work\.webp"/);
   assert.match(A.bot("punch", "work", "#2563eb"), /srcset="office\/chars\/pa-work\.webp"/);
   assert.match(A.bot("diary", "sleep", "#0d9488"), /pb-sleep\.webp/);
