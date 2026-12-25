@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildStocksWidget, loadStocksWidget, quoteLabel } from "../src/features/stocks-widget.js";
-import { validateQuotes } from "../src/features/stocks-data.js";
+import { closeLite, saveMarket, validateQuotes } from "../src/features/stocks-data.js";
 
 const holdings = { items: [
   { id: "h1", code: "2412", name: "中華電", price: 118.5, shares: 2000, rules: { tp: 130, sl: 104, ma: 60 } },
@@ -38,10 +38,9 @@ test("盤中價格可以帶名稱（12 字內）", () => {
   assert.equal(q.items["2330"].n, "台積電");
 });
 
-test("還沒有盤中價格：用收盤快照補名稱與價格，標「收盤資料」", async () => {
-  const { pickMarket } = await import("../src/features/stocks-widget.js");
-  const raw = JSON.stringify({ date: "2026-12-16", stocks: [{ code: "2387", name: "精元", close: 45.2, chg_pct: 1.3 }, { code: "6477", name: "安集", close: 60, chg_pct: -2 }, { code: "2330", name: "台積電", close: 2020, chg_pct: 1.6 }] });
-  const market = pickMarket(raw, ["2387", "6477"]);
+test("還沒有盤中價格：用精簡收盤價補名稱與價格，標「收盤資料」", async () => {
+  const snap = { date: "2026-12-16", stocks: [{ code: "2387", name: "精元", close: 45.2, chg_pct: 1.3 }, { code: "6477", name: "安集", close: 60, chg_pct: -2 }, { code: "2330", name: "台積電", close: 2020, chg_pct: 1.6 }] };
+  const market = closeLite(snap, ["2387", "6477"]);
   assert.equal(Object.keys(market.items).length, 2);
   const w = buildStocksWidget({ watch: { codes: ["2387", "6477"] }, quotes: null, holdings: null, alerts: null, market, now: Date.parse("2026-12-17T08:50:00+08:00") });
   assert.deepEqual(w.items[0], { code: "2387", name: "精元", p: 45.2, pct: 1.3 });
@@ -49,7 +48,6 @@ test("還沒有盤中價格：用收盤快照補名稱與價格，標「收盤�
   const w2 = buildStocksWidget({ watch: { codes: ["2387"] }, quotes: { at: "2026-12-17T10:30:00", items: { 2387: { p: 46, pct: 1.8, t: "10:30", n: "精元" } } }, market });
   assert.equal(w2.items[0].p, 46);
   assert.equal(w2.label, "盤中 10:30 更新");
-  assert.equal(pickMarket("壞掉", ["2387"]), null);
 });
 
 test("大尺寸用的欄位：漲跌金額、今天高低；最多 10 檔", () => {
@@ -62,24 +60,76 @@ test("大尺寸用的欄位：漲跌金額、今天高低；最多 10 檔", () =
   assert.equal(v.items[2412].h, undefined);   // 高比低還低＝資料怪，不放
 });
 
-test("3 MB 快照只在缺報價時才讀：盤中有報價、空清單都只讀日期；欄位不變", async () => {
-  const run = async (at, items, codes = ["9901"]) => {
-    const reads = [], kv = {
-      "stocks:watch": { codes }, "stocks:quotes": { at, items }, "stocks:meta": { date: "2026-12-24" },
-      "stocks:market": { date: "2026-12-24", stocks: [{ code: "9901", name: "測試甲", close: 88, chg: 1.5, chg_pct: 1.7 }] },
-    };
-    const w = await loadStocksWidget({ PUNCH_KV: { get: async (k) => { reads.push(k); return kv[k] ? JSON.stringify(kv[k]) : null; } } });
+// ---- 精簡收盤價：真的跑 saveMarket 存、loadStocksWidget 讀 ----
+const SNAP = { date: "2026-12-24", stocks: [{ code: "9901", name: "測試甲", close: 88, chg: 1.5, chg_pct: 1.7 }, { code: "9902", name: "測試乙", close: 42 }, { code: "9999", name: "沒關注", close: 5 }] };
+const LITE = "stocks:close-lite";
+/** init＝KV 內容（物件）；failPut／failGet＝這個 key 會丟錯 */
+function fakeEnv(init, { failPut, failGet } = {}) {
+  const kv = Object.fromEntries(Object.entries(init).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)])), reads = [];
+  return { kv, reads, PUNCH_KV: {
+    get: async (k) => { reads.push(k); if (k === failGet) throw new Error("讀不到"); return kv[k] ?? null; },
+    put: async (k, v) => { if (k === failPut) throw new Error("寫不進去"); kv[k] = v; },
+  } };
+}
+const USER = { "stocks:watch": { codes: ["9901", "9903"] }, "stocks:holdings": { items: [{ id: "a", code: "9902", name: "測試乙", price: 40, shares: 1000, rules: {} }] } };
+
+test("快照上傳時存精簡版：只有自己的關注＋持股，不含成本張數", async () => {
+  const env = fakeEnv({ ...USER, "stocks:u:0123456789abcdef:watch": { codes: ["9999"] } });
+  const meta = await saveMarket(env, JSON.stringify(SNAP));
+  assert.deepEqual(Object.keys(meta), ["date", "count", "generated_at", "received_at"]);
+  assert.deepEqual(JSON.parse(env.kv[LITE]), { date: "2026-12-24", items: { 9901: { n: "測試甲", p: 88, chg: 1.5, pct: 1.7 }, 9902: { n: "測試乙", p: 42, chg: null, pct: null } } });
+});
+
+test("精簡版最多 40 檔、關注優先、最長也不到 5 KB", () => {
+  const codes = Array.from({ length: 60 }, (_, i) => String(110000 + i));
+  const lite = closeLite({ date: "2026-12-24", stocks: codes.map((code) => ({ code, name: "測".repeat(30), close: 12345.67, chg: -1234.56, chg_pct: -10.01 })).reverse() }, [codes[0], ...codes]);
+  assert.deepEqual(Object.keys(lite.items).sort(), codes.slice(0, 40));
+  assert.ok(Buffer.byteLength(JSON.stringify(lite)) < 5120, String(Buffer.byteLength(JSON.stringify(lite))));
+});
+
+test("精簡版失敗（寫不進去、清單讀不到、清單壞掉）：快照照樣存好、回傳值不變、log 不帶清單內容", async (t) => {
+  const logs = [];
+  t.mock.method(console, "log", (...a) => logs.push(a.join(" ")));
+  const text = JSON.stringify(SNAP);
+  for (const [init, fail] of [[USER, { failPut: LITE }], [USER, { failGet: "stocks:watch" }], [{ ...USER, "stocks:holdings": "9902 壞掉" }, {}]]) {
+    const env = fakeEnv(init, fail);
+    const { received_at, ...meta } = await saveMarket(env, text);
+    assert.deepEqual(meta, { date: "2026-12-24", count: 3, generated_at: "" });
+    assert.equal(env.kv["stocks:market"], text);
+    assert.deepEqual(JSON.parse(env.kv["stocks:meta"]), { ...meta, received_at });
+    assert.equal(env.kv[LITE], undefined);
+  }
+  assert.equal(logs.length, 3);
+  assert.doesNotMatch(logs.join(), /990\d/);
+  await assert.rejects(saveMarket(fakeEnv(USER, { failPut: "stocks:market" }), text), /寫不進去/);   // 快照本身失敗仍要報錯
+});
+
+test("小工具任何情況都不讀 3 MB 快照：缺報價讀精簡版，沒有該檔、日期不同、壞掉都顯示「—」", async () => {
+  const quote = { 9901: { p: 90, chg: 2, pct: 2.27, n: "測試甲" } }, lite = { date: "2026-12-24", items: { 9901: { n: "測試甲", p: 88, chg: 1.5, pct: 1.7 } } };
+  const run = async (codes, at, items, liteKv) => {
+    const env = fakeEnv({ "stocks:watch": { codes }, "stocks:quotes": { at, items }, "stocks:meta": { date: "2026-12-24" }, "stocks:market": SNAP, ...(liteKv && { [LITE]: liteKv }) });
+    const w = await loadStocksWidget(env);
     assert.deepEqual(Object.keys(w), ["label", "at", "items", "fired"]);
-    if (codes.length) assert.equal(w.items[0].p, 88);
-    return { label: w.label, big: reads.includes("stocks:market") };
+    assert.ok(!env.reads.includes("stocks:market"));
+    return { w, lite: env.reads.includes(LITE), p: w.items.map((x) => x.p) };
   };
-  const quote = { 9901: { p: 88, chg: 1.5, pct: 1.7 } };
-  assert.deepEqual(await run("2026-12-28T10:30:00", quote), { label: "盤中 10:30 更新", big: false });
-  for (const [at, items, codes, big, why] of [["2026-12-24T13:30:00", quote, ["9901"], false, "同一天"], ["2026-12-26T09:00:00", quote, ["9901"], false, "報價日期是週末"],
-    ["2026-12-28T10:30:00", quote, [], false, "空清單"], ["2026-12-28T10:30:00", {}, ["9901"], true, "缺報價"]]) {
-    const r = await run(at, items, codes);
-    assert.equal(r.big, big, why);
-    assert.match(r.label, /^12\/24 收盤資料/, why);
+  const NOW = "2026-12-28T10:30:00";
+  let r = await run(["9901"], NOW, {}, lite);
+  assert.deepEqual(r.w.items[0], { code: "9901", name: "測試甲", p: 88, pct: 1.7, chg: 1.5 });
+  assert.match(r.w.label, /^12\/24 收盤資料/);
+  r = await run(["9901", "9903"], NOW, quote, lite);
+  assert.deepEqual(r.p, [90, null], "盤中價優先，精簡版沒有的顯示「—」");
+  assert.deepEqual(r.w.items[1], { code: "9903", name: "", p: null, pct: null });
+  assert.equal(r.w.label, "盤中 10:30 更新");
+  for (const [bad, why] of [[null, "還沒有精簡版"], [{ ...lite, date: "2026-12-23" }, "日期和快照不同"], ["壞掉", "不是 JSON"], [{ date: "2026-12-24" }, "沒有 items"]]) {
+    r = await run(["9901"], NOW, {}, bad);
+    assert.deepEqual(r.p, [null], why);
+    assert.match(r.w.label, /^12\/24 收盤資料/, why);
+  }
+  for (const [codes, at, items, why] of [[["9901"], NOW, quote, "都有報價"], [["9901"], "2026-12-24T13:30:00", quote, "同一天"], [["9901"], "2026-12-26T09:00:00", quote, "週末"], [[], NOW, quote, "空清單"]]) {
+    r = await run(codes, at, items, lite);
+    assert.equal(r.lite, false, why);
+    assert.match(r.w.label, why === "都有報價" ? /^盤中 10:30 更新$/ : /^12\/24 收盤資料/, why);
   }
 });
 

@@ -1,7 +1,7 @@
 // 手機「關注股價」小工具（Scriptable）：GET /api/widget/stocks，唯讀。和「今天」小工具同一套驗證（只收小工具權杖或本人登入）。
 // 只回小工具要顯示的最少資料：關注清單前 10 檔的名稱、價格、漲跌、今天高低、是否持有，更新時間，已觸發提醒的持股名稱。不含成本、張數、損益。
-// 價格來自私人電腦上傳的 stocks:quotes（盤中每 30 分鐘、收盤後一次）；關注的股票還沒有盤中價格時（剛加入、還沒開盤），才讀收盤快照補上。
-// 快照約 3 MB，解析會超過免費方案每次 10 毫秒的上限，所以平常只讀 stocks:meta 的日期，不比價格。
+// 價格來自私人電腦上傳的 stocks:quotes（盤中每 30 分鐘、收盤後一次）；關注的股票還沒有盤中價格時（剛加入、還沒開盤），才讀精簡收盤價 stocks:close-lite 補上，那裡也沒有就顯示「—」。
+// 完整快照約 3 MB，解析會超過免費方案每次 10 毫秒的上限，所以這裡任何情況都不讀 stocks:market；日期看 stocks:meta。
 import * as data from "./stocks-data.js";
 import { loadUser, ruleSig } from "./stocks-user.js";
 
@@ -24,7 +24,7 @@ export function quoteLabel(quotes, date, codes, now = Date.now()) {
 /** 自己的全部代號：關注＋持股（和總覽同一份） */
 const ownCodes = (watch, holdings) => [...((watch && watch.codes) || []), ...((holdings && holdings.items) || []).map((h) => h.code)];
 
-/** 純函式。market＝收盤快照裡用得到的幾檔 {date, items:{code:{n,p,pct}}}：盤中價格還沒有的股票先用收盤價補上。 */
+/** 純函式。market＝精簡收盤價 {date, items:{code:{n,p,pct}}}：盤中價格還沒有的股票先用收盤價補上。 */
 export function buildStocksWidget({ watch, quotes, holdings, alerts, market, now }) {
   const q = { ...((market && market.items) || {}), ...((quotes && quotes.items) || {}) };
   const hs = (holdings && holdings.items) || [];
@@ -46,22 +46,13 @@ export function buildStocksWidget({ watch, quotes, holdings, alerts, market, now
   return { label: quoteLabel(quotes, (market && market.date) || "", ownCodes(watch, holdings), now), at: (quotes && quotes.at) || "", items, fired };
 }
 
-/** 收盤快照裡挑出指定代號的名稱、收盤價、漲跌幅（只在盤中價格缺股票時才讀快照） */
-export function pickMarket(raw, codes) {
-  if (!raw || !codes.length) return null;
-  let d;
-  try { d = JSON.parse(raw); } catch { return null; }
-  const want = new Set(codes), items = {};
-  for (const s of d.stocks || []) {
-    if (want.has(s.code)) items[s.code] = { n: s.name || "", p: s.close ?? null, chg: typeof s.chg === "number" ? s.chg : null, pct: typeof s.chg_pct === "number" ? s.chg_pct : null };
-  }
-  return { date: d.date || "", items };
-}
-
 export async function loadStocksWidget(env) {
   const [u, quotes, alerts, meta] = await Promise.all([loadUser(env), data.loadQuotes(env), data.loadAlerts(env), data.loadMarketMeta(env)]);
   const have = (quotes && quotes.items) || {};
   const missing = ((u.watch && u.watch.codes) || []).slice(0, MAX).filter((c) => !have[c]);
-  const market = (missing.length && pickMarket(await data.loadMarketRaw(env), missing)) || { date: (meta && meta.date) || "", items: {} };
+  const date = (meta && meta.date) || "";
+  const lite = missing.length ? await data.loadCloseLite(env) : null;
+  // 日期要和快照相同才用：精簡版那次沒寫成功時，寧可顯示「—」，不拿舊價格配新日期
+  const market = { date, items: (lite && lite.date === date && lite.items) || {} };
   return buildStocksWidget({ watch: u.watch, quotes, holdings: u.holdings, alerts, market });
 }
