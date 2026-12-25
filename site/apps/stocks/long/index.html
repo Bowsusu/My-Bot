@@ -1,31 +1,34 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-tech data-tab="stock">
+<html lang="zh-Hant" data-tab="stock">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="/apps/today/manifest.webmanifest" crossorigin="use-credentials">
-<meta name="theme-color" content="#060a13">
+<meta name="theme-color" content="#0B1120">
 <link rel="apple-touch-icon" href="/icons/cockpit-180.png">
 <meta name="apple-mobile-web-app-title" content="工作艙">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>長線存股｜數位工作艙</title>
 <link rel="icon" href="/icons/cockpit-192.png" sizes="192x192">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Inter:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/tabbar.css">
 <link rel="stylesheet" href="/cockpit.css">
 <link rel="stylesheet" href="/apps/stocks/common/stocks.css">
 <link rel="stylesheet" href="/apps/stocks/common/stocks-detail.css">
-<link rel="stylesheet" href="/tabbar.css">
 <script src="/cockpit-nav.js"></script>
 <script src="/tabbar.js" defer></script>
 </head>
 <body>
 <main class="st">
- <header class="st-head"><small id="when">股票 · 讀取中…</small><h1>長線存股</h1></header>
- <nav class="st-sub" id="stSub" data-on="long"></nav>
+ <div class="st-headbar">
+  <header class="st-head"><small id="when">股票 · 讀取中…</small><h1>長線存股</h1></header>
+  <nav class="st-sub" id="stSub" data-on="long"></nav>
+ </div>
+ <div class="st-topbars">
+  <div id="stGiraffe" class="st-guard" hidden></div>
+  <div id="stDisc"></div>
+ </div>
  <div id="stMkt"></div>
- <div id="stDisc"></div>
  <div class="st-cols">
  <aside class="st-side"><section class="st-panel st-lookbox" id="lookup" aria-label="查個股"></section><section class="st-panel" id="settings" aria-label="選股設定"></section></aside>
  <div class="st-main">
