@@ -123,7 +123,27 @@
     return out;
   }
 
+  /** 自己清單裡的報價有沒有新成交。休市日電腦也會抓到上一個交易日的價格，所以跟快照比：
+   *  只比快照裡有漲跌的股票，過半和快照相同就是沒有新成交；全部平盤時分不出來，當作有 */
+  function newTrade(items, byCode, codes) {
+    var own = codes.filter(function (c, i) { return items[c] && codes.indexOf(c) === i; });
+    var moved = own.filter(function (c) { return byCode[c] && byCode[c].chg; });
+    var same = moved.filter(function (c) { return items[c].p === byCode[c].close && items[c].chg === byCode[c].chg; });
+    return own.length > 0 && same.length * 2 <= moved.length;
+  }
+
+  /** 資料時間：有新成交寫「盤中 HH:MM 更新」，否則寫「MM/DD 收盤資料」。
+   *  codes＝這一頁自己的持股＋關注；now＝毫秒（測試用）。手機小工具 src/features/stocks-widget.js 有同一套規則，要一起改 */
+  function timeText(quotes, marketDate, byCode, codes, now) {
+    var at = String((quotes && quotes.at) || ""), day = at.slice(0, 10), wd = new Date(day + "T00:00:00Z").getUTCDay();
+    if (wd >= 1 && wd <= 5 && (!marketDate || day > marketDate) && newTrade(quotes.items || {}, byCode || {}, codes)) return "盤中 " + at.slice(11, 16) + " 更新";
+    if (!marketDate) return "還沒有收盤資料";
+    var tw = new Date((now == null ? Date.now() : now) + 8 * 3600e3), off = tw.getUTCDay() % 6 === 0;
+    var late = tw.getUTCHours() >= 16 && marketDate < tw.toISOString().slice(0, 10);
+    return marketDate.slice(5).replace("-", "/") + " 收盤資料" + (off ? "（週末休市）" : late ? "（今天休市或還沒公布）" : "");
+  }
+
   root.HoldingsCore = { change: change, dividend: dividend, firedText: firedText, attention: attention,
     ruleSig: ruleSig, nowPrice: nowPrice, qtyText: qtyText, pl: pl, total: total, fired: fired,
-    ruleChips: ruleChips, statusText: statusText, fmtPct: fmtPct, MA_NAME: MA_NAME, KIND: KIND };
+    ruleChips: ruleChips, statusText: statusText, fmtPct: fmtPct, timeText: timeText, MA_NAME: MA_NAME, KIND: KIND };
 })(typeof window !== "undefined" ? window : globalThis);

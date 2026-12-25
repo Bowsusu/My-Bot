@@ -126,3 +126,10 @@ test("個股詳細頁收到 dayChg 後，盤中翻紅與總覽文案一致", () 
   assert.match(ov, /openDetail[\s\S]*H\.change\(s\.code,\s*s,\s*S\.quotes,\s*mdate\(\)\)/);
   assert.match(ov, /StocksDetail\.open\(\{[\s\S]*dayChg:/);
 });
+
+test("資料時間：用共用的 timeText，只看自己的持股＋關注；後半句寫交易日才更新", () => {
+  const ov = read("overview.js");
+  assert.match(ov, /S\.items\.map\(function \(h\) \{ return h\.code; \}\)\.concat\(S\.codes\)/);
+  assert.match(ov, /H\.timeText\(S\.quotes, mdate\(\), S\.byCode, own\);/);
+  assert.match(ov, /add\(\$\("when"\), el\("br"\), document\.createTextNode\("交易日盤中每 " \+ S\.every \+ " 分鐘更新"\)\)/);
+});
