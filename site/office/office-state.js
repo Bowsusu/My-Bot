@@ -53,6 +53,15 @@
     return h && Array.isArray(h.checks) ? h.checks.find((c) => c.key === key) || null : null;
   }
 
+  /** 行程抓取的「上次成功 MM/DD」不是今天時，說明為什麼（週一到五 18:00～22:30 才抓）；是今天或看不懂就回空字串 */
+  function diaryNote(d, detail, now) {
+    const x = /^上次成功 (\d\d\/\d\d) /.exec(detail || '');
+    if (!x || x[1] === new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', month: '2-digit', day: '2-digit' }).format(now)) return '';
+    const p = d && d.punch, keep = '，先用 ' + x[1] + ' 的資料，不是過期';
+    if (taipeiWeekday(now) % 6 === 0) return '（今天週末不抓行程' + keep + '）';
+    return '（' + (p && p.need === false ? '今天放假，' : '') + '晚上 18:00～22:30 才會再抓' + keep + '）';
+  }
+
   // 員工名單：key＝服務狀態的檢查代號；nightShift＝夜間照常上班（加班申請不受勿擾限制、巡查員夜班）
   const STAFF = [
     { id: 'sec', name: '行程秘書', kind: 'sec', color: '#db2777', key: 'diary_web', tile: 'diary', tileName: '專案行程' },
@@ -82,6 +91,7 @@
         const lv = c ? c.level : 'unknown';
         state = lv === 'ok' ? 'work' : lv === 'warn' || lv === 'bad' ? lv : 'unknown';
         detail = c ? c.detail || LABEL[state] : '服務狀態沒有這一項';
+        if (p.key === 'diary' && lv === 'ok') detail += diaryNote(d, detail, now);
       }
       if (state === 'work' && night && !p.nightShift) { state = 'sleep'; detail = '夜間休息，07:00 上工'; }
       else if (state === 'work' && p.market && !marketHours(now)) {
@@ -113,5 +123,5 @@
     return rows.reduce((a, c) => (rank[c.level] > rank[a] ? c.level : a), 'ok');
   }
 
-  root.OfficeState = { taipeiMinutes, taipeiWeekday, marketHours, isNight, dayPart, weatherKind, WEATHER_ZH, staleMinutes, staff, me, tileLevel, STAFF, STALE_MIN };
+  root.OfficeState = { taipeiMinutes, taipeiWeekday, marketHours, isNight, dayPart, weatherKind, WEATHER_ZH, staleMinutes, diaryNote, staff, me, tileLevel, STAFF, STALE_MIN };
 })(typeof window !== 'undefined' ? window : globalThis);
