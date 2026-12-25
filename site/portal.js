@@ -44,16 +44,24 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 const clone=a=>JSON.parse(JSON.stringify(a));
 const SEEN='portal.tiles.seen';  // 一定要放在 load() 之前：放後面的話 load() 讀寫會出錯，刪掉的磚塊每次重新整理都被補回
+const MIG='portal.tiles.migrated';  // 單次資料升級紀錄，一樣要在 load() 之前
 let tiles=load(),editing=false,cur=null,pickIcon='link',pickEmo='',pickC=COLORS[0],icMode='line';
 const $=id=>document.getElementById(id);
 // 讀取已存的磚塊；tiles.js 之後新增的預設磚塊（id 沒出現過）會自動補到清單後面，使用者刪掉的不會再跑回來。
 // 已有自訂清單、但還沒有「看過哪些」紀錄的裝置：第一次只把目前的預設磚塊全部記成看過，不補任何磚塊（分不出是新的還是刪掉的）。
-function load(){let v=null,seen=null;try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}try{seen=JSON.parse(localStorage.getItem(SEEN))}catch(e){}
+// 舊裝置股票磚塊（id==='stocks'）若仍連 /apps/stocks/long/，只自動升級一次成 /apps/stocks/，之後使用者自訂的連結不再改寫。
+function load(){let v=null,seen=null,mig=null;try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}try{seen=JSON.parse(localStorage.getItem(SEEN))}catch(e){}try{mig=JSON.parse(localStorage.getItem(MIG))}catch(e){}
  const ids=SAMPLE.map(t=>t.id);try{localStorage.setItem(SEEN,JSON.stringify(ids.concat(Array.isArray(seen)?seen.filter(i=>!ids.includes(i)):[])))}catch(e){}
+ const mlist=Array.isArray(mig)?mig:[];
+ const needStocks=!mlist.includes('stocks-overview');
+ if(needStocks){try{localStorage.setItem(MIG,JSON.stringify(mlist.concat('stocks-overview')))}catch(e){}}
  if(!Array.isArray(v))return clone(SAMPLE);
  if(!Array.isArray(seen))seen=ids;
+ let changed=false;
+ if(needStocks){v.forEach(t=>{if(t&&t.id==='stocks'&&typeof t.url==='string'&&/^https?:\/\/[^/]+\/apps\/stocks\/long\/?$/i.test(t.url.trim())){t.url=t.url.trim().replace(/\/long\/?$/i,'/');changed=true}})}
  const add=SAMPLE.filter(t=>!seen.includes(t.id)&&!v.some(x=>x.id===t.id));
- if(add.length){v=v.concat(clone(add));try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+ if(add.length){v=v.concat(clone(add));changed=true}
+ if(changed){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
  return v.map(fixT)}
 // 舊資料相容：沒有 emo 就用線條圖示；沒有 nt（是否另開新分頁）就維持原本的另開新分頁。
 // 預設磚塊之後才接上網址（例如「排程任務」）：已存的那份網址還是空的才補上，使用者自己填過的不動。
