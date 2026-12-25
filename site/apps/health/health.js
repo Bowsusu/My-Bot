@@ -71,9 +71,9 @@
       items(c) + '</li>').join('');
     const hist = (h.history || []).slice().reverse();
     const ln = loginNote(h, d.now);
-    $('hist').innerHTML = hist.length ? (ln ? '<li>' + esc(ln) + '</li>' : '') + hist.map((x) =>
+    $('hist').innerHTML = (ln ? '<li>' + esc(ln) + '</li>' : '') + (hist.length ? hist.map((x) =>
       '<li><span class="t">' + short(x.at) + '</span><span class="pill ' + esc(x.level) + '">' + LABEL[x.level] + '</span><span>' + esc(x.name) +
-      (x.level === 'ok' ? '' : '：' + esc(x.detail)) + '</span></li>').join('') : '<li>沒有紀錄</li>';
+      (x.level === 'ok' ? '' : '：' + esc(x.detail)) + '</span></li>').join('') : '<li>沒有紀錄</li>');
   }
 
   async function load() {

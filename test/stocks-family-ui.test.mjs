@@ -186,3 +186,9 @@ test("資料時間：休市日抓到的還是上個交易日的價格，要寫�
   assert.equal(f({ at: today + "T10:15:00", items: { 9902: { p: 42, chg: 0 } } }, "2020-12-24", by), "盤中 10:15 更新");
   assert.equal(f({ at: "2020-12-24T13:30:00", items: same }, "2020-12-24", by), "12/24 收盤");
 });
+
+test("家人版開個股詳細頁時傳入 dayChg，與盤中漲跌一致", () => {
+  const js = read("site/family/stocks/family.js");
+  assert.match(js, /function openStock[\s\S]*rowChange\(code,\s*s,\s*S\.user\.quotes,\s*md\(\),\s*H\)/);
+  assert.match(js, /StocksDetail\.open\(\{[\s\S]*dayChg:\s*c && \(c\.pct != null \? c\.pct : c\.chg\)/);
+});

@@ -65,3 +65,64 @@ test("總覽持股空狀態說明、按鈕加大與大盤/長頸鹿預載、文�
   assert.match(ov, /ov-empty-cta/);
   assert.match(ov, /A\.summary\(s,\s*"long",\s*np && np\.p,\s*c &&/);
 });
+
+test("個股詳細頁收到 dayChg 後，盤中翻紅與總覽文案一致", () => {
+  const mkNode = (tag) => {
+    const kids = [];
+    return {
+      tagName: tag, className: "", id: "", hidden: false, type: "", href: "", textContent: "",
+      style: {}, children: kids, childNodes: kids,
+      setAttribute() {}, addEventListener() {}, focus() {}, remove() {},
+      appendChild(c) { if (c) kids.push(c); return c; },
+      insertBefore(c) { kids.unshift(c); return c; },
+    };
+  };
+  const textOf = (n) => (n.textContent || "") + (n.children || []).map(textOf).join("");
+  const findAll = (n, cls, out = []) => {
+    if (String(n.className || "").split(/\s+/).includes(cls)) out.push(n);
+    for (const c of n.children || []) findAll(c, cls, out);
+    return out;
+  };
+  const body = [];
+  const doc = {
+    createElement: mkNode,
+    createTextNode: (t) => ({ textContent: String(t), children: [] }),
+    documentElement: { hasAttribute: () => false, classList: { add() {}, remove() {} } },
+    body: { appendChild: (n) => body.push(n) },
+    activeElement: null,
+    addEventListener() {},
+  };
+  const ds = {
+    window: undefined, document: doc,
+    history: { pushState() {}, back() {}, state: null },
+    addEventListener() {}, removeEventListener() {},
+  };
+  ds.window = ds;
+  vm.runInNewContext(read("common/stocks-core.js"), ds);
+  vm.runInNewContext(read("common/stocks-advice.js"), ds);
+  ds.StocksUI = {
+    el: (tag, cls, txt) => { const e = mkNode(tag); if (cls) e.className = cls; if (txt != null) e.textContent = String(txt); return e; },
+    add: (p, ...args) => { for (const a of args) if (a) p.appendChild(a); return p; },
+    help: () => mkNode("span"), chg: () => mkNode("div"), label: () => mkNode("span"),
+    trendBox: () => mkNode("div"), levelBox: () => mkNode("div"), scoreBox: () => mkNode("div"), stat: () => mkNode("div"),
+  };
+  vm.runInNewContext(read("common/stocks-detail.js"), ds);
+
+  const s = {
+    code: "1234", name: "測試股", mkt: "上市", close: 100, chg: -1, chg_pct: -1,
+    ma20: 105, ma60: 110, r5: -1, trend: "下跌",
+    lv_long: { kind: "長線", entry: [90, 95], tp: 120, sl: 85, gap: 5 },
+  };
+  ds.StocksDetail.open({ r: { s }, side: "long", px: 102, dayChg: 2.5 });
+  const wrap = body[body.length - 1];
+  assert.match(textOf(findAll(wrap, "sd-sum")[0]), /今天有漲，但長線趨勢還沒轉強/);
+  assert.match(textOf(findAll(wrap, "hold")[0]), /今天雖然有漲.*長線趨勢還沒轉強/);
+
+  ds.StocksDetail.open({ r: { s }, side: "long", px: 100 });
+  const wrap2 = body[body.length - 1];
+  assert.match(textOf(findAll(wrap2, "sd-sum")[0]), /目前偏弱，先觀察/);
+
+  const ov = read("overview.js");
+  assert.match(ov, /openDetail[\s\S]*H\.change\(s\.code,\s*s,\s*S\.quotes,\s*mdate\(\)\)/);
+  assert.match(ov, /StocksDetail\.open\(\{[\s\S]*dayChg:/);
+});

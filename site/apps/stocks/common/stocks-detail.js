@@ -70,7 +70,7 @@
   }
 
   /**
-   * 打開詳細頁。o = { r:{s, score?, checks?, buy?, outside?}, side:"long"|"short", hold?, px?, stats?(s), cardOpts? }
+   * 打開詳細頁。o = { r:{s, score?, checks?, buy?, outside?}, side:"long"|"short", hold?, px?, dayChg?, stats?(s), cardOpts? }
    * cardOpts 可有 watched(s)/onWatch(s,btn)/buyHref(s)/onEdit(hold)，沒有就不顯示那個按鈕。
    * hold＋HoldingsCore 有載入時多一格「你的持股」；alert＝這筆已觸發的提醒（沒有就省略）。
    */
@@ -78,8 +78,8 @@
     close(true);
     var r = o.r, s = r.s, side = o.side || "long";
     lastFocus = document.activeElement;
-    var sm = A.summary(s, side, o.px);
-    var sc = A.scenarios(s, side, o.hold, o.px);
+    var sm = A.summary(s, side, o.px, o.dayChg);
+    var sc = A.scenarios(s, side, o.hold, o.px, o.dayChg);
     box = el("div", "sd-wrap");
     var bg = el("div", "sd-bg");
     bg.addEventListener("click", function () { history.back(); });

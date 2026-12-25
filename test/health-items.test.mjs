@@ -51,3 +51,37 @@ test("行程抓取：上次成功不是今天時說明原因", () => {
   assert.equal(N.diaryNote(c, "2026-12-24T14:00:00Z"), "");
   assert.equal(N.diaryNote({ ...c, level: "bad" }, "2026-12-25T06:00:00Z"), "");
 });
+
+test("沒有歷史紀錄時，清晨登入失敗說明仍會顯示在最近變化列表", async () => {
+  async function renderHist(health) {
+    const els = {};
+    const get = (id) => (els[id] ||= { addEventListener() {}, innerHTML: "", textContent: "", hidden: false });
+    const ctx = {
+      window: {},
+      document: { getElementById: get, title: "" },
+      fetch: async () => ({ json: async () => ({ ok: true, now: "2026-12-24T20:20:00Z", health }) }),
+      setInterval() {},
+      Date,
+    };
+    vm.runInNewContext(readFileSync(new URL("../site/apps/health/health.js", import.meta.url), "utf8"), ctx);
+    await new Promise((r) => setImmediate(r));
+    return els.hist.innerHTML;
+  }
+
+  const dawnHtml = await renderHist({
+    received_at: "2026-12-24T20:20:00Z",
+    updated_at: "2026-12-24T20:20:00Z",
+    checks: [login("bad", "2026-12-25T04:00:02")],
+    history: [],
+  });
+  assert.match(dawnHtml, /不是密碼錯/);
+  assert.match(dawnHtml, /沒有紀錄/);
+
+  const okHtml = await renderHist({
+    received_at: "2026-12-24T20:20:00Z",
+    updated_at: "2026-12-24T20:20:00Z",
+    checks: [login("ok", "")],
+    history: [],
+  });
+  assert.equal(okHtml, "<li>沒有紀錄</li>");
+});
