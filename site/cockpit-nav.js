@@ -11,7 +11,7 @@
   var PKEYS = PARTS.map(function (p) { return p[0]; });
   var PRESETS = ["#0b1120", "#111a2e", "#1e293b", "#f3f6fa", "#ffffff", "#64748b", "#0f172a", "#070c17",
     "#fdf6e3", "#c2a15a", "#ea580c", "#e11d48", "#7c3aed", "#2563eb", "#0e7490", "#22d3ee"];
-  var HOME = "https://bowsuuse.com", DIARY = "https://diary-bot.n91207.workers.dev";
+  var HOME = "https://bowsuuse.com", DIARY = HOME + "/diary";
   var NAMES = { a: ["標準主題", "隨目前深／淺色設定切換"], b: ["深色頂欄", "內容淺色，頂端固定深石板色"], c: ["深色駕駛艙", "整站固定午夜深色"] };
   var root = document.documentElement;
   function read() {

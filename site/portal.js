@@ -43,14 +43,15 @@ const DEF={};SAMPLE.forEach(t=>{if(t&&t.id)DEF[t.id]=t});
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 const clone=a=>JSON.parse(JSON.stringify(a));
+const SEEN='portal.tiles.seen';  // 一定要放在 load() 之前：放後面的話 load() 讀寫會出錯，刪掉的磚塊每次重新整理都被補回
 let tiles=load(),editing=false,cur=null,pickIcon='link',pickEmo='',pickC=COLORS[0],icMode='line';
 const $=id=>document.getElementById(id);
-const SEEN='portal.tiles.seen';
 // 讀取已存的磚塊；tiles.js 之後新增的預設磚塊（id 沒出現過）會自動補到清單後面，使用者刪掉的不會再跑回來。
+// 已有自訂清單、但還沒有「看過哪些」紀錄的裝置：第一次只把目前的預設磚塊全部記成看過，不補任何磚塊（分不出是新的還是刪掉的）。
 function load(){let v=null,seen=null;try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}try{seen=JSON.parse(localStorage.getItem(SEEN))}catch(e){}
  const ids=SAMPLE.map(t=>t.id);try{localStorage.setItem(SEEN,JSON.stringify(ids.concat(Array.isArray(seen)?seen.filter(i=>!ids.includes(i)):[])))}catch(e){}
  if(!Array.isArray(v))return clone(SAMPLE);
- if(!Array.isArray(seen))seen=v.map(t=>t.id);
+ if(!Array.isArray(seen))seen=ids;
  const add=SAMPLE.filter(t=>!seen.includes(t.id)&&!v.some(x=>x.id===t.id));
  if(add.length){v=v.concat(clone(add));try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
  return v.map(fixT)}
