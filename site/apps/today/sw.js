@@ -1,6 +1,6 @@
 // 「今天」頁的 Service Worker：只快取頁面外殼（HTML、CSS、JS、圖示、角色圖），讓手機離線開啟不會白畫面。
 // 不快取 /api/*（資料由 today.js 自己存最後一次，並標示時間）；有網路時一律先抓最新版，抓不到才用快取。
-const CACHE = 'today-shell-v5';
+const CACHE = 'today-shell-v6';
 // 今天頁會用到的角色圖（跟 now-card.js 的 captain、lemon 一致）：anim/ 是動畫版，另一份是系統設定「減少動態」時用的靜態圖
 const CHARS = ['pa-work', 'pa-bad', 'wa-work', 'wa-sleep'].flatMap((n) => ['/office/chars/anim/' + n + '.webp', '/office/chars/' + n + '.webp']);
 const SHELL = ['/apps/today/', '/apps/today/today.css', '/apps/today/today.js', '/apps/today/now-card.js', '/apps/today/phone.js', '/apps/today/phone.css',

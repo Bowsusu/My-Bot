@@ -98,6 +98,7 @@ body.office-on>header.band,body.office-on>main.band,html.office-pre body>header.
 #office a:focus-visible,#office button:focus-visible{outline:2px solid var(--c-accent,#22D3EE);outline-offset:2px}
 /* 角色原圖：保留原色與動畫，不用 filter 改變角色顏色 */
 #office .who .ob-img{position:relative;display:block;width:100%;height:100%}
+#office .who .ob-img[hidden]{display:none}
 #office .who .ob-img picture{display:block;width:100%;height:100%}
 #office .who .ob-img img{display:block;width:100%;height:100%;object-fit:contain}
 #office .ob-img{animation:none!important}

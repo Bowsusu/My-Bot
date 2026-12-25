@@ -58,8 +58,10 @@ test("總覽持股空狀態說明、按鈕加大與大盤/長頸鹿預載、文�
   const html = read("index.html");
   assert.match(html, /id="addBtn"[^>]*>＋ 記錄持股</);
   assert.match(html, /\/office\/chars\/gf-/);
+  assert.match(html, /\/office\/chars\/anim\/gf-/);
   const longHtml = read("long/index.html");
   assert.match(longHtml, /\/office\/chars\/gf-/);
+  assert.match(longHtml, /\/office\/chars\/anim\/gf-/);
   const ov = read("overview.js");
   assert.match(ov, /持股需手動記錄，不會自動同步券商/);
   assert.match(ov, /ov-empty-cta/);
@@ -132,4 +134,32 @@ test("資料時間：用共用的 timeText，只看自己的持股＋關注；�
   assert.match(ov, /S\.items\.map\(function \(h\) \{ return h\.code; \}\)\.concat\(S\.codes\)/);
   assert.match(ov, /H\.timeText\(S\.quotes, mdate\(\), S\.byCode, own\);/);
   assert.match(ov, /add\(\$\("when"\), el\("br"\), document\.createTextNode\("交易日盤中每 " \+ S\.every \+ " 分鐘更新"\)\)/);
+});
+
+test("股票看盤長頸鹿：預設用透明動畫版，減少動態改靜態，載不到自動隱藏", () => {
+  const mk = (tag) => {
+    let tc = "";
+    const n = { tagName: tag, className: "", hidden: false, children: [], attrs: {}, listeners: {},
+      get textContent() { return tc; },
+      set textContent(v) { tc = String(v); if (!tc) n.children.length = 0; },
+      setAttribute(k, v) { n.attrs[k] = String(v); },
+      getAttribute(k) { return n.attrs[k] ?? null; },
+      appendChild(c) { if (c) n.children.push(c); return c; },
+      addEventListener(ev, fn) { (n.listeners[ev] ||= []).push(fn); } };
+    return n;
+  };
+  const host = mk("div"); host.id = "stGiraffe";
+  const doc = { readyState: "complete", createElement: mk, createTextNode: (t) => ({ textContent: String(t) }), getElementById: (id) => (id === "stGiraffe" ? host : null), addEventListener() {} };
+  const nsb = { window: undefined, document: doc, Intl, Date };
+  nsb.window = nsb;
+  vm.runInNewContext(read("common/nav.js"), nsb);
+  nsb.window.StocksMascot.set("work");
+  const pic = host.children[0].children[0];
+  assert.equal(pic.tagName, "picture");
+  assert.equal(pic.children[0].media, "(prefers-reduced-motion: reduce)");
+  assert.equal(pic.children[0].srcset, "/office/chars/gf-work.webp");
+  assert.equal(pic.children[1].src, "/office/chars/anim/gf-work.webp");
+  assert.equal(host.hidden, false);
+  pic.children[1].listeners.error[0]();
+  assert.equal(host.hidden, true);
 });
