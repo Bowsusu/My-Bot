@@ -48,6 +48,30 @@
     return null;
   }
 
+  // 角色原圖（跟首頁辦公室同一套 /office/chars/，不重畫不換色）：動畫版為主，系統設定「減少動態」時用靜態圖
+  const CHARS = '/office/chars/';
+  function charImg(code, pose, alt) {
+    const f = code + '-' + pose + '.webp';
+    return '<span class="td-char"><picture><source media="(prefers-reduced-motion: reduce)" srcset="' + CHARS + f + '">' +
+      '<img src="' + CHARS + 'anim/' + f + '" alt="' + esc(alt) + '" decoding="async"></picture></span>';
+  }
+  // 船長企鵝：服務有異常時是出錯的樣子，其他時候工作中；檸檬芽：有待申請加班時工作中，沒有時打瞌睡
+  const captain = (d) => charImg('pa', ((d.health && d.health.checks) || []).some((c) => c.level === 'bad') ? 'bad' : 'work', '打卡小幫手（船長企鵝）');
+  const lemon = (n) => charImg('wa', n ? 'work' : 'sleep', '加班小幫手（檸檬芽）');
+  // 圖讀不到（離線或檔案不在）就把外框一起拿掉，不留破圖
+  if (typeof document !== 'undefined') document.addEventListener('error', (e) => {
+    const box = e.target && e.target.closest && e.target.closest('.td-char');
+    if (box) box.remove();
+  }, true);
+
+  function pills(d) {
+    const s = d.punch, out = [];
+    if (s && s.need === true) out.push(s.out ? ['ok', '已打下班卡'] : s.in ? ['ok', '已打上班卡'] : ['wait', '待打卡']);
+    const checks = d.health && d.health.checks;
+    if (checks) { const n = checks.filter((c) => c.level === 'bad' || c.level === 'warn').length; out.push(n ? ['wait', n + ' 項提醒'] : ['ok', '系統正常']); }
+    return out.map((p) => '<span class="chip ' + p[0] + '">' + p[1] + '</span>').join('');
+  }
+
   function render(d, opt) {
     const box = document.getElementById('now');
     if (!box) return;
@@ -57,8 +81,8 @@
     const np = nextProject(d.diary, d.date);
     const pend = d.diary && d.diary.overtime ? (d.diary.overtime.pending || []).length : null;
     const md = (s) => (+s.slice(5, 7)) + '/' + (+s.slice(8, 10)) + ' 週' + WD[new Date(s + 'T00:00:00').getDay()];
-    let h = '<div class="nw nwp ' + esc(ph.cls) + (ph.urgent && !offline ? ' urgent' : '') + '"><small>打卡</small><b>' + esc(ph.text) + '</b>' +
-      (ph.sub ? '<span>' + esc(offline && ph.countdown ? '（離線，狀態可能已改變）' + ph.sub : ph.sub) + '</span>' : '') + '</div>';
+    let h = '<div class="nw nwp ' + esc(ph.cls) + (ph.urgent && !offline ? ' urgent' : '') + '">' + captain(d) + '<div class="nw-tx"><small>打卡</small><b>' + esc(ph.text) + '</b>' +
+      (ph.sub ? '<span>' + esc(offline && ph.countdown ? '（離線，狀態可能已改變）' + ph.sub : ph.sub) + '</span>' : '') + '</div><div class="nw-pills">' + (offline ? '' : pills(d)) + '</div></div>';
     h += '<div class="nw"><small>下一場專案</small>' + (np
       ? '<b>' + esc(np.when) + '・' + esc(np.p.client_zh || np.p.client || np.p.job_no) + '</b><span>' + esc(md(np.date)) +
         (np.p.role ? '・' + ROLE[np.p.role] : '') + (np.p.address ? '・' + esc(np.p.address) : '') + '</span>'
@@ -69,5 +93,5 @@
     box.hidden = false;
   }
 
-  window.TodayNow = { punchPhase, nextProject, render, WIN };
+  window.TodayNow = { punchPhase, nextProject, render, WIN, captain, lemon };
 })();

@@ -154,6 +154,8 @@
     $('punch').innerHTML = renderPunch(d);
     $('health').innerHTML = renderHealth(d);
     $('ot').innerHTML = renderOt(d);
+    const wait = d.diary && d.diary.overtime ? (d.diary.overtime.pending || []).length : null;
+    $('otMate').innerHTML = wait === null || !window.TodayNow ? '' : window.TodayNow.lemon(wait) + '<span class="chip ' + (wait ? 'wait' : '') + '">' + (wait ? wait + ' 件' : '無待申請') + '</span>';
     $('next').innerHTML = renderNext(d);
     // 底部分頁列（/tabbar.js）的加班角標；沒載入分頁列就略過
     if (window.CockpitTabbar) window.CockpitTabbar.badge('ot', d.diary && d.diary.overtime ? (d.diary.overtime.pending || []).length : 0);

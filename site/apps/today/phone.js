@@ -49,7 +49,7 @@
     const need = s && s.need === true;
     const slot = (name, t) => '<div class="ph-slot' + (t ? '' : ' empty') + '"><small>' + name + '</small>' +
       (t ? '<b class="ok">' + esc(t) + ICON.check + '</b>' : '<b class="off">' + (need ? '還沒打' : s ? '不用打' : '—') + '</b>') + '</div>';
-    return '<section class="ph-card"><div class="ph-row"><h2>今日打卡</h2><span class="ph-mute">' + esc(ph ? ph.sub || '' : '') + '</span></div>' +
+    return '<section class="ph-card"><div class="ph-who">' + (window.TodayNow ? window.TodayNow.captain(d) : '') + '<div><h2>今日打卡</h2><span class="ph-mute">' + esc(ph ? ph.sub || '' : '') + '</span></div></div>' +
       (s ? '<div class="ph-two">' + slot('上班', s.in) + slot('下班', s.out) + '</div>' : '<p class="ph-mute">今天還沒有收到打卡回報</p>') +
       (ph && ph.urgent ? '<p class="ph-urgent">' + esc(ph.text) + '</p>' : '') + '</section>';
   }
@@ -82,10 +82,11 @@
     const o = d.diary && d.diary.overtime;
     if (!o) return '';
     const p = o.pending || [];
-    if (!p.length) return '<a class="ph-line" href="' + DIARY + '"><span><span class="ph-mute">加班　</span>沒有要申請的</span>' + ICON.chev + '</a>';
+    const mate = window.TodayNow ? window.TodayNow.lemon(p.length) : '';
+    if (!p.length) return '<a class="ph-line" href="' + DIARY + '">' + mate + '<span><span class="ph-mute">加班　</span>沒有要申請的</span>' + ICON.chev + '</a>';
     const first = p[0];
     const mins = p.reduce((a, x) => a + (x.minutes || 0), 0);
-    return '<section class="ph-card ot"><div class="ph-ot"><div class="ph-ot-tx"><small>待申請加班 ' + p.length + ' 筆</small>' +
+    return '<section class="ph-card ot"><div class="ph-ot">' + mate + '<div class="ph-ot-tx"><small>待申請加班 ' + p.length + ' 筆</small>' +
       '<b>' + esc(first.client_zh || first.client) + ' ' + esc(md(first.date)) + '</b>' +
       '<span>' + (p.length > 1 ? '另外 ' + (p.length - 1) + ' 筆・' : '') + '共 ' + hours(mins) + '</span></div>' +
       '<a class="ph-btn ot" href="' + DIARY + '">申請</a></div></section>';

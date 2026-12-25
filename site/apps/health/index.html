@@ -4,14 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="/apps/today/manifest.webmanifest" crossorigin="use-credentials">
-<meta name="theme-color" content="#060a13">
+<meta name="theme-color" content="#0B1120">
 <link rel="apple-touch-icon" href="/icons/cockpit-180.png">
 <meta name="apple-mobile-web-app-title" content="工作艙">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>服務狀態｜數位工作艙</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+TC:wght@300;500;700&display=swap">
 <link rel="stylesheet" href="health.css">
 <link rel="stylesheet" href="/cockpit.css">
 <link rel="stylesheet" href="/tabbar.css">
@@ -19,18 +17,22 @@
 <script src="/tabbar.js" defer></script>
 </head>
 <body>
-<header class="band">
+<header class="band pg-head">
  <div class="wrap">
   <h1>服務狀態</h1>
-  <p class="sub" id="sum">讀取中…</p>
+  <p class="intro">私人電腦上各項自動化的健康狀況</p>
+  <section class="now" aria-label="目前狀態">
+   <span class="hc-char" id="mate"></span>
+   <div class="now-tx"><small>健康巡查員</small><p class="sub" id="sum">讀取中…</p></div>
+   <div class="pills" id="pills"></div>
+  </section>
  </div>
 </header>
 <main class="band">
  <div class="wrap">
   <p class="alert" id="stale" hidden></p>
-  <ul class="list" id="list"></ul>
-  <h2>最近變化</h2>
-  <ul class="hist" id="hist"></ul>
+  <section class="card"><h2>各項服務</h2><ul class="list" id="list"></ul></section>
+  <section class="card"><h2>最近變化</h2><ul class="hist" id="hist"></ul></section>
   <p class="note">私人電腦每 10 分鐘檢查一次並回報。異常時 Telegram 會通知（夜間 23:00–07:00 不通知，早上摘要會列出）。</p>
  </div>
 </main>
