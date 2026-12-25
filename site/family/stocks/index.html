@@ -3,34 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#060a13">
+<meta name="theme-color" content="#0C1F28">
 <meta name="apple-mobile-web-app-title" content="股票">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="/icons/cockpit-180.png">
 <link rel="icon" href="/icons/cockpit-192.png" sizes="192x192">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="/apps/stocks/common/stocks.css">
 <link rel="stylesheet" href="/apps/stocks/common/stocks-detail.css">
 <link rel="stylesheet" href="/family/stocks/family.css">
 <title>我的股票</title>
 </head>
-<body>
-<main class="fam">
- <header class="fam-head"><small id="when">讀取中…</small><h1>我的股票</h1></header>
- <nav class="fam-nav" id="famNav" data-on="mine"></nav>
- <form class="fam-search" id="famSearch" role="search" autocomplete="off"><label class="fam-sr" for="famQ">查股票</label><span aria-hidden="true">🔍</span><input id="famQ" type="search" enterkeyhint="search" placeholder="查股票：輸入代號或名字"><button type="submit">查</button></form>
- <div class="fam-pick" id="famPick" aria-live="polite"></div>
- <div id="alerts"></div>
- <div class="fam-upd"><span id="every"></span><b id="at"></b></div>
- <div class="fam-wakebox" id="famWake" hidden></div>
- <div id="mine" aria-live="polite"><div class="fam-msg">讀取中…</div></div>
- <button type="button" class="fam-add" id="addBtn">＋ 加一檔股票</button>
- <div class="fam-disc" id="famDisc"></div>
- <label class="fam-set"><span>盤中多久更新一次價格</span><select id="freq"><option value="5">每 5 分鐘</option><option value="15">每 15 分鐘</option><option value="30">每 30 分鐘</option><option value="60">每 60 分鐘</option></select></label>
- <p class="fam-note">盤中是週一到五 9:00–13:30，價格會比看盤軟體慢一點；收盤後再更新一次正式收盤價。這一頁的資料只有你自己看得到。</p>
+<body class="fam-home">
+<header class="fam-bar">
+  <div class="fam-bar-inner">
+    <div class="fam-bar-title">
+      <h1>我的股票</h1>
+      <small id="when">讀取中…</small>
+    </div>
+    <div class="fam-bar-actions">
+      <button type="button" class="fam-bar-btn" id="btnSearch" aria-expanded="false" aria-controls="famSearchWrap">查股票</button>
+      <button type="button" class="fam-bar-btn fam-bar-menu" id="btnMenu" aria-expanded="false" aria-controls="famMenu" aria-label="更多功能"><span aria-hidden="true">☰</span><span class="fam-menu-tx"> 更多</span></button>
+    </div>
+  </div>
+</header>
+
+<section class="fam-search-wrap" id="famSearchWrap" hidden>
+  <form class="fam-search" id="famSearch" role="search" autocomplete="off">
+    <label class="fam-sr" for="famQ">查股票</label>
+    <input id="famQ" type="search" enterkeyhint="search" placeholder="輸入代號或名字">
+    <button type="submit" class="fam-search-go">查</button>
+    <button type="button" class="fam-search-x" id="btnSearchClose" aria-label="關閉搜尋">✕</button>
+  </form>
+  <div class="fam-pick" id="famPick" aria-live="polite"></div>
+</section>
+
+<main class="fam-wrap">
+  <section class="fam-sec-watch" id="secWatch" aria-labelledby="hWatch">
+    <h2 class="fam-h" id="hWatch">① 我關注的股票 <small id="watchMeta"></small></h2>
+    <div id="mine" aria-live="polite"><div class="fam-msg">讀取中…</div></div>
+  </section>
+
+  <div class="fam-col-side">
+    <section class="fam-sec-status" id="secStatus" aria-labelledby="hStatus">
+      <h2 class="fam-h" id="hStatus">② 現在的狀況 <small id="statusMeta"></small></h2>
+      <div id="alerts" aria-live="polite"></div>
+    </section>
+
+    <section class="fam-sec-div" id="secDiv" aria-labelledby="hDiv">
+      <h2 class="fam-h" id="hDiv">③ 最近配息 <small id="divMeta"></small></h2>
+      <div id="divCard" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <button type="button" class="fam-add" id="addBtn">＋ 加一檔股票</button>
+  <footer class="fam-disc" id="famDisc"></footer>
 </main>
+
+<div id="famMenuWrap" hidden>
+  <div class="fam-sheet-bg" id="famMenuBg"></div>
+  <div class="fam-sheet fam-drawer" id="famMenu" role="dialog" aria-modal="true" aria-label="更多功能">
+    <div class="fam-drawer-head">
+      <h2>更多功能</h2>
+      <button type="button" class="fam-drawer-close" id="btnMenuClose" aria-label="關閉選單">✕</button>
+    </div>
+    <nav class="fam-menu-nav" id="famMenuNav" data-on="mine" aria-label="股票功能切換"></nav>
+    <div class="fam-wakebox" id="famWake" hidden></div>
+    <label class="fam-set">
+      <span>盤中多久更新一次價格</span>
+      <select id="freq">
+        <option value="5">每 5 分鐘</option>
+        <option value="15">每 15 分鐘</option>
+        <option value="30">每 30 分鐘</option>
+        <option value="60">每 60 分鐘</option>
+      </select>
+    </label>
+    <p class="fam-note">盤中是週一到五 9:00–13:30，價格會比看盤軟體慢一點；收盤後再更新一次正式收盤價。這頁的資料只有你自己看得到。</p>
+  </div>
+</div>
+
 <script src="/family/stocks/family-nav.js"></script>
 <script src="/apps/stocks/common/stocks-core.js"></script>
 <script src="/apps/stocks/common/stocks-data.js"></script>

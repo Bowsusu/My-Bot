@@ -3,14 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#060a13">
+<meta name="theme-color" content="#0C1F28">
 <meta name="apple-mobile-web-app-title" content="股票">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="/icons/cockpit-180.png">
 <link rel="icon" href="/icons/cockpit-192.png" sizes="192x192">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="/apps/stocks/common/stocks.css">
 <link rel="stylesheet" href="/apps/stocks/common/stocks-detail.css">
 <link rel="stylesheet" href="/family/stocks/family.css">
@@ -20,11 +18,11 @@
 <main class="fam">
  <header class="fam-head"><small>家人版</small><h1>怎麼用</h1></header>
  <nav class="fam-nav" id="famNav" data-on="help"></nav>
- <div class="fam-card"><h3>⭐ 我的股票</h3><div class="fam-say">上面「我買的」是你記下來的持股，會算賺多少、賠多少；下面「我在看的」是你想觀察的股票。每檔都有一句白話說明，按「看更多說明」有圖和詳細解釋。</div></div>
- <div class="fam-card"><h3>＋ 加一檔股票</h3><div class="fam-say">輸入代號或名字，選一檔，再選「我買了」或「只是想看看」。買了的話填買進價格和數量，可以再填「漲到多少」「跌到多少」要提醒你。</div></div>
- <div class="fam-card"><h3>🔔 提醒</h3><div class="fam-say">價格碰到你填的停利或停損，「我的股票」最上面會出現紅色或綠色的大提醒。只提醒一次，要不要賣都是你自己決定。</div></div>
- <div class="fam-card"><h3>📈 長線存股、⚡ 短線選股</h3><div class="fam-say">照你設的條件（預算、價格、穩穩配息…）從全部股票裡挑出符合的。「符合度」只代表符合你的條件多少，不是會漲的機率。</div></div>
- <div class="fam-card"><h3>⏰ 價格多久更新</h3><div class="fam-say">開盤時間（週一到五 9:00–13:30）依你選的頻率更新，比看盤軟體慢一點；收盤後再更新一次正式收盤價。頁面開著會每 5 分鐘自己重新整理。</div></div>
+ <div class="fam-card"><h3>⭐ 我的股票</h3><div class="fam-say">「我關注的股票」把你有買的（標「我有買」）和想觀察的放在一起，顯示最新價格和漲跌；「現在的狀況」提醒你到價、止跌或轉強；「最近配息」提醒快要除權息的股票。點任何一檔就能看圖表、你的成本和詳細說明。</div></div>
+ <div class="fam-card"><h3>＋ 加一檔股票</h3><div class="fam-say">點「＋ 加一檔股票」輸入代號或名字，選「我買了」或「只是想看看」。買了的話填買進價格和數量，還可以設「漲到多少」「跌到多少」要提醒你。</div></div>
+ <div class="fam-card"><h3>🔔 提醒與訊號</h3><div class="fam-say">價格碰到你填的停利停損，或股票出現止跌／轉強訊號時，會顯示在「現在的狀況」藍色卡片裡。只是參考提醒，要不要買賣都由你自己決定。</div></div>
+ <div class="fam-card"><h3>📈 長線存股、⚡ 短線選股</h3><div class="fam-say">在首頁右上角「☰ 更多」裡可以切換。照你設的條件（預算、價格、穩穩配息…）挑出符合的股票。「符合度」只代表符合條件多少，不是會漲的機率。</div></div>
+ <div class="fam-card"><h3>⏰ 價格更新與螢幕恆亮</h3><div class="fam-say">開盤時間（週一到五 9:00–13:30）依你在「☰ 更多」選的頻率更新，比看盤軟體慢一點；收盤後再更新一次正式收盤價。需要看盤不暗掉，也可以在「☰ 更多」打開「螢幕恆亮」。</div></div>
  <div class="fam-disc" id="famDisc"></div>
 </main>
 <script src="/family/stocks/family-nav.js"></script>
