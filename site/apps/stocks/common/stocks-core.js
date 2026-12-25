@@ -233,11 +233,35 @@
     return tag + "・現價在區間內";
   }
 
+  function fmtMD(iso) {
+    var s = String(iso || "");
+    return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(5, 10).replace("-", "/") : s;
+  }
+
+  /** 本益比、殖利率資料日期與快照日期不同時回傳小字提醒；相同或缺乏日期時回傳 "" */
+  function valuationNote(market, mkt) {
+    if (!market || !market.date || !market.valuation_date) return "";
+    var md = String(market.date), vd = market.valuation_date;
+    if (typeof vd === "string") return vd !== md ? "本益比、殖利率為 " + fmtMD(vd) + " 資料" : "";
+    if (mkt) {
+      var d = vd[mkt];
+      return d && d !== md ? "本益比、殖利率為 " + fmtMD(d) + " 資料" : "";
+    }
+    var keys = Object.keys(vd).filter(function (k) { return !!vd[k]; });
+    var diffs = keys.filter(function (k) { return vd[k] !== md; });
+    if (!diffs.length) return "";
+    var first = vd[diffs[0]];
+    if (diffs.length === keys.length && diffs.every(function (k) { return vd[k] === first; })) {
+      return "本益比、殖利率為 " + fmtMD(first) + " 資料";
+    }
+    return "本益比、殖利率為 " + diffs.map(function (k) { return k + " " + fmtMD(vd[k]); }).join("、") + " 資料";
+  }
+
   var api = {
     GLOSSARY: GLOSSARY, LONG_CHIPS: LONG_CHIPS, SHORT_CHIPS: SHORT_CHIPS, LONG_DEFAULT: LONG_DEFAULT, SHORT_DEFAULT: SHORT_DEFAULT,
     affordable: affordable, buyText: buyText, screen: screen, evaluate: evaluate, find: find, fmt: fmt,
     trendWord: trendWord, trendKind: trendKind, statusText: statusText, tendText: tendText,
-    whyText: whyText, riskText: riskText, levelNote: levelNote
+    whyText: whyText, riskText: riskText, levelNote: levelNote, valuationNote: valuationNote
   };
   root.StocksCore = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -109,3 +109,95 @@ test("查個股 find：代號完全相同優先，名稱開頭依成交量排序
   assert.equal(C.find(list, "").length, 0);
   assert.equal(C.find(Array.from({ length: 20 }, (_, i) => mk({ code: "1" + i, name: "台" + i })), "台").length, 8);
 });
+
+test("本益比／殖利率資料日期不同時顯示小字，相同或缺漏時不顯示", () => {
+  assert.equal(C.valuationNote(null), "");
+  assert.equal(C.valuationNote({ date: "2026-12-25" }), "");
+  assert.equal(C.valuationNote({ date: "2026-12-25", valuation_date: { 上市: "2026-12-25", 上櫃: "2026-12-25" } }), "");
+  assert.equal(C.valuationNote({ date: "2026-12-25", valuation_date: { 上市: "2026-12-24", 上櫃: "2026-12-24" } }), "本益比、殖利率為 12/24 資料");
+  const mixed = { date: "2026-12-25", valuation_date: { 上市: "2026-12-24", 上櫃: "2026-12-25" } };
+  assert.equal(C.valuationNote(mixed), "本益比、殖利率為 上市 12/24 資料");
+  assert.equal(C.valuationNote(mixed, "上市"), "本益比、殖利率為 12/24 資料");
+  assert.equal(C.valuationNote(mixed, "上櫃"), "");
+  assert.equal(C.valuationNote({ date: "2026-12-25", valuation_date: "2026-12-24" }), "本益比、殖利率為 12/24 資料");
+  assert.equal(C.valuationNote({ date: "2026-12-25", valuation_date: "2026-12-25" }), "");
+});
+
+test("長線頁 long.js：valuation_date 與快照日不同時，設定區與個股統計皆加上資料日期小字", () => {
+  const mkEl = (tag, cls, txt) => {
+    const kids = [];
+    const node = {
+      tagName: tag, className: cls || "", textContent: txt == null ? "" : String(txt),
+      children: kids, parentNode: null, nextSibling: null,
+      appendChild(c) {
+        c.parentNode = node;
+        if (kids.length) kids[kids.length - 1].nextSibling = c;
+        c.nextSibling = null;
+        kids.push(c);
+        return c;
+      },
+      insertBefore(c, ref) {
+        c.parentNode = node;
+        const i = ref ? kids.indexOf(ref) : -1;
+        if (i >= 0) kids.splice(i, 0, c); else kids.push(c);
+        kids.forEach((k, idx) => { k.nextSibling = kids[idx + 1] || null; });
+        return c;
+      },
+      remove() {
+        if (!node.parentNode) return;
+        const arr = node.parentNode.children;
+        const i = arr.indexOf(node);
+        if (i >= 0) arr.splice(i, 1);
+        arr.forEach((k, idx) => { k.nextSibling = arr[idx + 1] || null; });
+        node.parentNode = null;
+      },
+      querySelector(sel) {
+        const clsName = sel.replace(/^\./, "");
+        return kids.find((k) => String(k.className).split(/\s+/).includes(clsName)) || null;
+      },
+    };
+    return node;
+  };
+
+  let curGrid = null;
+  const ctx = {
+    window: undefined,
+    document: { querySelector: (sel) => (sel === ".sd-wrap .sd-more .st-stats" ? curGrid : null) },
+    StocksUI: {
+      el: mkEl,
+      settings(host) { host.children.length = 0; host.appendChild(mkEl("details", "st-adv")); },
+    },
+    StocksDetail: {
+      open() {
+        const more = mkEl("section", "sd-more");
+        curGrid = mkEl("div", "st-stats");
+        more.appendChild(curGrid);
+        more.appendChild(mkEl("p", "st-p"));
+      },
+    },
+    StocksScreenPage: { start() {} },
+    StocksLastMarket: { date: "2026-12-25", valuation_date: { 上市: "2026-12-24", 上櫃: "2026-12-24" } },
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(read("site/apps/stocks/common/stocks-core.js"), ctx);
+  vm.runInNewContext(read("site/apps/stocks/long/long.js"), ctx);
+
+  const host = mkEl("section");
+  ctx.StocksUI.settings(host);
+  assert.equal(host.children.length, 2);
+  assert.equal(host.children[1].className, "st-note st-valdate");
+  assert.equal(host.children[1].textContent, "本益比、殖利率為 12/24 資料");
+
+  ctx.StocksDetail.open({ r: { s: { code: "2330", mkt: "上市", etf: false } } });
+  assert.equal(curGrid.nextSibling.className, "st-note st-valdate");
+  assert.equal(curGrid.nextSibling.textContent, "本益比、殖利率為 12/24 資料");
+
+  ctx.StocksDetail.open({ r: { s: { code: "0050", mkt: "上市", etf: true } } });
+  assert.equal(curGrid.nextSibling.className, "st-p");
+
+  ctx.StocksLastMarket = { date: "2026-12-25", valuation_date: { 上市: "2026-12-25", 上櫃: "2026-12-25" } };
+  ctx.StocksUI.settings(host);
+  assert.equal(host.children.length, 1);
+  ctx.StocksDetail.open({ r: { s: { code: "2330", mkt: "上市", etf: false } } });
+  assert.equal(curGrid.nextSibling.className, "st-p");
+});

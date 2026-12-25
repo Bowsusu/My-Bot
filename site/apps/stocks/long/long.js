@@ -1,7 +1,28 @@
 // 長線存股頁（設計稿 Main artboard）：生活化選項（穩穩配息、價格不貴、大公司、不追高、含 ETF），參考價位用長線算法。
 (function () {
   "use strict";
-  var C = window.StocksCore;
+  var C = window.StocksCore, U = window.StocksUI, D = window.StocksDetail;
+  if (U && U.settings) {
+    var origSettings = U.settings;
+    U.settings = function (host) {
+      origSettings.apply(U, arguments);
+      var note = C.valuationNote && C.valuationNote(window.StocksLastMarket);
+      var prev = host && host.querySelector && host.querySelector(".st-valdate");
+      if (prev) prev.remove();
+      if (note && host) host.appendChild(U.el("p", "st-note st-valdate", note));
+    };
+  }
+  if (D && D.open) {
+    var origOpen = D.open;
+    D.open = function (o) {
+      origOpen.apply(D, arguments);
+      var s = o && o.r && o.r.s;
+      if (!s || s.etf) return;
+      var note = C.valuationNote && C.valuationNote(window.StocksLastMarket, s.mkt);
+      var grid = note && document.querySelector && document.querySelector(".sd-wrap .sd-more .st-stats");
+      if (grid && grid.parentNode) grid.parentNode.insertBefore(U.el("p", "st-note st-valdate", note), grid.nextSibling);
+    };
+  }
   window.StocksScreenPage.start({
     side: "long",
     chips: C.LONG_CHIPS,
