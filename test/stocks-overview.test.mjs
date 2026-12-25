@@ -48,7 +48,7 @@ test("分頁是總覽／長線選股／短線選股；舊持股、關注網址�
   assert.doesNotMatch(nav, /stocks\/(holdings|watch)\//);
   for (const [f, from, want] of [["holdings", { search: "?add=9901&h=short", hash: "" }, "/apps/stocks/?add=9901&h=short"], ["watch", { search: "", hash: "" }, "/apps/stocks/#watch"]]) {
     let to = "";
-    vm.runInNewContext(read(f + "/index.html").match(/<script>([^<]+)<\/script>/)[1], { location: { ...from, replace: (u) => { to = u; } } });
+    vm.runInNewContext(read(f + "/index.html").match(/<script[^>]*>([^<]+)<\/script[^>]*>/i)[1], { location: { ...from, replace: (u) => { to = u; } } });
     assert.equal(to, want);
   }
   for (const m of read("index.html").matchAll(/(?:src|href)="(\/apps\/stocks\/[^"]+\.(?:js|css))"/g)) assert.ok(existsSync(new URL(".." + m[1].slice(5), site)), m[1]);
