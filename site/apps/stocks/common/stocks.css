@@ -232,3 +232,9 @@ html[data-tech] .st-lookhead b{color:var(--sky2)}
 .st-side .st-grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (min-width:900px) and (max-width:1099px){.st-list,.st-main .st-hlist{grid-template-columns:minmax(0,1fr)}}
+/* 總覽大盤說明：展開時佔自己的一列、把下面往下推，不浮在持股卡和「＋記錄」上面 */
+.ov-top>.ov-mkt:not([hidden]){display:contents}
+.ov-top>.ov-mkt .ov-mktbtn{grid-area:1/3/2/4;justify-self:end;align-self:center}
+.ov-top>.ov-mkt .ov-mkttip{position:static;grid-column:1/-1;grid-row:3;width:auto}
+@media (min-width:900px) and (max-width:1179px){.ov-top>.ov-mkt .ov-mkttip{grid-row:4}}
+@media (max-width:899px){.ov-top>.ov-mkt .ov-mktbtn{grid-area:2/3/3/4} .ov-top>.ov-mkt .ov-mkttip{grid-row:4}}
