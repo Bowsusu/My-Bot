@@ -53,3 +53,15 @@ test("分頁是總覽／長線選股／短線選股；舊持股、關注網址�
   }
   for (const m of read("index.html").matchAll(/(?:src|href)="(\/apps\/stocks\/[^"]+\.(?:js|css))"/g)) assert.ok(existsSync(new URL(".." + m[1].slice(5), site)), m[1]);
 });
+
+test("總覽持股空狀態說明、按鈕加大與大盤/長頸鹿預載、文案銜接", () => {
+  const html = read("index.html");
+  assert.match(html, /id="addBtn"[^>]*>＋ 記錄持股</);
+  assert.match(html, /\/office\/chars\/gf-/);
+  const longHtml = read("long/index.html");
+  assert.match(longHtml, /\/office\/chars\/gf-/);
+  const ov = read("overview.js");
+  assert.match(ov, /持股需手動記錄，不會自動同步券商/);
+  assert.match(ov, /ov-empty-cta/);
+  assert.match(ov, /A\.summary\(s,\s*"long",\s*np && np\.p,\s*c &&/);
+});

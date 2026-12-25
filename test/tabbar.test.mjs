@@ -54,7 +54,8 @@ test("今天、首頁、服務狀態、排程頁都有載入分頁列；離線�
   assert.match(read("site/apps/today/index.html"), /id="otCard"/);
   const sw = read("site/apps/today/sw.js");
   assert.match(sw, /'\/tabbar\.js'/);
-  assert.match(sw, /today-shell-v4/);
+  assert.match(sw, /today-shell-v5/);
+  assert.match(sw, /CHARS\.includes\(key\)/);
 });
 
 test("今天頁手機版：問候、服務膠囊、明天摘要", () => {

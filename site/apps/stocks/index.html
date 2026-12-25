@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="/apps/stocks/overview.css">
 <script src="/cockpit-nav.js"></script>
 <script src="/tabbar.js" defer></script>
+<script>(function(){try{var d=new Date(),wd=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",weekday:"short"}).format(d),hm=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit",hour12:false}).format(d).split(":"),m=(+hm[0]%24)*60+ +hm[1],k=(wd!=="Sat"&&wd!=="Sun"&&m>=510&&m<1080)?"work":"sleep",l=document.createElement("link");l.rel="preload";l.as="image";l.href="/office/chars/gf-"+k+".webp";document.head.appendChild(l)}catch(e){}})()</script>
 </head>
 <body>
 <main class="st ov">
@@ -34,7 +35,7 @@
  </div>
 
  <section class="ov-panel" id="holdings" aria-labelledby="hTitle">
-  <div class="ov-head"><h2 id="hTitle">我的持股</h2><small id="hCount"></small><button type="button" class="st-btn2 p" id="addBtn">＋ 記錄<span class="ov-w">買進</span></button></div>
+  <div class="ov-head"><h2 id="hTitle">我的持股</h2><small id="hCount"></small><button type="button" class="st-btn2 p" id="addBtn">＋ 記錄持股</button></div>
   <div id="hBody" aria-live="polite"><div class="st-msg">讀取中…</div></div>
  </section>
 

@@ -92,7 +92,7 @@
   function renderOt(d) {
     if (!d.diary) return '<p class="empty">' + esc(d.diary_error || '沒有加班資料') + '</p>';
     const o = d.diary.overtime, p = o.pending || [], r = o.recent || [];
-    let h = '<p class="big"><b>' + p.length + '</b>筆待申請' + (p.length ? '・共 ' + hours(p.reduce((a, x) => a + x.minutes, 0)) : '') + '</p>';
+    let h = '<p class="big"><b>' + p.length + '</b> 筆待申請' + (p.length ? '・共 ' + hours(p.reduce((a, x) => a + x.minutes, 0)) : '') + '</p>';
     if (p.length) {
       h += '<div class="sec">待申請（過去 31 天）</div><ul class="rows">' + p.slice(0, 8).map((x) =>
         '<li><span class="dt">' + md(x.date) + ' ' + wd(x.date) + '</span><span class="tx">' + esc(x.client_zh || x.client) + '</span>' +
