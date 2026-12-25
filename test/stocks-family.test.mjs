@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { UPLOAD_TOKEN, makeToken, makeEnv, req } from "./helpers.mjs";
 import worker from "../src/worker.js";
 import { uidOf, isFamilyHost } from "../src/lib/family.js";
-import { pickQuotes } from "../src/features/stocks-family.js";
+import { pickQuotes, familyMayRead } from "../src/features/stocks-family.js";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 
 const FAUD = "family-aud-5678";
 const MOM = "mom@example.com";
@@ -151,4 +152,38 @@ test("止跌／轉強訊號：私人電腦寫家人的，只有她自己讀得�
   assert.equal(mine.signals.items[1].lo, null, "進場區間上下顛倒就不收");
   const bow = JSON.parse((await call(e, req("/api/stocks/user", { token: await makeToken() }))).body);
   assert.equal(bow.signals, undefined);
+});
+
+test("家人網址只放行家人版檔案：Bow 的頁面、程式、角色圖、繞路寫法一律 404；Bow 的網址不受影響", async () => {
+  const e = env();
+  const bow = ["/apps/stocks/", "/apps/stocks/index.html", "/apps/stocks/overview.js", "/apps/stocks/hold-sheet.js", "/apps/stocks/long/", "/apps/stocks/short/",
+    "/apps/stocks/holdings/", "/apps/stocks/watch/", "/apps/stocks/common/nav.js", "/apps/stocks/common/", "/apps/today/", "/apps/punch/", "/tiles.js",
+    "/tabbar.js", "/cockpit.css", "/cockpit-nav.js", "/office/", "/office/chars/gf-work.webp", "/index.html", "/family/", "/diary/"];
+  for (const p of bow) {
+    assert.equal((await call(e, freq(p))).status, 404, p);
+    if (p !== "/diary/") assert.equal((await call(e, req(p))).body, "static", "Bow 照常 " + p);
+  }
+  for (const p of ["/family/stocks/%2e%2e%2f%2e%2e%2ftiles.js", "/family/stocks/..%2f..%2findex.html", "/family/stocks/../../tiles.js", "/Family/stocks/"]) {
+    assert.equal((await call(e, freq(p))).status, 404, p);
+  }
+});
+
+test("家人版每一頁引用的檔案都在放行清單裡，而且檔案真的存在", () => {
+  const site = new URL("../site/", import.meta.url), pages = [];
+  const walk = (dir) => { for (const n of readdirSync(new URL(dir, site))) {
+    const p = dir + n;
+    if (statSync(new URL(p, site)).isDirectory()) walk(p + "/"); else if (p.endsWith(".html")) pages.push(p);
+  } };
+  walk("family/stocks/");
+  assert.ok(pages.length >= 4);
+  for (const pg of pages) {
+    const html = readFileSync(new URL(pg, site), "utf8");
+    assert.equal(familyMayRead("/" + pg.replace(/index\.html$/, "")), true, pg);
+    for (const m of html.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)="([^"]+)"/g)) {
+      const u = new URL(m[1], "https://x.example/" + pg);
+      if (u.host !== "x.example") continue;
+      assert.equal(familyMayRead(u.pathname), true, `${pg} → ${u.pathname}`);
+      assert.ok(statSync(new URL("." + u.pathname, site)).isFile(), u.pathname);
+    }
+  }
 });

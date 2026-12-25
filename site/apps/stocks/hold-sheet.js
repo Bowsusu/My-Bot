@@ -1,117 +1,14 @@
-// 我的持股頁（設計稿 Holdings、AddHolding artboard）：總損益、每筆持股損益與提醒規則、「已觸發」標示、記錄買進／編輯／刪除。
-// 持股存在工作艙 KV（PUT /api/stocks/holdings），不進 repo；私人電腦用同一份資料檢查停利停損並傳 Telegram（只提醒一次）。
+// 記錄買進／編輯／刪除持股的彈出視窗（總覽頁用）。持股存在工作艙 KV（PUT /api/stocks/holdings），不進 repo。
+// 用法：StocksHoldSheet.init(S, saved) → StocksHoldSheet.open(持股或 null, {code, h})。S 要有 market、byCode、items；存好後呼叫 saved()。
 (function () {
   "use strict";
-  var C = window.StocksCore, D = window.StocksData, U = window.StocksUI, H = window.HoldingsCore;
+  var D = window.StocksData, U = window.StocksUI, H = window.HoldingsCore;
   var el = U.el, add = U.add;
   var MA_CHOICES = [5, 20, 60, 240];        // 收盤快照有算的均線
-  var S = { market: null, byCode: {}, items: [], quotes: null, alerts: null, watch: null };
-  var list = document.getElementById("list"), sum = document.getElementById("sum"), when = document.getElementById("when");
+  var S = null, saved = function () {};
 
   function money(v) { return v == null ? "—" : Math.round(v).toLocaleString("en-US"); }
-  function signCls(v) { return v > 0 ? "up" : v < 0 ? "down" : "flat"; }
-  function arrow(v) { return v > 0 ? "▲ +" : v < 0 ? "▼ −" : ""; }
-  function msg(t) { list.textContent = ""; list.appendChild(el("div", "st-msg", t)); }
 
-  function load() {
-    Promise.all([D.market().catch(function (e) { return { error: e.message }; }), D.user()]).then(function (res) {
-      var m = res[0], u = res[1];
-      if (!u.ok) throw new Error(u.error || "讀不到持股");
-      S.market = m.market || null;
-      S.byCode = {};
-      if (S.market) S.market.stocks.forEach(function (s) { S.byCode[s.code] = s; });
-      S.items = (u.holdings && u.holdings.items) || [];
-      S.quotes = u.quotes; S.alerts = u.alerts; S.watch = u.watch;
-      render();
-      openFromUrl();
-    }).catch(function (e) { msg("讀取失敗：" + e.message + "。稍後再重新整理。"); });
-  }
-
-  function headerText() {
-    var q = S.quotes, md = S.market && S.market.date;
-    if (q && q.at && (!md || String(q.at).slice(0, 10) > md)) {
-      var every = (S.watch && S.watch.quote_every) || 30;
-      return "股票 · 盤中 " + String(q.at).slice(11, 16) + " 更新・每 " + every + " 分鐘";
-    }
-    return md ? "股票 · " + md.slice(5).replace("-", "/") + " 收盤資料" : "股票 · 還沒有收盤資料";
-  }
-
-  function rows() {
-    return S.items.map(function (h) {
-      var s = S.byCode[h.code], np = H.nowPrice(h.code, s, S.quotes, S.market && S.market.date);
-      return { h: h, s: s, np: np, pl: H.pl(h, np && np.p) };
-    });
-  }
-
-  function render() {
-    when.textContent = headerText();
-    var rs = rows();
-    renderSum(H.total(rs));
-    list.textContent = "";
-    list.className = "st-hlist";
-    if (!rs.length) {
-      list.appendChild(el("div", "st-msg", "還沒有持股。買了之後按上面的「記錄買進」，就能看損益、設停利停損提醒。"));
-      return;
-    }
-    rs.forEach(function (x) { list.appendChild(card(x)); });
-  }
-
-  function renderSum(t) {
-    sum.hidden = !t;
-    if (!t) return;
-    sum.textContent = "";
-    var big = el("div", "st-big " + signCls(t.amt));
-    big.textContent = t.amt == null ? "—" : arrow(t.amt) + money(Math.abs(t.amt));
-    if (t.pct != null) add(big, el("small", null, "（" + H.fmtPct(t.pct) + "）"));
-    var g = el("div", "st-sum2");
-    add(g, add(el("div", "st-stat"), el("span", "st-k", "投入成本"), el("b", null, money(t.cost))),
-      add(el("div", "st-stat"), U.label("現在市值", "市值"), el("b", null, money(t.value))));
-    add(sum, U.label("目前總損益", "損益"), big, g, el("p", "st-note", "紅色＝賺、綠色＝賠（台股習慣）；未扣手續費與稅。"));
-  }
-
-  function card(x) {
-    var h = x.h, f = H.fired(h, S.alerts);
-    var a = el("article", "st-card st-hold" + (f ? " fired" : ""));
-    var left = add(el("div", "st-name"), add(el("h3", null, (h.name || (x.s && x.s.name) || "") + " "), el("span", "code", h.code)),
-      el("div", "st-sub2", H.qtyText(h.shares) + "・成本 " + h.price + "・現價 " + (x.np ? x.np.p : "—") + (h.horizon === "short" ? "・短線" : "・長線")));
-    var right = el("div", "st-pl " + signCls(x.pl.amt));
-    right.textContent = x.pl.amt == null ? "—" : arrow(x.pl.amt) + money(Math.abs(x.pl.amt));
-    if (x.pl.pct != null) add(right, el("small", null, "（" + H.fmtPct(x.pl.pct) + "）"));
-    add(a, add(el("div", "st-top"), left, right));
-    if (f) {
-      add(a, add(el("div", "st-fired"), el("b", null, "已觸發" + (H.KIND[f.kind] || "")),
-        el("span", null, (f.msg || "") + "・已傳 Telegram，這條不會再提醒")));
-    }
-    var chips = H.ruleChips(h, x.s);
-    if (chips.length) {
-      var cw = el("div", "st-rules");
-      chips.forEach(function (t) { cw.appendChild(el("span", null, t)); });
-      a.appendChild(cw);
-    }
-    a.appendChild(el("p", "st-note", f ? "有新的買賣或改規則後，提醒會重新開始" : H.statusText(h, x.np && x.np.p, x.s)));
-    if (x.s && window.StocksDetail) {
-      var A = window.StocksAdvice, side = h.horizon === "short" ? "short" : "long";
-      var sm = A.summary(x.s, side, x.np && x.np.p);
-      a.appendChild(add(el("div", "st-sum1 " + sm.tone), el("i"), el("span", null, sm.text)));
-      if (x.s.exdiv && window.StocksExdiv) a.appendChild(el("div", "st-exline", "💰 " + window.StocksExdiv.tag(x.s.exdiv) + "・點「現在該怎麼辦」看說明"));
-      if (x.s.divh && window.StocksDivhist) a.appendChild(el("div", "st-divline", window.StocksDivhist.line(x.s.divh)));
-    }
-    var b = el("button", "st-btn2", "編輯／賣出");
-    b.type = "button";
-    b.addEventListener("click", function () { openSheet(h); });
-    if (x.s && window.StocksDetail) {
-      var go = el("button", "st-btn2 p", "現在該怎麼辦");
-      go.type = "button";
-      go.addEventListener("click", function () {
-        window.StocksDetail.open({ r: { s: x.s }, side: h.horizon === "short" ? "short" : "long", hold: h, px: x.np && x.np.p,
-          cardOpts: { buyHref: function (s) { return "/apps/stocks/holdings/?add=" + encodeURIComponent(s.code) + "&h=" + (h.horizon || "long"); } } });
-      });
-      a.appendChild(add(el("div", "st-btns"), b, go));
-    } else a.appendChild(b);
-    return a;
-  }
-
-  // ---------- 記錄買進／編輯（底部彈出）----------
   var sheet = document.getElementById("sheet"), bg = document.getElementById("sheetBg"), lastFocus = null;
 
   function closeSheet() {
@@ -121,7 +18,6 @@
   }
   bg.addEventListener("click", closeSheet);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
-  document.getElementById("addBtn").addEventListener("click", function () { openSheet(null); });
 
   function field(lbl, input, term) {
     return add(el("label", "st-field"), term ? U.label(lbl, term) : el("span", "st-k", lbl), input);
@@ -278,18 +174,10 @@
         if (!j.ok) { err.textContent = "存檔失敗：" + (j.error || ""); return; }
         S.items = (j.holdings && j.holdings.items) || next;
         closeSheet();
-        render();
+        saved();
       }).catch(function (e) { btn.disabled = false; err.textContent = "存檔失敗：" + e.message; });
     }
   }
 
-  /** 從長線／短線頁按「記錄買進」過來：?add=代號&h=long|short */
-  function openFromUrl() {
-    var q = new URLSearchParams(location.search), c = q.get("add");
-    if (!c) return;
-    history.replaceState(null, "", location.pathname);
-    openSheet(null, { code: c.toUpperCase(), h: q.get("h") });
-  }
-
-  load();
+  window.StocksHoldSheet = { init: function (state, onSaved) { S = state; saved = onSaved; }, open: openSheet };
 })();
